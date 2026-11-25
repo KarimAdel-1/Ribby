@@ -1,12 +1,12 @@
 <div align="center">
 
-<img src="apps/web/src/assets/kivra-mark.png" alt="Kivra" width="88" />
+<img src="apps/web/src/assets/kiviro-mark.png" alt="Kiviro" width="88" />
 
-# Kivra
+# Kiviro
 
 **The interview copilot for fair, evidence-based hiring.**
 
-Kivra prepares every interview from the CV and the role, suggests the next best question while you talk, and turns the conversation into an evidence-backed scorecard. People make every decision.
+Kiviro prepares every interview from the CV and the role, suggests the next best question while you talk, and turns the conversation into an evidence-backed scorecard. People make every decision.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-0d0d10.svg)](LICENSE)
 ![Node 24](https://img.shields.io/badge/node-24-0d0d10.svg)
@@ -17,19 +17,19 @@ Kivra prepares every interview from the CV and the role, suggests the next best 
 
 <br />
 
-![Kivra dashboard](docs/media/landing-dashboard.png)
+![Kiviro dashboard](docs/media/landing-dashboard.png)
 
-## Why Kivra
+## Why Kiviro
 
 Most interviews are run from memory and judged by gut feeling. Interviewers juggle notes, questions and the conversation at once. Candidates for the same role are asked different things, and hiring teams end up comparing impressions instead of evidence.
 
-Kivra gives every interview the same structure and keeps the interviewer present:
+Kiviro gives every interview the same structure and keeps the interviewer present:
 
 - **Before:** a briefing maps the CV against the role's must-haves, flags claims worth probing and plans questions for every competency.
 - **During:** a desktop copilot listens (after the candidate is told and agrees), tracks which competencies are covered and suggests the next best follow-up, grounded in what was just said.
 - **After:** each competency gets a proposed rating with quotes as evidence. Missing evidence is labelled _not assessed_, never guessed. The interviewer confirms every rating, approves the report, and the team compares candidates on the same rubric.
 
-> **AI drafts; people decide.** Kivra never rejects, shortlists, ranks or hires anyone on its own. Scores come only from ratings a person has confirmed.
+> **AI drafts; people decide.** Kiviro never rejects, shortlists, ranks or hires anyone on its own. Scores come only from ratings a person has confirmed.
 
 ## Features
 
