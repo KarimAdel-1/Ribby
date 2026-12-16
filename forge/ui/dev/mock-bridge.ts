@@ -465,6 +465,6 @@ export async function requestJira(path: string) {
   return {
     ok: true,
     status: 200,
-    json: async () => (path.includes("myself") ? { displayName: "Karim" } : {}),
+    json: async () => (path.includes("myself") ? { displayName: "Alex Morgan" } : {}),
   };
 }

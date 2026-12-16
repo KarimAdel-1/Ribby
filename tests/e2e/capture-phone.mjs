@@ -20,6 +20,14 @@ const ctx = await browser.newContext({
   isMobile: true,
   hasTouch: true,
 });
+// Hide the Next.js dev indicator on every page.
+await ctx.addInitScript(() => {
+  addEventListener("DOMContentLoaded", () => {
+    const s = document.createElement("style");
+    s.textContent = "nextjs-portal{display:none!important}";
+    document.head.append(s);
+  });
+});
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(`${page.url()}: ${e}`));
@@ -45,6 +53,8 @@ const candidatePath = await page
   .locator('a:has-text("Open profile of Maya Okafor")')
   .first()
   .getAttribute("href");
+await page.goto(`${base}${ws}/reports`, { waitUntil: "load", timeout: 90000 });
+const reportPath = await page.locator(`a[href$="/review"]`).first().getAttribute("href");
 
 await shot("dashboard", ws);
 await shot("candidates", `${ws}/candidates`);
@@ -60,7 +70,7 @@ await shot("candidates-drawer", `${ws}/candidates`, async () => {
 await shot("candidate", candidatePath);
 await shot("roles", `${ws}/roles`);
 await shot("interviews", `${ws}/interviews`);
-await shot("report", `${ws}/reports/r1`, async () => {
+await shot("report", reportPath, async () => {
   await page.mouse.wheel(0, 1400);
   await page.waitForTimeout(900);
 });
@@ -125,6 +135,12 @@ await shot("prep-source", prepPath, async () => {
   await chip.scrollIntoViewIfNeeded();
   await chip.click();
   await page.waitForTimeout(1200);
+  await page
+    .getByText("Loading", { exact: false })
+    .last()
+    .waitFor({ state: "hidden", timeout: 30000 })
+    .catch(() => {});
+  await page.waitForTimeout(600);
 });
 if (seeded) {
   const seededPath = `${ws}/interviews/${seeded.id}`;
@@ -132,11 +148,21 @@ if (seeded) {
     await page.getByRole("heading", { name: "Claims to verify" }).scrollIntoViewIfNeeded();
     await page.waitForTimeout(600);
   });
-  await shot("prep-seeded-cv", seededPath, async () => {
-    await page.locator('button:has-text("CV: ")').first().click();
-    await page.locator("mark").first().waitFor({ timeout: 60000 });
-    await page.waitForTimeout(800);
-  });
+  // Skipped when the seeded plan carries no CV citation.
+  await page.goto(base + seededPath, { waitUntil: "load", timeout: 90000 });
+  const cv = page.locator('button:has-text("CV: ")').first();
+  if (
+    await cv.waitFor({ timeout: 10000 }).then(
+      () => true,
+      () => false,
+    )
+  ) {
+    await shot("prep-seeded-cv", seededPath, async () => {
+      await cv.click();
+      await page.locator("mark").first().waitFor({ timeout: 60000 });
+      await page.waitForTimeout(800);
+    });
+  }
 }
 await cleanup();
 await shot("account-menu", ws, async () => {

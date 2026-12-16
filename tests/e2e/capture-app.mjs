@@ -18,7 +18,6 @@ const pages = [
   ["roles", `${ws}/roles`],
   ["interviews", `${ws}/interviews`],
   ["reports", `${ws}/reports`],
-  ["report", `${ws}/reports/r1`],
   ["assistant", `${ws}/assistant`],
   ["settings", `${ws}/settings`],
   ["members", `${ws}/settings/members`],
@@ -26,6 +25,14 @@ const pages = [
 
 const browser = await chromium.launch({ channel: "msedge" });
 const ctx = await browser.newContext({ viewport: { width: Number(width), height: 900 } });
+// Hide the Next.js dev indicator on every page.
+await ctx.addInitScript(() => {
+  addEventListener("DOMContentLoaded", () => {
+    const s = document.createElement("style");
+    s.textContent = "nextjs-portal{display:none!important}";
+    document.head.append(s);
+  });
+});
 const page = await ctx.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(`${page.url()}: ${e}`));
@@ -48,7 +55,10 @@ await page.goto(`${base}${ws}/roles`, { waitUntil: "load", timeout: 90000 });
 const rolePath = await page
   .getByRole("link", { name: "Senior Frontend Engineer", exact: true })
   .getAttribute("href");
+await page.goto(`${base}${ws}/reports`, { waitUntil: "load", timeout: 90000 });
+const reportPath = await page.locator(`a[href$="/review"]`).first().getAttribute("href");
 pages.splice(2, 0, ["candidate", candidatePath]);
+pages.splice(pages.findIndex(([n]) => n === "reports") + 1, 0, ["report", reportPath]);
 pages.push(["role", rolePath], ["role-rubric", `${rolePath}?tab=rubric`]);
 
 // Spec 05: the schedule dialog and the manual prep path need an interview of their own, so this
@@ -141,6 +151,12 @@ const chip = page.locator('button:has-text("CV: "), button:has-text("Requirement
 await chip.scrollIntoViewIfNeeded();
 await chip.click();
 await page.waitForTimeout(1200);
+await page
+  .getByText("Loading", { exact: false })
+  .last()
+  .waitFor({ state: "hidden", timeout: 30000 })
+  .catch(() => {});
+await page.waitForTimeout(600);
 await page.screenshot({ path: `${outDir}/prep-source.png` });
 await page.keyboard.press("Escape");
 
@@ -148,11 +164,20 @@ await page.keyboard.press("Escape");
 if (seededPath) {
   await page.goto(base + seededPath, { waitUntil: "load", timeout: 90000 });
   await page.waitForTimeout(1500);
-  await page.locator('button:has-text("CV: ")').first().click();
-  await page.locator("mark").first().waitFor({ timeout: 60000 });
-  await page.waitForTimeout(800);
-  await page.screenshot({ path: `${outDir}/prep-seeded-cv.png` });
-  await page.keyboard.press("Escape");
+  // Skipped when the seeded plan carries no CV citation.
+  const cv = page.locator('button:has-text("CV: ")').first();
+  if (
+    await cv.waitFor({ timeout: 10000 }).then(
+      () => true,
+      () => false,
+    )
+  ) {
+    await cv.click();
+    await page.locator("mark").first().waitFor({ timeout: 60000 });
+    await page.waitForTimeout(800);
+    await page.screenshot({ path: `${outDir}/prep-seeded-cv.png` });
+    await page.keyboard.press("Escape");
+  }
 }
 
 // Clean up: the interview (with its plan) goes; the dev database keeps only seeded data.

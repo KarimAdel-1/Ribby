@@ -46,7 +46,16 @@ await d.screenshot({ path: `${outDir}/landing-dashboard.png` });
 await signIn(d);
 await shot(d, "/app/northwind", "app-dashboard.png");
 await shot(d, "/app/northwind/reports", "app-report-review.png");
-await shot(d, "/app/northwind/candidates/maya-okafor", "app-candidate.png");
+// Seeded records have UUIDs: find Maya Okafor's profile through the candidate list.
+await d.goto(`${base}/app/northwind/candidates?q=Maya%20Okafor`, {
+  waitUntil: "load",
+  timeout: 90000,
+});
+const candidatePath = await d
+  .locator('a:has-text("Open profile of Maya Okafor")')
+  .first()
+  .getAttribute("href");
+await shot(d, candidatePath, "app-candidate.png");
 
 // Phone
 const phone = await browser.newContext({
