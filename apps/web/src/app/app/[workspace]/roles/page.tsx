@@ -15,7 +15,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("rolesPage"))("title") };
 }
 
-const LEGEND_TONES = ["bg-accent", "bg-aurora-pink", "bg-ink/15"];
+const LEGEND_TONES = ["bg-accent", "bg-aurora-700", "bg-ink/15"];
 
 export default async function RolesPage({
   params,

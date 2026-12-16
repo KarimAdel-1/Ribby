@@ -110,14 +110,14 @@ export function SplitHero({
 /* Product feature rows                                                                        */
 
 const TINTS = {
-  warm: "bg-[radial-gradient(70%_70%_at_0%_100%,rgb(255_196_110/0.8),transparent_65%),radial-gradient(60%_60%_at_100%_0%,rgb(255_160_150/0.45),transparent_65%),linear-gradient(140deg,#fff6ea,#fdeee6)]",
+  warm: "bg-[radial-gradient(70%_70%_at_0%_100%,rgb(143_184_246/0.8),transparent_65%),radial-gradient(60%_60%_at_100%_0%,rgb(95_160_249/0.45),transparent_65%),linear-gradient(140deg,#e9f2fe,#e2eeff)]",
   lilac:
-    "bg-[radial-gradient(70%_70%_at_100%_0%,rgb(178_140_255/0.6),transparent_65%),radial-gradient(60%_60%_at_0%_100%,rgb(190_110_245/0.4),transparent_65%),linear-gradient(140deg,#f6f0ff,#fbeefa)]",
-  blue: "bg-[radial-gradient(70%_70%_at_100%_100%,rgb(150_168_255/0.6),transparent_65%),radial-gradient(60%_60%_at_0%_0%,rgb(190_220_255/0.6),transparent_65%),linear-gradient(140deg,#eef3ff,#f2f0ff)]",
+    "bg-[radial-gradient(70%_70%_at_100%_0%,rgb(123_167_244/0.6),transparent_65%),radial-gradient(60%_60%_at_0%_100%,rgb(70_136_236/0.4),transparent_65%),linear-gradient(140deg,#eef5ff,#dfeaff)]",
+  blue: "bg-[radial-gradient(70%_70%_at_100%_100%,rgb(142_188_249/0.6),transparent_65%),radial-gradient(60%_60%_at_0%_0%,rgb(190_220_255/0.6),transparent_65%),linear-gradient(140deg,#eef3ff,#e4effe)]",
   peach:
-    "bg-[radial-gradient(70%_70%_at_0%_0%,rgb(255_178_92/0.6),transparent_65%),radial-gradient(60%_60%_at_100%_100%,rgb(255_128_196/0.45),transparent_65%),linear-gradient(140deg,#fff8e6,#ffeef4)]",
-  mint: "bg-[radial-gradient(70%_70%_at_100%_0%,rgb(140_220_190/0.55),transparent_65%),radial-gradient(60%_60%_at_0%_100%,rgb(170_200_255/0.45),transparent_65%),linear-gradient(140deg,#ecfaf3,#eef3ff)]",
-  rose: "bg-[radial-gradient(70%_70%_at_0%_100%,rgb(190_110_245/0.55),transparent_65%),radial-gradient(60%_60%_at_100%_0%,rgb(154_134_255/0.45),transparent_65%),linear-gradient(140deg,#fff0f7,#f3eeff)]",
+    "bg-[radial-gradient(70%_70%_at_0%_0%,rgb(138_193_252/0.6),transparent_65%),radial-gradient(60%_60%_at_100%_100%,rgb(83_150_248/0.45),transparent_65%),linear-gradient(140deg,#edf6ff,#dcecff)]",
+  mint: "bg-[radial-gradient(70%_70%_at_100%_0%,rgb(153_205_249/0.55),transparent_65%),radial-gradient(60%_60%_at_0%_100%,rgb(185_216_253/0.45),transparent_65%),linear-gradient(140deg,#eaf7ff,#eef3ff)]",
+  rose: "bg-[radial-gradient(70%_70%_at_0%_100%,rgb(70_136_236/0.55),transparent_65%),radial-gradient(60%_60%_at_100%_0%,rgb(129_173_248/0.45),transparent_65%),linear-gradient(140deg,#eef6ff,#dfeaff)]",
 } as const;
 
 export type Tint = keyof typeof TINTS;
@@ -577,19 +577,19 @@ const LAYERS: { title: string; body: string; icon: IconName; tone: string }[] = 
     title: "API checks",
     body: "Sign-in, membership and role on every request",
     icon: "lock",
-    tone: "bg-[linear-gradient(135deg,#fff7ea,#ffeef6)]",
+    tone: "bg-[linear-gradient(135deg,#eff6ff,#deecff)]",
   },
   {
     title: "Workspace-scoped data",
     body: "Every query is bound to one workspace",
     icon: "layers",
-    tone: "-mt-3 w-[94%] bg-[linear-gradient(135deg,#f6efff,#eef1ff)]",
+    tone: "-mt-3 w-[94%] bg-[linear-gradient(135deg,#e8f2ff,#e7f2ff)]",
   },
   {
     title: "Row-level security",
     body: "The database itself refuses other workspaces' rows",
     icon: "shield",
-    tone: "-mt-3 w-[88%] bg-[linear-gradient(135deg,#ecfaf3,#eef3ff)]",
+    tone: "-mt-3 w-[88%] bg-[linear-gradient(135deg,#eaf7ff,#eef3ff)]",
   },
 ];
 

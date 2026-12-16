@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { BatLoader } from "@ii/ui";
+import { Loader } from "./loader";
 import { useTranslations } from "next-intl";
 import { api } from "@/lib/api-client";
 import type { CvAnalysisView } from "@/lib/views/interviews";
@@ -123,7 +123,7 @@ export function CvCoverage({
       {canAnalyse && aiEnabled ? (
         <div className="mt-4">
           {running ? (
-            <BatLoader size="sm" label={t("analysing")} />
+            <Loader size="sm" label={t("analysing")} />
           ) : (
             <SecondaryButton disabled={pending} onClick={analyse}>
               <Icon name="bolt" className="h-4 w-4" />

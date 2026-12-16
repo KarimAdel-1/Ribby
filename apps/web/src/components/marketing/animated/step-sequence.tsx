@@ -89,7 +89,7 @@ export function StepSequence({
           );
         })}
       </ul>
-      <div className="relative min-h-[400px] overflow-hidden rounded-[28px] bg-[radial-gradient(70%_70%_at_100%_0%,rgb(178_140_255/0.35),transparent_65%),radial-gradient(60%_60%_at_0%_100%,rgb(255_196_110/0.4),transparent_65%),linear-gradient(140deg,#fbf8f3,#f4f1fb)] p-6 sm:p-10">
+      <div className="relative min-h-[400px] overflow-hidden rounded-[28px] bg-[radial-gradient(70%_70%_at_100%_0%,rgb(123_167_244/0.35),transparent_65%),radial-gradient(60%_60%_at_0%_100%,rgb(143_184_246/0.4),transparent_65%),linear-gradient(140deg,#f3f8ff,#eaf3fe)] p-6 sm:p-10">
         <AnimatePresence mode="wait">
           <motion.div
             key={active}

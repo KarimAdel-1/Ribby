@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { BatLoader } from "@ii/ui";
+import { Loader } from "./loader";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -341,7 +341,7 @@ export function Assistant({
                 {typing ? (
                   <li className="flex gap-3">
                     <span className="rounded-[20px] bg-white/90 px-4 py-3">
-                      <BatLoader size="sm" label={t("thinking")} />
+                      <Loader size="sm" label={t("thinking")} />
                     </span>
                   </li>
                 ) : null}

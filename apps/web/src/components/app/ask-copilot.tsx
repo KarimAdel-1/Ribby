@@ -39,8 +39,8 @@ export function AskCopilot({
     >
       {/* Glow */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-        <div className="animate-aurora-drift absolute top-[18%] -left-[20%] h-[78%] w-[110%] rounded-full bg-[radial-gradient(closest-side,rgb(255_178_92/0.75),rgb(190_110_245/0.45)_55%,transparent)] blur-2xl" />
-        <div className="animate-aurora-drift-slow absolute top-[2%] -right-[30%] h-[70%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgb(154_134_255/0.45),transparent)] blur-2xl" />
+        <div className="animate-aurora-drift absolute top-[18%] -left-[20%] h-[78%] w-[110%] rounded-full bg-[radial-gradient(closest-side,rgb(138_193_252/0.75),rgb(70_136_236/0.42)_55%,transparent)] blur-2xl" />
+        <div className="animate-aurora-drift-slow absolute top-[2%] -right-[30%] h-[70%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgb(129_173_248/0.5),transparent)] blur-2xl" />
       </div>
 
       <div className="flex items-center justify-between">

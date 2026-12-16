@@ -6,8 +6,8 @@ import { cx } from "../ui";
 import { EASE_OUT } from "./reveal";
 
 /**
- * The hero "light ribbon" (designs/landing): a diagonal band of warm light with a magenta →
- * violet fold at its base. Draws in from the bottom, breathes slowly, and (with `scrollTarget`)
+ * The hero "light ribbon" (designs/landing): a diagonal band of blue light with a cobalt →
+ * sky-blue fold at its base. Draws in from the bottom, breathes slowly, and (with `scrollTarget`)
  * drifts up and fades as that section scrolls away. Pure SVG, our own drawing, decorative only.
  */
 export function Ribbon({
@@ -64,11 +64,11 @@ export function Ribbon({
               y2="0"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0" stopColor="#a54bef" />
-              <stop offset="0.16" stopColor="#ff6f6a" />
-              <stop offset="0.36" stopColor="#ff9a3d" />
-              <stop offset="0.62" stopColor="#ffc98a" stopOpacity="0.85" />
-              <stop offset="1" stopColor="#fff1e2" stopOpacity="0" />
+              <stop offset="0" stopColor="#0055cc" />
+              <stop offset="0.16" stopColor="#1868db" />
+              <stop offset="0.36" stopColor="#4688ec" />
+              <stop offset="0.62" stopColor="#8fb8f6" stopOpacity="0.85" />
+              <stop offset="1" stopColor="#e9f2fe" stopOpacity="0" />
             </linearGradient>
             {/* Fades the band out perpendicular to its sharp left edge. */}
             <linearGradient
@@ -94,10 +94,10 @@ export function Ribbon({
               y2="540"
               gradientUnits="userSpaceOnUse"
             >
-              <stop offset="0" stopColor="#c58cff" />
-              <stop offset="0.35" stopColor="#f23bd0" />
-              <stop offset="0.65" stopColor="#a03cf0" />
-              <stop offset="1" stopColor="#8fa0ff" stopOpacity="0" />
+              <stop offset="0" stopColor="#8fb8f6" />
+              <stop offset="0.35" stopColor="#4688ec" />
+              <stop offset="0.65" stopColor="#1868db" />
+              <stop offset="1" stopColor="#cfe1fd" stopOpacity="0" />
             </linearGradient>
             <filter
               id={`soft-${id}`}
@@ -131,13 +131,13 @@ export function Ribbon({
             </filter>
           </defs>
 
-          {/* Lilac haze to the right of the fold. */}
+          {/* Blue haze to the right of the fold. */}
           <ellipse
             cx="640"
             cy="470"
             rx="240"
             ry="95"
-            fill="#b9a8ff"
+            fill="#8fb8f6"
             opacity="0.45"
             filter={`url(#softer-${id})`}
           />
@@ -151,7 +151,7 @@ export function Ribbon({
             />
           </g>
 
-          {/* The fold: a glowing magenta → violet curve at the base. */}
+          {/* The fold: a glowing cobalt → sky blue curve at the base. */}
           <path
             d="M 225 700 C 285 615, 340 562, 450 540 S 600 532, 690 552"
             fill="none"
@@ -164,7 +164,7 @@ export function Ribbon({
           <path
             d="M 262 660 C 315 590, 365 556, 462 540"
             fill="none"
-            stroke="#9b3bd8"
+            stroke="#0055cc"
             strokeWidth="10"
             strokeLinecap="round"
             filter={`url(#edge-${id})`}

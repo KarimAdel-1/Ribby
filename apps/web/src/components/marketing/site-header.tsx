@@ -278,21 +278,21 @@ const FEATURES = {
     eyebrow: "See it in action",
     title: "A copilot in the room, not in the way",
     cta: "How it works",
-    tone: "bg-[radial-gradient(80%_80%_at_0%_100%,rgb(255_196_110/0.9),transparent_60%),radial-gradient(80%_80%_at_100%_0%,rgb(178_140_255/0.85),transparent_60%),linear-gradient(135deg,#fff3e6,#efe6ff)]",
+    tone: "bg-[radial-gradient(80%_80%_at_0%_100%,rgb(143_184_246/0.9),transparent_60%),radial-gradient(80%_80%_at_100%_0%,rgb(123_167_244/0.85),transparent_60%),linear-gradient(135deg,#eaf4ff,#d8e8fe)]",
   },
   solutions: {
     href: "/sign-up",
     eyebrow: "Early access",
     title: "Free for teams who interview every week",
     cta: "Create a workspace",
-    tone: "bg-[radial-gradient(80%_80%_at_100%_100%,rgb(255_128_196/0.75),transparent_60%),radial-gradient(70%_70%_at_0%_0%,rgb(255_178_92/0.8),transparent_60%),linear-gradient(135deg,#fff6e0,#ffe6f3)]",
+    tone: "bg-[radial-gradient(80%_80%_at_100%_100%,rgb(83_150_248/0.75),transparent_60%),radial-gradient(70%_70%_at_0%_0%,rgb(138_193_252/0.8),transparent_60%),linear-gradient(135deg,#e9f2fe,#cfe1fd)]",
   },
   resources: {
     href: "/security",
     eyebrow: "Security first",
     title: "Consent, isolation and people-in-the-loop by design",
     cta: "Read more",
-    tone: "bg-[radial-gradient(80%_80%_at_100%_0%,rgb(150_168_255/0.8),transparent_60%),radial-gradient(70%_70%_at_0%_100%,rgb(178_140_255/0.6),transparent_60%),linear-gradient(135deg,#eef1ff,#f3ecff)]",
+    tone: "bg-[radial-gradient(80%_80%_at_100%_0%,rgb(142_188_249/0.8),transparent_60%),radial-gradient(70%_70%_at_0%_100%,rgb(123_167_244/0.6),transparent_60%),linear-gradient(135deg,#e7f2ff,#dae9fe)]",
   },
 } as const;
 

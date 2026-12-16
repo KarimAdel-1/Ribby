@@ -56,11 +56,11 @@ export function TeamCards() {
 
 // Soft aurora fields (the landing palette: yellow → pink → violet), one per card.
 const BACKDROPS = {
-  warm: "bg-[radial-gradient(circle_at_18%_20%,#fff1c4_0,transparent_42%),radial-gradient(circle_at_85%_85%,#ffc9e6_0,transparent_50%),linear-gradient(140deg,#ffe3a3,#ffc8a8_50%,#ffb8d8)]",
+  warm: "bg-[radial-gradient(circle_at_18%_20%,#e4f4ff_0,transparent_42%),radial-gradient(circle_at_85%_85%,#bed7fc_0,transparent_50%),linear-gradient(140deg,#d0e5ff,#a6cbfb_50%,#8fb8f6)]",
   green:
-    "bg-[radial-gradient(circle_at_20%_25%,#ffe0f2_0,transparent_40%),radial-gradient(circle_at_80%_80%,#e3b3f7_0,transparent_50%),linear-gradient(150deg,#ffc7e6,#f3a9de_50%,#d6a3f3)]",
+    "bg-[radial-gradient(circle_at_20%_25%,#e4f2ff_0,transparent_40%),radial-gradient(circle_at_80%_80%,#b5d1fa_0,transparent_50%),linear-gradient(150deg,#cfe1fd,#9dc3fa_50%,#a2bffa)]",
   lilac:
-    "bg-[radial-gradient(circle_at_80%_15%,#efe9ff_0,transparent_40%),radial-gradient(circle_at_15%_80%,#b7c6ff_0,transparent_50%),linear-gradient(160deg,#e6defe,#c8b8ff_50%,#aabdff)]",
+    "bg-[radial-gradient(circle_at_80%_15%,#e9f2fe_0,transparent_40%),radial-gradient(circle_at_15%_80%,#a4c7fb_0,transparent_50%),linear-gradient(160deg,#cfe1fd,#abcafb_50%,#8fb8f6)]",
 } as const;
 
 function Bokeh({ tone }: { tone: keyof typeof BACKDROPS }) {
@@ -197,28 +197,28 @@ const CHIPS: { icon: IconName; label: string; sub: string; value: number; dot: s
     label: "Total candidates",
     sub: "All candidates in pipeline",
     value: 98,
-    dot: "bg-aurora-yellow",
+    dot: "bg-aurora-900",
   },
   {
     icon: "check",
     label: "Shortlisted",
     sub: "Moving forward",
     value: 36,
-    dot: "bg-aurora-pink",
+    dot: "bg-aurora-700",
   },
   {
     icon: "spark",
     label: "Strong evidence",
     sub: "Every must-have quoted",
     value: 8,
-    dot: "bg-aurora-magenta",
+    dot: "bg-aurora-500",
   },
   {
     icon: "calendar",
     label: "Interviews this week",
     sub: "Across 5 roles",
     value: 14,
-    dot: "bg-aurora-violet",
+    dot: "bg-aurora-300",
   },
 ];
 

@@ -67,7 +67,7 @@ function registerFonts() {
 const mark = () => readFileSync(join(process.cwd(), "src", "assets", "ribby-mark-128.png"));
 
 const C = {
-  canvas: "#f4f4f1",
+  canvas: "#ffffff",
   surface: "#f7f7f5",
   ink: "#0d0d10",
   muted: "#545862",
@@ -230,10 +230,10 @@ function Aurora() {
     <Svg width="100%" height={4} viewBox="0 0 515 4" preserveAspectRatio="none">
       <Defs>
         <LinearGradient id="aurora" x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0" stopColor="#ffc15e" />
-          <Stop offset="0.3" stopColor="#f77fbe" />
-          <Stop offset="0.6" stopColor="#9a86ff" />
-          <Stop offset="1" stopColor="#a9bcff" />
+          <Stop offset="0" stopColor="#09326c" />
+          <Stop offset="0.3" stopColor="#0055cc" />
+          <Stop offset="0.6" stopColor="#1868db" />
+          <Stop offset="1" stopColor="#4688ec" />
         </LinearGradient>
       </Defs>
       <Rect x="0" y="0" width="515" height="4" rx="2" fill="url(#aurora)" />
@@ -341,8 +341,11 @@ export function InterviewReportPdf({ m }: { m: ReportPdfModel }) {
 
         <View style={s.footerLine} fixed />
         <Text style={s.footerText} fixed>
-          {m.approvedBy ? `Approved by ${m.approvedBy} · ` : "AI report, not reviewed by a person yet · "}Report version {m.version} · Written
-          by AI from the interview; ratings confirmed by the interviewer
+          {m.approvedBy
+            ? `Approved by ${m.approvedBy} · `
+            : "AI report, not reviewed by a person yet · "}
+          Report version {m.version} · Written by AI from the interview; ratings confirmed by the
+          interviewer
         </Text>
       </Page>
     </Document>

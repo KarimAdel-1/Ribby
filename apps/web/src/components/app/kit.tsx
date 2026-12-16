@@ -26,13 +26,7 @@ export function Panel({
   as?: "section" | "div" | "aside" | "article";
 }) {
   return (
-    <Tag
-      id={id}
-      className={cx(
-        "rounded-[24px] border border-white/90 bg-white/70 backdrop-blur-xl",
-        className,
-      )}
-    >
+    <Tag id={id} className={cx("rounded-[24px] border border-line bg-white", className)}>
       {children}
     </Tag>
   );

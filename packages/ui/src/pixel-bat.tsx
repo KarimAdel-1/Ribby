@@ -3,9 +3,9 @@ import { useId } from "react";
 /**
  * Ribby's mascot and mark: an original pixel bat (19 × 10 grid), drawn as SVG rectangles so it
  * stays crisp at any size and weighs a few hundred bytes. Three wing positions; `animated`
- * loops up → level → down → level as a flap (the loader). The wings fade pumpkin → violet.
+ * loops up → level → down → level as a flap (the loader). The wings fade sky blue to cobalt.
  *
- * Name: Ribby, from Ribbyptera (bats), which find things in the dark by listening.
+ * The bat is Ribby's mark: bats find their way in the dark by listening, like the copilot.
  */
 
 const FRAMES = [
@@ -79,10 +79,10 @@ const RUNS = FRAMES.map(runs);
 export const BAT_COLORS = {
   body: "#1c1226",
   bodyOnDark: "#efe7ff",
-  eyes: "#ff8a1f",
-  wingFrom: "#ff8a1f",
-  wingMid: "#9b3bd8",
-  wingTo: "#5b2bd6",
+  eyes: "#8fb8f6",
+  wingFrom: "#8fb8f6",
+  wingMid: "#4688ec",
+  wingTo: "#0055cc",
 } as const;
 
 /**

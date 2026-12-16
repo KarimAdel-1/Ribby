@@ -1,13 +1,12 @@
 /*
  * Design system. One source of truth for every page (marketing, auth, app) and the desktop app.
- * Direction (designs/): warm off-white surfaces floating on a soft "aurora" (yellow → peach →
- * pink → magenta → violet), ink-black pill buttons, frosted cards, tight grotesk type (Geist).
+ * Direction (designs/): off-white surfaces over a blue "aurora", ink-black pill buttons, frosted cards, tight grotesk type (Geist).
  * Components use semantic tokens only (bg-surface, text-muted, border-line …), never raw colours.
  * Light theme only for now, matching the designs; tokens keep a dark theme possible later.
  */
 :root {
   /* Surfaces */
-  --canvas: #f4f4f1;
+  --canvas: #ffffff;
   --frame: rgb(247 247 244 / 0.84);
   --surface: #f7f7f5;
   --surface-raised: #ffffff;
@@ -23,10 +22,10 @@
   --line-strong: #d6d6d1;
 
   /* Brand accent (links, focus, small highlights). Buttons are ink. */
-  --accent: #6236e8;
+  --accent: #1868db;
   --accent-ink: #ffffff;
-  --accent-soft: #f0ebff;
-  --accent-strong: #4c22c9;
+  --accent-soft: #e9f2fe;
+  --accent-strong: #0055cc;
 
   /* Status */
   --success: #11743d;
@@ -36,13 +35,13 @@
   --danger: #b42318;
   --danger-soft: #fdecea;
 
-  /* Aurora palette, nudged to dusk: amber and pumpkin into violet. */
-  --aurora-yellow: #ffc15e;
-  --aurora-peach: #ff9a52;
-  --aurora-pink: #f77fbe;
-  --aurora-magenta: #b44bef;
-  --aurora-violet: #8a6dff;
-  --aurora-blue: #a9bcff;
+  /* Blue palette for gradients and highlights. */
+  --aurora-900: #09326c;
+  --aurora-800: #0055cc;
+  --aurora-700: #1868db;
+  --aurora-500: #4688ec;
+  --aurora-300: #8fb8f6;
+  --aurora-200: #cfe1fd;
 
   /* Flat design: cards and panels have no shadows (borders and surfaces separate them). */
   --shadow-soft: none;
@@ -77,12 +76,12 @@
   --color-warning-soft: var(--warning-soft);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
-  --color-aurora-yellow: var(--aurora-yellow);
-  --color-aurora-peach: var(--aurora-peach);
-  --color-aurora-pink: var(--aurora-pink);
-  --color-aurora-magenta: var(--aurora-magenta);
-  --color-aurora-violet: var(--aurora-violet);
-  --color-aurora-blue: var(--aurora-blue);
+  --color-aurora-900: var(--aurora-900);
+  --color-aurora-800: var(--aurora-800);
+  --color-aurora-700: var(--aurora-700);
+  --color-aurora-500: var(--aurora-500);
+  --color-aurora-300: var(--aurora-300);
+  --color-aurora-200: var(--aurora-200);
 
   --shadow-soft: var(--shadow-soft);
   --shadow-lift: var(--shadow-lift);
@@ -146,7 +145,7 @@ body {
 }
 
 ::selection {
-  background: color-mix(in srgb, var(--aurora-violet) 35%, transparent);
+  background: color-mix(in srgb, var(--aurora-300) 35%, transparent);
 }
 
 :focus-visible {
@@ -208,17 +207,20 @@ select:focus-visible {
 @utility bg-aurora {
   background-image: linear-gradient(
     100deg,
-    var(--aurora-yellow) 0%,
-    var(--aurora-peach) 22%,
-    var(--aurora-pink) 48%,
-    var(--aurora-magenta) 70%,
-    var(--aurora-violet) 100%
+    var(--aurora-900) 0%,
+    var(--aurora-800) 55%,
+    var(--aurora-700) 100%
   );
 }
 
 /* Gradient text, darkened enough to stay readable on light surfaces. */
 @utility text-aurora {
-  background-image: linear-gradient(100deg, #c9701a 0%, #d63c84 40%, #a524cb 70%, #5b3de6 100%);
+  background-image: linear-gradient(
+    100deg,
+    var(--aurora-900) 0%,
+    var(--aurora-800) 45%,
+    var(--aurora-700) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -238,6 +240,27 @@ select:focus-visible {
   }
   100% {
     opacity: 0;
+  }
+}
+
+/* The Ribby mark as a loader: a soft pulse. */
+.ribby-pulse {
+  animation: ribby-pulse 1.3s ease-in-out infinite;
+}
+@keyframes ribby-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribby-pulse {
+    animation: none;
   }
 }
 

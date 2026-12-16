@@ -22,7 +22,7 @@ export function ProductVisual({ k }: { k: VisualKey }) {
       return <AddCandidateWidget />;
     case "chips":
       return (
-        <div className="rounded-[22px] bg-[radial-gradient(circle_at_20%_25%,#ffe0f2_0,transparent_40%),radial-gradient(circle_at_80%_80%,#e3b3f7_0,transparent_50%),linear-gradient(150deg,#ffc7e6,#f3a9de_50%,#d6a3f3)] p-6">
+        <div className="rounded-[22px] bg-[radial-gradient(circle_at_20%_25%,#e4f2ff_0,transparent_40%),radial-gradient(circle_at_80%_80%,#b5d1fa_0,transparent_50%),linear-gradient(150deg,#cfe1fd,#9dc3fa_50%,#a2bffa)] p-6">
           <ChipCarousel />
         </div>
       );
@@ -172,7 +172,7 @@ function DesktopVisual() {
         </div>
         {[
           { label: "Interviewer · microphone", c: "bg-ink" },
-          { label: "Candidate · system audio", c: "bg-aurora-violet" },
+          { label: "Candidate · system audio", c: "bg-aurora-300" },
         ].map((ch, i) => (
           <div key={ch.label} className="rounded-[14px] bg-white/90 px-3 py-2">
             <p className="text-[10.5px] text-subtle">{ch.label}</p>

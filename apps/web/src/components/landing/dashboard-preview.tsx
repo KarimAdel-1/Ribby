@@ -102,7 +102,7 @@ export function DashboardPreview() {
       ref={ref}
       role="img"
       aria-label="Ribby dashboard: open roles, new applicants and reports awaiting review, today's interview schedule, candidates per role and stage, and a hiring-ratio gauge."
-      className="overflow-hidden rounded-[26px] border border-white/90 bg-[#f4f4f1] text-left"
+      className="overflow-hidden rounded-[26px] border border-white/90 bg-white text-left"
     >
       {/* Top bar, as in the app */}
       <div className="flex items-center gap-3 border-b border-black/[0.05] px-4 py-3 sm:px-5">
@@ -145,7 +145,7 @@ export function DashboardPreview() {
           </span>
           <span className="relative flex h-8 w-8 items-center justify-center rounded-full border border-white bg-white/80">
             <Icon name="bell" className="h-3.5 w-3.5" />
-            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-aurora-magenta" />
+            <span className="absolute top-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-aurora-500" />
           </span>
           <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[linear-gradient(135deg,#d7f5e6,#a8e6c8)] text-[10px] font-semibold text-[#155c3a]">
             PN
@@ -158,8 +158,8 @@ export function DashboardPreview() {
         <div className="hidden gap-3 md:grid md:content-start">
           <div className={cx(panel, "relative isolate overflow-hidden p-3.5")}>
             <div aria-hidden="true" className="pointer-events-none absolute inset-0 -z-10">
-              <div className="animate-aurora-drift absolute top-[22%] -left-[25%] h-[75%] w-[110%] rounded-full bg-[radial-gradient(closest-side,rgb(255_178_92/0.7),rgb(190_110_245/0.4)_55%,transparent)] blur-2xl" />
-              <div className="animate-aurora-drift-slow absolute top-0 -right-[35%] h-[70%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgb(154_134_255/0.45),transparent)] blur-2xl" />
+              <div className="animate-aurora-drift absolute top-[22%] -left-[25%] h-[75%] w-[110%] rounded-full bg-[radial-gradient(closest-side,rgb(138_193_252/0.7),rgb(70_136_236/0.4)_55%,transparent)] blur-2xl" />
+              <div className="animate-aurora-drift-slow absolute top-0 -right-[35%] h-[70%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgb(129_173_248/0.45),transparent)] blur-2xl" />
             </div>
             <div className="flex items-center gap-2">
               <span className="bg-aurora flex h-7 w-7 items-center justify-center rounded-full text-white">

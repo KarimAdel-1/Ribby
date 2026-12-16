@@ -65,7 +65,9 @@ export async function AppShell({
     <div
       lang={locale}
       dir={isUiLocale(locale) ? uiDir(locale) : "ltr"}
-      className="relative isolate min-h-dvh overflow-x-clip bg-canvas"
+      // The warm canvas the frosted white cards sit on (as in Ribby for Jira); the marketing
+      // site keeps its white canvas.
+      className="relative isolate min-h-dvh overflow-x-clip bg-canvas [--canvas:#f4f4f1] [--color-canvas:#f4f4f1]"
     >
       <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas">
         <div className="mx-auto flex h-16 max-w-[1560px] items-center gap-3 px-4 sm:px-6 md:h-[76px]">
@@ -99,7 +101,7 @@ export async function AppShell({
               className="relative flex h-10 w-10 items-center justify-center rounded-full border border-white bg-white/80 text-ink hover:bg-white"
             >
               <Icon name="bell" className="h-[18px] w-[18px]" />
-              <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full border-2 border-white bg-aurora-magenta" />
+              <span className="absolute top-2.5 right-2.5 h-2 w-2 rounded-full border-2 border-white bg-aurora-500" />
               <span className="sr-only">{t("notifications")}</span>
             </button>
             <UserMenu name={name} email={user.email} current={workspace} workspaces={workspaces} />

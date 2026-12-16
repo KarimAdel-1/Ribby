@@ -38,7 +38,7 @@ const plexArabic = localFont({
 });
 
 export const viewport: Viewport = {
-  themeColor: "#f4f4f1",
+  themeColor: "#ffffff",
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

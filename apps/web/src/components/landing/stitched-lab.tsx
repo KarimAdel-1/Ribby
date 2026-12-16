@@ -1,12 +1,12 @@
 "use client";
 
-import { PixelBat } from "@ii/ui";
+import { LogoMark } from "../logo";
 import { motion } from "motion/react";
 import { FadeIn, RevealLines } from "../motion/reveal";
 import { Container } from "../ui";
 
 /**
- * Frankenstein: the parts Ribby is stitched together from, sewn to the bat at the
+ * Frankenstein: the parts Ribby is stitched together from, sewn to the mark at the
  * centre with dashed "stitch" seams that draw in as the section scrolls into view.
  */
 const PARTS = [
@@ -62,7 +62,7 @@ export function StitchedLab() {
           </p>
         </FadeIn>
 
-        {/* Phones: a simple list. Wider screens: the parts around the bat, joined by seams. */}
+        {/* Phones: a simple list. Wider screens: the parts around the mark, joined by seams. */}
         <ul className="mt-10 grid gap-3 sm:hidden">
           {PARTS.map((p) => (
             <li
@@ -116,7 +116,7 @@ export function StitchedLab() {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.6, delay: 0.9 }}
           >
-            <PixelBat animated className="w-24" title="Ribby" />
+            <LogoMark className="h-24 w-24" />
           </motion.div>
 
           {PARTS.map((p, i) => (

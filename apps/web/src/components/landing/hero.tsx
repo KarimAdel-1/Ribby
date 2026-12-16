@@ -5,7 +5,7 @@ import { useRef } from "react";
 import { FadeIn, RevealWords } from "../motion/reveal";
 import { Ribbon } from "../motion/ribbon";
 import { Container } from "../ui";
-import { BatFlock } from "./bat-flock";
+import { site } from "@/lib/site";
 
 /**
  * Hero, laid out exactly as designs/landing (0–3 s):
@@ -27,7 +27,6 @@ export function Hero() {
       className="relative -mt-[76px] flex min-h-[600px] flex-col overflow-hidden pt-[76px] sm:min-h-svh"
     >
       <Ribbon scrollTarget={ref} className="-left-[30%] w-[150%] sm:-left-[6%] sm:w-[112%]" />
-      <BatFlock />
 
       <Container className="relative flex flex-1 items-center py-14">
         <motion.div
@@ -35,11 +34,11 @@ export function Hero() {
           className="w-full sm:ml-[42%] sm:w-[58%] lg:ml-[46%] lg:w-[50%]"
         >
           <h1 id="hero-title" className="sr-only">
-            Ribby: interviews leave clues in the dark. Ribby hears them.
+            Interview for the work your team actually does.
           </h1>
           <RevealWords
             as="p"
-            text="Interviews leave clues in the dark. Ribby hears them."
+            text="Interview for the work your team actually does."
             className="text-display max-w-[15ch] text-ink"
             delay={0.9}
             stagger={0.085}
@@ -50,7 +49,7 @@ export function Hero() {
       <Container className="relative grid grid-cols-2 items-end gap-x-6 gap-y-4 pb-7 sm:grid-cols-[1fr_1.1fr_1fr]">
         <FadeIn trigger="mount" delay={2.1} y={6}>
           <p className="text-[11px] font-medium tracking-[0.02em] text-ink/80 uppercase">
-            © 2026 Ribby
+            © 2026 {site.name}
           </p>
         </FadeIn>
         <FadeIn
@@ -60,11 +59,8 @@ export function Hero() {
           className="col-span-2 row-start-1 sm:col-span-1 sm:row-auto"
         >
           <p className="max-w-[320px] text-[12px] leading-relaxed text-muted">
-            Ribby, from Ribbyptera: bats find their way in the dark by listening. The copilot
-            listens to every interview and surfaces the evidence, so teams hire fairly.
-          </p>
-          <p className="mt-2 inline-flex items-center gap-1.5 rounded-full border border-line bg-white/70 px-2.5 py-1 text-[11px] font-medium text-ink">
-            🎃 Hire on evidence, not memory
+            Turn your team’s real work into better interview questions, then review the evidence
+            behind each answer.
           </p>
         </FadeIn>
         <FadeIn trigger="mount" delay={2.5} y={6} className="justify-self-end">

@@ -239,9 +239,9 @@ function HrBoard() {
           <svg viewBox="0 0 220 110" className="h-[120px] w-full">
             <defs>
               <linearGradient id="tth" x1="0" x2="1">
-                <stop offset="0" stopColor="#ffb547" />
-                <stop offset="0.5" stopColor="#ff5fae" />
-                <stop offset="1" stopColor="#6a4cf6" />
+                <stop offset="0" stopColor="#8fb8f6" />
+                <stop offset="0.5" stopColor="#4688ec" />
+                <stop offset="1" stopColor="#0055cc" />
               </linearGradient>
             </defs>
             {[20, 50, 80].map((y) => (
@@ -492,7 +492,7 @@ function InterviewerBoard() {
           </ul>
         </Frame>
         <div className="grid gap-3">
-          <div className="relative overflow-hidden rounded-[20px] bg-[radial-gradient(70%_90%_at_100%_0%,rgb(255_190_120/0.55),transparent_60%),radial-gradient(60%_80%_at_0%_100%,rgb(178_140_255/0.45),transparent_60%),#ffffff] p-5">
+          <div className="relative overflow-hidden rounded-[20px] bg-[radial-gradient(70%_90%_at_100%_0%,rgb(143_184_246/0.55),transparent_60%),radial-gradient(60%_80%_at_0%_100%,rgb(123_167_244/0.45),transparent_60%),#ffffff] p-5">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-3">
                 <Avatar name="Maya Rahman" size={40} tone={1} />
