@@ -1,4 +1,5 @@
-// Secret scanning used by the pre-commit hook. Pure functions, so they can be tested directly.
+// Secret scanning (the desktop bundle scan runs it on the built app). Pure functions, so they
+// can be tested directly.
 // Findings report rule names and line numbers only, never the matched value.
 
 /** Token formats that are never legitimate in the repository. */

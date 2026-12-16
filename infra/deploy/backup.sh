@@ -10,7 +10,7 @@ mkdir -p backups
 chmod 700 backups
 
 $COMPOSE exec -T postgres pg_dump -U postgres -Fc interview_intelligence > "backups/db-$STAMP.dump"
-docker run --rm -v chiro_seaweeddata:/data:ro -v "$PWD/backups:/out" alpine:3.22 \
+docker run --rm -v ribby_seaweeddata:/data:ro -v "$PWD/backups:/out" alpine:3.22 \
   tar -czf "/out/files-$STAMP.tar.gz" -C /data .
 
 find backups -type f -mtime +7 -delete

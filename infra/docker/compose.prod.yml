@@ -2,9 +2,9 @@
 # Everything is driven by infra/deploy/.env.production (made by infra/deploy/setup.sh):
 #   docker compose -f infra/docker/compose.prod.yml --env-file infra/deploy/.env.production up -d --build
 # Only Caddy is reachable from outside (ports 80 and 443). Guide: docs/deploy/vps.md
-# Keep this project name: Docker names the data volumes after it (chiro_pgdata, chiro_seaweeddata,
+# Keep this project name: Docker names the data volumes after it (ribby_pgdata, ribby_seaweeddata,
 # see infra/deploy/backup.sh). Renaming it on a running server would start with empty volumes.
-name: chiro
+name: ribby
 
 x-app: &app
   build:
