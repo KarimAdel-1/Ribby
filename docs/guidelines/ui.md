@@ -5,7 +5,7 @@ fileMatchPattern: "apps/web/src/**/*.tsx"
 
 # Web UI: the screens already exist, wire them up
 
-The product UI under `/app/<workspace>` was designed and built **before** the backend, from the references in `designs/` (TalentsPro layout for 1–4 and the webp, Sakrome candidate profile for 5–6). It currently renders **static demo data**. When a spec delivers real data, **connect the existing screens to it; don't redesign or rebuild them.**
+The product UI under `/app/<workspace>` was designed and built **before** the backend, from the references in `designs/` (TalentsPro layout for 1–4 and the webp, Sakrome candidate profile for 5–6). Every screen now loads real workspace data; when a spec adds data, **connect the existing screens to it; don't redesign or rebuild them.**
 
 ## Where things are
 
@@ -18,17 +18,15 @@ The product UI under `/app/<workspace>` was designed and built **before** the ba
 | Interviews        | `interviews/page.tsx`                        | `interview-board`, `widgets` (DesktopAppCard)                             |
 | Reports           | `reports/page.tsx`                           | `reports-list`                                                            |
 | Report review     | `reports/[reportId]/page.tsx`                | `report-review` (answer verdicts, ratings, live confirmed score, approve) |
-| Ask Copilot       | `assistant/page.tsx`                         | `assistant` (canned answers today)                                        |
+| Ask Copilot       | `assistant/page.tsx`                         | `assistant` (answers from the workspace's data, ADR-034)                  |
 | Settings          | `settings/**`                                | real data already (members, audit log)                                    |
 
 Shared building blocks live in `components/app/kit.tsx` (`Panel`, `PanelHeader`, `RoundButton`, `BigStat`, `PageIntro`, `Columns`, `Pill`, `ScoreChip`, `StageChip`, …). Reuse them.
 
-## Replacing demo data
+## Screen data
 
-- All fake data is in `apps/web/src/lib/demo/app-data.ts` (+ `dates.ts`). Its types (`Candidate`, `Role`, `Interview`, `Report`, `Rating`, `Score`, `AnswerReview`) are the contract the screens expect.
-- Replace one screen at a time: load real data in the server component, map it to the same shape (or update the type and every consumer together), and delete the demo export once nothing imports it.
-- `scoreOf()` in the demo file mirrors `docs/product/agents.md` §3 for display only. The real score comes from `computeScore` (spec 03); the screens must keep its rules: only **confirmed** ratings count; the draft score is shown only to the reviewer; `not_assessed` is excluded; coverage under the threshold shows "Insufficient evidence", never a low number.
-- Search, filters and tabs work client-side on demo arrays today; move them to query params + server queries when lists get real.
+- Screens load their data in server components and pass plain view objects to client components. The view types live in `apps/web/src/lib/views/` (`roles`, `candidates`, `interviews`, `profile`, `assessments`, `score`).
+- The score shown is `computeScore` (spec 03): the AI's ratings count straight away and a person can change any of them (ADR-030); `not_assessed` is excluded; coverage under the threshold shows "Insufficient evidence", never a low number.
 
 ## Visual rules (product owner's standing decisions)
 
