@@ -378,7 +378,9 @@ describe("stage moves (Req 10)", () => {
     const importers = sources
       .filter((s) => /["'`][^"'`]*\bstage-moves(?:\.[cm]?[jt]sx?)?["'`]/.test(s.text))
       .map((s) => s.file);
-    expect(importers).toEqual([
+    // The Atlassian bridge relays a move a person made in Jira (forge-bridge-api.md).
+    expect(importers.sort()).toEqual([
+      "apps/web/src/app/api/atlassian/v1/candidates/[issueId]/stage/route.ts",
       "apps/web/src/app/api/v1/workspaces/[workspaceId]/applications/[applicationId]/stage/route.ts",
     ]);
 

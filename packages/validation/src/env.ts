@@ -119,6 +119,17 @@ export const emailEnv = z.object({
   OUTBOX_DIR: z.string().optional(),
 });
 
+/**
+ * Atlassian bridge (docs/codegeist/forge-bridge-api.md). Both optional: without an app ID every
+ * Forge call is refused. The dev secret is ignored when NODE_ENV is production.
+ */
+export const atlassianEnv = z.object({
+  /** The Forge app ID (`ari:cloud:ecosystem::app/<uuid>` or the bare UUID): the token's audience. */
+  ATLASSIAN_FORGE_APP_ID: z.string().min(1).optional(),
+  /** Local and test only: lets `x-ribby-dev-*` headers stand in for the Forge token. */
+  ATLASSIAN_BRIDGE_DEV_SECRET: z.string().min(16, "must be at least 16 characters").optional(),
+});
+
 export const webEnv = baseEnv
   .extend({
     APP_URL: url,
@@ -129,6 +140,7 @@ export const webEnv = baseEnv
     /** "closed": nobody can create an account (judging period); seeded accounts still sign in. */
     SIGNUPS: z.enum(["open", "closed"]).default("open"),
   })
+  .extend(atlassianEnv.shape)
   .extend(databaseEnv.shape)
   .extend(authEnv.shape)
   .extend(storageEnv.shape)

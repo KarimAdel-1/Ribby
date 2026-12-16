@@ -352,6 +352,7 @@ export async function scheduleInterview(
   scope: Scope,
   role: Role,
   input: ScheduleInterview,
+  options: { queuePrep?: boolean } = {},
 ): Promise<{ interview: InterviewView; prepStatus: PrepStatusView }> {
   const userId = scope.ctx.userId;
   if (!userId) throw errors.unauthenticated();
@@ -387,7 +388,7 @@ export async function scheduleInterview(
     questionCount: input.plan?.questionCount,
     mixTechnicalPct: input.plan?.mixTechnicalPct,
   });
-  const queued = aiEnabled();
+  const queued = options.queuePrep !== false && aiEnabled();
   if (queued) {
     await enqueue(scope, JOBS.interviewPrepStart, {
       workspaceId: scope.ctx.workspaceId,

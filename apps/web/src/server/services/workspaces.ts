@@ -43,11 +43,14 @@ const SLUG_ATTEMPTS = 5;
 /**
  * Create a workspace with the caller as its first owner (Req 5.1). Workspace, owner membership
  * and audit event are written in one transaction. Slug collisions retry with a random suffix.
+ * `onCreated` runs in that same transaction (the Atlassian bridge links its installation there,
+ * so a failed link leaves no workspace behind).
  */
 export async function createWorkspace(
   db: Database,
   user: CurrentUser,
   input: { name: string },
+  onCreated?: (scope: Scope) => Promise<void>,
 ): Promise<WorkspaceView> {
   const base = slugify(input.name);
   for (let attempt = 0; attempt < SLUG_ATTEMPTS; attempt++) {
@@ -67,6 +70,7 @@ export async function createWorkspace(
             resourceType: "workspace",
             resourceId: workspace.id,
           });
+          if (onCreated) await onCreated(scope);
           return toWorkspaceView(workspace, "owner");
         },
       );

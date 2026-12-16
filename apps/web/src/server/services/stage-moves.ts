@@ -8,7 +8,8 @@ import { requireVisibleApplication } from "./applications";
  * Move an application to another pipeline stage (Req 10.2–10.4).
  *
  * Stage changes are human-only (spec.md non-negotiables, Req 10.3): this service is imported
- * ONLY by the HTTP route `applications/[applicationId]/stage`, and no job, workflow or agent may
+ * ONLY by the HTTP route `applications/[applicationId]/stage` (and the Atlassian bridge route
+ * `candidates/[issueId]/stage`, which relays a move a person made in Jira), and no job, workflow or agent may
  * call it or `moveApplicationStage`, and nothing else may write `applications.stage_id`.
  * `apps/web/test/candidates.int.test.ts` ("reachable only from its HTTP route") enforces that.
  *

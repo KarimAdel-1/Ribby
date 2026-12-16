@@ -56,6 +56,10 @@ export type {
   AssessmentReport,
   ComparisonSummary,
   ScoreBreakdownLine,
+  AtlassianInstallation,
+  AtlassianAccount,
+  AtlassianPageLink,
+  AtlassianIssueLink,
 } from "./schema";
 export { WORKFLOW_RUN_STATUSES } from "./schema";
 export * from "./repositories/lookups";
@@ -84,3 +88,4 @@ export * from "./repositories/retention";
 export * from "./repositories/desktop-auth";
 export * from "./repositories/policies";
 export * from "./repositories/assessments";
+export * from "./repositories/atlassian";

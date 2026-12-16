@@ -1,6 +1,7 @@
 import "server-only";
 import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import {
+  authSchema,
   consumeDesktopCode,
   insertDesktopCode,
   listMyWorkspaces,
@@ -83,6 +84,18 @@ export async function exchangeDesktopCode(
     return u ?? null;
   });
   if (!user) throw errors.desktopCodeInvalid();
+  // People who use Ribby from Jira (bridge-provisioned, `atlassian:<accountId>`) have no Better
+  // Auth user, so a session can't point at one. Give them a bare one: no account row and no
+  // password, so the only way in stays a one-time code minted for them from Jira.
+  if (user.authProviderId.startsWith("atlassian:"))
+    await db
+      .insert(authSchema.authUser)
+      .values({
+        id: user.authProviderId,
+        name: user.displayName ?? "Ribby user",
+        email: user.email,
+      })
+      .onConflictDoNothing();
   const ctx = await getBetterAuth().$context;
   const session = await ctx.internalAdapter.createSession(user.authProviderId, false, {
     userAgent: input.userAgent?.slice(0, 200) ?? null,

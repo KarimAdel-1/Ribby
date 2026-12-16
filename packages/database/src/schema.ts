@@ -2091,3 +2091,112 @@ export type PolicyCheck = typeof policyChecks.$inferSelect;
 export type CandidateScore = typeof candidateScores.$inferSelect;
 export type AssessmentReport = typeof assessmentReports.$inferSelect;
 export type ComparisonSummary = typeof comparisonSummaries.$inferSelect;
+
+/* ------------------------------------------------------------------ Atlassian bridge (Codegeist) */
+// docs/codegeist/forge-bridge-api.md. One Atlassian installation is one workspace; Atlassian
+// accounts map to users; Confluence pages and Jira work items link to roles, candidates and
+// applications. Every row belongs to one workspace (RLS, migration 0021). Lookups that must
+// happen before a workspace is known go through `app.find_atlassian_installation` only.
+
+/** The Forge installation behind a workspace (one each way). */
+export const atlassianInstallations = pgTable(
+  "atlassian_installations",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: workspaceId().unique("atlassian_installations_workspace"),
+    /** `app.installationId` from the Forge Invocation Token. Never taken from a request body. */
+    installationId: text("installation_id")
+      .notNull()
+      .unique("atlassian_installations_installation"),
+    /** `context.cloudId` from the token: the Atlassian site. */
+    cloudId: text("cloud_id").notNull(),
+    siteUrl: text("site_url"),
+    ...timestamps,
+  },
+  (t) => [
+    check(
+      "atlassian_installations_ids_length",
+      sql`char_length(${t.installationId}) BETWEEN 1 AND 300 AND char_length(${t.cloudId}) BETWEEN 1 AND 200`,
+    ),
+  ],
+);
+
+/** An Atlassian account (the token's `principal`) acting in this workspace as a Ribby user. */
+export const atlassianAccounts = pgTable(
+  "atlassian_accounts",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: workspaceId(),
+    accountId: text("account_id").notNull(),
+    userId: uuid("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    ...timestamps,
+  },
+  (t) => [
+    unique("atlassian_accounts_account").on(t.workspaceId, t.accountId),
+    unique("atlassian_accounts_user").on(t.workspaceId, t.userId),
+    check("atlassian_accounts_account_length", sql`char_length(${t.accountId}) BETWEEN 1 AND 128`),
+  ],
+);
+
+/** A Confluence page that describes a role. Deleting the role removes the link. */
+export const atlassianPageLinks = pgTable(
+  "atlassian_page_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: workspaceId(),
+    pageId: text("page_id").notNull(),
+    roleId: uuid("role_id").notNull(),
+    url: text("url").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    unique("atlassian_page_links_page").on(t.workspaceId, t.pageId),
+    unique("atlassian_page_links_role").on(t.workspaceId, t.roleId),
+    foreignKey({
+      name: "atlassian_page_links_role_fk",
+      columns: [t.workspaceId, t.roleId],
+      foreignColumns: [jobRoles.workspaceId, jobRoles.id],
+    }).onDelete("cascade"),
+    check("atlassian_page_links_page_length", sql`char_length(${t.pageId}) BETWEEN 1 AND 64`),
+  ],
+);
+
+/** A Jira work item that tracks one candidate's application. */
+export const atlassianIssueLinks = pgTable(
+  "atlassian_issue_links",
+  {
+    id: uuid("id").primaryKey().defaultRandom(),
+    workspaceId: workspaceId(),
+    issueId: text("issue_id").notNull(),
+    issueKey: text("issue_key").notNull(),
+    url: text("url").notNull(),
+    candidateId: uuid("candidate_id").notNull(),
+    applicationId: uuid("application_id").notNull(),
+    ...timestamps,
+  },
+  (t) => [
+    unique("atlassian_issue_links_issue").on(t.workspaceId, t.issueId),
+    unique("atlassian_issue_links_application").on(t.workspaceId, t.applicationId),
+    foreignKey({
+      name: "atlassian_issue_links_candidate_fk",
+      columns: [t.workspaceId, t.candidateId],
+      foreignColumns: [candidates.workspaceId, candidates.id],
+    }).onDelete("cascade"),
+    foreignKey({
+      name: "atlassian_issue_links_application_fk",
+      columns: [t.workspaceId, t.applicationId],
+      foreignColumns: [applications.workspaceId, applications.id],
+    }).onDelete("cascade"),
+    check(
+      "atlassian_issue_links_ids_length",
+      sql`char_length(${t.issueId}) BETWEEN 1 AND 64 AND char_length(${t.issueKey}) BETWEEN 1 AND 64`,
+    ),
+  ],
+);
+
+export type AtlassianInstallation = typeof atlassianInstallations.$inferSelect;
+export type AtlassianAccount = typeof atlassianAccounts.$inferSelect;
+export type AtlassianPageLink = typeof atlassianPageLinks.$inferSelect;
+export type AtlassianIssueLink = typeof atlassianIssueLinks.$inferSelect;
