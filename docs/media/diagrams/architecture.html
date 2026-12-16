@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>How Ribby fits together</title>
+    <link rel="stylesheet" href="diagram.css" />
+    <style>
+      .cols {
+        position: relative;
+        display: grid;
+        grid-template-columns: 330px 1fr 570px;
+        column-gap: 90px;
+        align-items: start;
+      }
+      .forge {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+      }
+      .forge .card + .card {
+        margin-top: 0;
+      }
+      #desk {
+        margin-top: 56px;
+      }
+      .right {
+        margin-left: 150px;
+      }
+      .frame {
+        width: 1830px;
+      }
+      .wide {
+        grid-column: span 2;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="glow"></div>
+      <div class="top">
+        <div class="brand">
+          <img src="../../../apps/web/src/assets/ribby-mark-128.png" alt="" />Ribby
+        </div>
+        <div class="tag">Architecture</div>
+      </div>
+      <h1>How Ribby fits together</h1>
+      <p class="lede">
+        Ribby runs on Atlassian: data in Forge SQL, the AI on Forge LLMs. Only the optional live
+        interview leaves Forge, through a signed Forge Remote call.
+      </p>
+
+      <div class="cols">
+        <div class="panel">
+          <h2>Where the team works</h2>
+          <div class="card" id="jira">
+            <h3><span class="icon">J</span>Jira</h3>
+            <p>
+              Candidates are work items. The Ribby app page, a panel on every candidate, settings.
+            </p>
+          </div>
+          <div class="card" id="conf">
+            <h3><span class="icon">C</span>Confluence</h3>
+            <p>Roles are pages. "Use as Ribby role", the Ribby role card, published reports.</p>
+          </div>
+          <div class="card" id="rovo">
+            <h3><span class="icon">R</span>Rovo</h3>
+            <p>Ribby Hiring Copilot agent with 5 actions, and an MCP server for any agent.</p>
+          </div>
+        </div>
+
+        <div class="panel atl" id="forgePanel">
+          <h2>Ribby on Forge · runs on Atlassian</h2>
+          <div class="forge">
+            <div class="card hero wide" id="ui">
+              <h3><span class="icon">UI</span>Custom UI</h3>
+              <p>
+                One React 19 app for every module: dashboard, candidates, interviews, roles,
+                reports. The same design as the Ribby web app, phone to desktop.
+              </p>
+            </div>
+            <div class="card" id="fn">
+              <h3><span class="icon ghost">ƒ</span>Forge functions</h3>
+              <p>Resolvers, work item triggers, async events for the AI steps.</p>
+            </div>
+            <div class="card" id="llm">
+              <h3><span class="icon ghost">AI</span>Forge LLMs</h3>
+              <p>Prep, assessment and reports. Every item cites the CV, the role or the team.</p>
+            </div>
+            <div class="card" id="sql">
+              <h3><span class="icon ghost">DB</span>Forge SQL</h3>
+              <p>Roles, rubrics, plans, ratings and reports. Settings in Forge storage.</p>
+            </div>
+            <div class="card" id="graph">
+              <h3><span class="icon ghost">TG</span>Team context</h3>
+              <p>Jira and Confluence read as the user, plus Teamwork Graph.</p>
+            </div>
+          </div>
+          <div class="chips">
+            <span class="chip blue">asUser permissions</span>
+            <span class="chip blue">scores computed in code</span>
+            <span class="chip blue">a person approves every report</span>
+          </div>
+        </div>
+
+        <div class="panel right">
+          <h2>Live interview · optional</h2>
+          <div class="card" id="svc">
+            <h3><span class="icon">S</span>Ribby service</h3>
+            <p>
+              Next.js bridge API (verifies the Forge Invocation Token), realtime WebSocket, worker,
+              PostgreSQL with row-level security, object storage.
+            </p>
+          </div>
+          <div class="card" id="desk">
+            <h3><span class="icon">D</span>Ribby desktop</h3>
+            <p>
+              Electron, beside any video call. Consent first, mic and system audio, live transcript
+              and cited suggestions. Hidden from screen sharing where the system allows it.
+            </p>
+          </div>
+          <div class="card" id="upload">
+            <h3><span class="icon ghost">T</span>No desktop?</h3>
+            <p>
+              Upload the Teams, Zoom or Meet transcript (.vtt, .srt, .txt, .docx). It is read in the
+              browser.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span
+          ><b>AI drafts; people decide.</b> Ribby never rejects, shortlists or ranks anyone.</span
+        >
+        <span>Candidate data is never used to train models.</span>
+      </div>
+    </div>
+    <script src="wires.js"></script>
+    <script>
+      drawWires([
+        {
+          from: "#jira",
+          to: "#forgePanel",
+          level: "from",
+          both: true,
+          blue: true,
+          label: "work items",
+        },
+        {
+          from: "#conf",
+          to: "#forgePanel",
+          level: "from",
+          both: true,
+          blue: true,
+          label: "role pages",
+        },
+        {
+          from: "#rovo",
+          to: "#forgePanel",
+          level: "from",
+          both: true,
+          blue: true,
+          label: "actions",
+        },
+        { from: "#forgePanel", to: "#svc", level: "to", label: "Forge Remote · signed token" },
+        {
+          from: "#svc",
+          fromSide: "bottom",
+          to: "#desk",
+          toSide: "top",
+          both: true,
+          label: "ribby:// · live audio, suggestions",
+        },
+      ]);
+    </script>
+  </body>
+</html>

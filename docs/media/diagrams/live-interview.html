@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Running an interview live</title>
+    <link rel="stylesheet" href="diagram.css" />
+    <style>
+      .frame {
+        width: 1760px;
+      }
+      .lanes {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 26px;
+      }
+      .lane {
+        border-radius: 26px;
+        border: 1px solid var(--line);
+        background: rgb(255 255 255 / 0.5);
+        padding: 18px;
+        min-height: 620px;
+      }
+      .lane.atl {
+        background: linear-gradient(170deg, var(--accent-soft), rgb(233 242 254 / 0.4));
+        border-color: var(--aurora-200);
+      }
+      .lane > h2 {
+        margin: 0 0 4px;
+        font-size: 20px;
+        font-weight: 600;
+        letter-spacing: -0.015em;
+      }
+      .lane > small {
+        display: block;
+        margin-bottom: 16px;
+        font-size: 13.5px;
+        color: var(--subtle);
+      }
+      .ev {
+        position: absolute;
+        width: calc(100% - 36px);
+        border-radius: 16px;
+        border: 1px solid var(--line);
+        background: #fff;
+        padding: 12px 14px;
+        font-size: 14.5px;
+        line-height: 1.45;
+        color: var(--muted);
+      }
+      .ev b {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .ev .n {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 22px;
+        height: 22px;
+        margin-right: 6px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-size: 12px;
+        font-weight: 600;
+        vertical-align: 1px;
+      }
+      .lane {
+        position: relative;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="glow"></div>
+      <div class="top">
+        <div class="brand">
+          <img src="../../../apps/web/src/assets/ribby-mark-128.png" alt="" />Ribby
+        </div>
+        <div class="tag">Live interview</div>
+      </div>
+      <h1>Running an interview live</h1>
+      <p class="lede">
+        One click in Jira opens Ribby desktop already signed in. The transcript comes back to the
+        candidate's work item for the review.
+      </p>
+
+      <div class="lanes">
+        <div class="lane atl">
+          <h2>Interviewer in Jira</h2>
+          <small>Ribby panel on the candidate</small>
+          <div class="ev" id="e1" style="top: 92px">
+            <span class="n">1</span><b>Run it live</b> on the Interview step.
+          </div>
+          <div class="ev" id="e8" style="top: 520px">
+            <span class="n">8</span><b>Review</b> the drafted ratings, with quotes from the
+            transcript.
+          </div>
+        </div>
+        <div class="lane atl">
+          <h2>Ribby on Forge</h2>
+          <small>Runs on Atlassian</small>
+          <div class="ev" id="e2" style="top: 92px">
+            <span class="n">2</span>Calls the service through <b>Forge Remote</b>, with the role,
+            plan and CV.
+          </div>
+          <div class="ev" id="e7" style="top: 430px">
+            <span class="n">7</span><b>Asks for the status</b> until the interview has ended, then
+            imports the transcript into the Review step.
+          </div>
+        </div>
+        <div class="lane">
+          <h2>Ribby service</h2>
+          <small>Next.js, realtime, worker, PostgreSQL</small>
+          <div class="ev" id="e3" style="top: 92px">
+            <span class="n">3</span><b>Verifies the Forge token</b>, creates the interview and a
+            one-time sign-in code.
+          </div>
+          <div class="ev" id="e5" style="top: 300px">
+            <span class="n">5</span><b>Streams</b> the live transcript and cited follow-up
+            suggestions.
+          </div>
+          <div class="ev" id="e6s" style="top: 430px">
+            <span class="n">6</span>Receives the <b>encrypted recording</b> and writes the final
+            transcript.
+          </div>
+        </div>
+        <div class="lane">
+          <h2>Ribby desktop</h2>
+          <small>Electron, on the interviewer's computer</small>
+          <div class="ev" id="e4" style="top: 190px">
+            <span class="n">4</span>Opens from the <b>ribby://</b> link, signed in as the person who
+            clicked. <b>Consent</b> before anything is recorded.
+          </div>
+          <div class="ev" id="e6" style="top: 430px">
+            <b>End</b>: uploads the recording, then deletes the local copy.
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span
+          ><b>No desktop?</b> Upload the call's transcript on the Interview step and go straight to
+          step 8.</span
+        >
+        <span>Steps 2 to 7 are the only part that runs outside Atlassian.</span>
+      </div>
+    </div>
+    <script src="wires.js"></script>
+    <script>
+      drawWires([
+        { from: "#e1", to: "#e2", blue: true },
+        { from: "#e2", to: "#e3" },
+        {
+          from: "#e3",
+          fromSide: "right",
+          to: "#e4",
+          toSide: "top",
+          label: "ribby:// link",
+          bend: 0.45,
+        },
+        {
+          from: "#e4",
+          fromSide: "left",
+          to: "#e5",
+          toSide: "right",
+          both: true,
+          label: "audio · suggestions",
+        },
+        { from: "#e6", fromSide: "left", to: "#e6s", toSide: "right" },
+        { from: "#e6s", fromSide: "left", to: "#e7", toSide: "right", label: "transcript" },
+        { from: "#e7", fromSide: "left", to: "#e8", toSide: "right", blue: true },
+      ]);
+    </script>
+  </body>
+</html>

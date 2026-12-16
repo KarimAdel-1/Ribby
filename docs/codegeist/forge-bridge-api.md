@@ -1,9 +1,16 @@
 # Ribby × Atlassian: Forge bridge API (contract)
 
-Codegeist 2026 entry. The Atlassian side (the Forge app in `apps/forge`) is the product people
-use: candidates are **Jira work items**, roles and rubrics are **Confluence pages**, the hiring
-copilot is a **Rovo agent**. Ribby's engine (prep, assessment, score, comparison, live copilot)
-runs behind it through this API.
+Codegeist 2026 entry. The Atlassian side (the Forge app in `forge/`) is the product people use:
+candidates are **Jira work items**, roles and rubrics are **Confluence pages**, the hiring copilot
+is a **Rovo agent**. Data, preparation, assessment and reports run on Forge itself (Forge SQL and
+Forge LLMs).
+
+The Forge app calls this API for one thing only: the live interview in Ribby desktop
+(`forge/src/backend/live.ts`). "Run it live" first makes sure the service has the installation,
+the role and the candidate with the CV (`POST /install`, `POST /roles/sync`, `POST /candidates/sync`
+and the rubric publish), then calls `POST /candidates/:issueId/live`, and polls
+`GET /candidates/:issueId/live` until the transcript is ready. The other endpoints below are still
+served by the Ribby web app (`apps/web`), but the Forge app doesn't use them.
 
 ## Transport and auth
 

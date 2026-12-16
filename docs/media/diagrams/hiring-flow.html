@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>One hiring flow, five steps</title>
+    <link rel="stylesheet" href="diagram.css" />
+    <style>
+      .frame {
+        width: 1760px;
+      }
+      .steps {
+        position: relative;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 54px;
+      }
+      .steps .card + .card {
+        margin-top: 0;
+      }
+      .step {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        min-height: 340px;
+      }
+      .num {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
+        border-radius: 999px;
+        background: var(--accent);
+        color: #fff;
+        font-weight: 600;
+        font-size: 18px;
+      }
+      .step h3 {
+        margin: 4px 0 0;
+        font-size: 26px;
+        letter-spacing: -0.02em;
+        font-weight: 600;
+      }
+      .step p {
+        margin: 0;
+        font-size: 15px;
+        line-height: 1.55;
+        color: var(--muted);
+      }
+      .where {
+        margin-top: auto;
+      }
+      .person {
+        position: relative;
+        margin-top: 26px;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 54px;
+      }
+      .person div {
+        border-radius: 16px;
+        padding: 12px 16px;
+        font-size: 14px;
+        line-height: 1.45;
+      }
+      .ai {
+        background: #fff;
+        border: 1px dashed var(--aurora-300);
+        color: var(--accent-strong);
+      }
+      .human {
+        background: var(--ink);
+        color: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="frame">
+      <div class="glow"></div>
+      <div class="top">
+        <div class="brand">
+          <img src="../../../apps/web/src/assets/ribby-mark-128.png" alt="" />Ribby
+        </div>
+        <div class="tag">Hiring flow</div>
+      </div>
+      <h1>One hiring flow, five steps</h1>
+      <p class="lede">
+        Every candidate moves through the same steps, in Jira and Confluence. Ribby drafts each one
+        with its sources; a person checks and decides.
+      </p>
+
+      <div class="steps">
+        <div class="card step" id="s1">
+          <span class="num">1</span>
+          <h3>Role</h3>
+          <p>
+            A Confluence job description becomes the rubric: weighted competencies, must-haves and
+            what good looks like.
+          </p>
+          <div class="chips where"><span class="chip blue">Confluence page</span></div>
+        </div>
+        <div class="card step" id="s2">
+          <span class="num">2</span>
+          <h3>Prepare</h3>
+          <p>
+            CV against the role, claims to verify, and a question plan per competency, grounded in
+            what the team is working on in Jira and Confluence.
+          </p>
+          <div class="chips where"><span class="chip blue">Jira work item</span></div>
+        </div>
+        <div class="card step" id="s3">
+          <span class="num">3</span>
+          <h3>Interview</h3>
+          <p>
+            Run it live with Ribby desktop beside the call, or upload the Teams, Zoom or Meet
+            transcript afterwards. Consent comes first.
+          </p>
+          <div class="chips where"><span class="chip blue">Desktop or transcript</span></div>
+        </div>
+        <div class="card step" id="s4">
+          <span class="num">4</span>
+          <h3>Review</h3>
+          <p>
+            Each competency gets a proposed rating with quotes from the interview. Missing evidence
+            is "not assessed", never a zero.
+          </p>
+          <div class="chips where"><span class="chip blue">Jira work item</span></div>
+        </div>
+        <div class="card step" id="s5">
+          <span class="num">5</span>
+          <h3>Report</h3>
+          <p>
+            The approved report is published to the role's Confluence page, and the score is saved
+            on the work item for JQL and dashboards.
+          </p>
+          <div class="chips where"><span class="chip blue">Confluence and Jira</span></div>
+        </div>
+      </div>
+
+      <div class="person">
+        <div class="ai">Ribby drafts the rubric</div>
+        <div class="ai">Ribby drafts the plan, every item cited</div>
+        <div class="ai">Ribby transcribes and suggests follow-ups</div>
+        <div class="human">The interviewer confirms or changes each rating</div>
+        <div class="human">A person approves the report</div>
+      </div>
+
+      <div class="foot">
+        <span
+          ><b>AI drafts; people decide.</b> Ribby never rejects, shortlists or ranks anyone.</span
+        >
+        <span>The score is computed in code from the ratings a person confirmed.</span>
+      </div>
+    </div>
+    <script src="wires.js"></script>
+    <script>
+      drawWires([
+        { from: "#s1", to: "#s2", blue: true },
+        { from: "#s2", to: "#s3", blue: true },
+        { from: "#s3", to: "#s4", blue: true },
+        { from: "#s4", to: "#s5", blue: true },
+      ]);
+    </script>
+  </body>
+</html>

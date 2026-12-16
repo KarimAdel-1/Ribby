@@ -23,36 +23,46 @@ team's real context — its recent Jira work, its Confluence pages, the people a
 
 ## What's in the app
 
-| Where           | Module                                            | What it does                                                                                                                                                                                                  |
-| --------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Jira work item  | `jira:issuePanel` **Ribby interview copilot**     | Pick the role → CV vs requirements, claims to verify, a cited question plan, schedule the interview, live desktop copilot link, evidence-based score with breakdown and coverage, publish the approved report |
-| Jira project    | `jira:projectPage` **Hiring**                     | Every role and its candidates with prep, score and report status; compare 2–5 candidates on the same rubric (differences only, no winner)                                                                     |
-| Jira automation | `trigger` on created/updated work items           | New candidate or new CV → synced to Ribby; status change → stage move (a person moved it; the AI never does)                                                                                                  |
-| Jira settings   | `jira:adminPage` **Get started**                  | Connect the site (no separate sign-up), choose the hiring project                                                                                                                                             |
-| Confluence page | `confluence:contentAction` **Use as Ribby role**  | The job description becomes the rubric; choose the team's Jira project and space for context                                                                                                                  |
-| Confluence page | `macro` **Ribby role**                            | Rubric, team context and the live candidate pipeline on the role page                                                                                                                                         |
-| Rovo            | `rovo:agent` **Ribby Hiring Copilot** + 5 actions | "Prepare my interview for this candidate", "What should I verify in this CV?", "Compare the candidates", "What is this team working on?"                                                                      |
-| Any MCP client  | `rovo:mcp` **Ribby hiring**                       | The same tools for Claude, Cursor or any agent (enabled by a site admin)                                                                                                                                      |
-| Jira search     | issue property `ribby-score`                      | `issue.property[ribby-score].value` for JQL and dashboards                                                                                                                                                    |
+![Ribby in Jira](../docs/media/jira-candidate.png)
 
-The Ribby desktop app (Electron) is the optional live copilot beside a video call; everything
-else happens inside Jira, Confluence and Rovo.
+| Where           | Module                                            | What it does                                                                                                                             |
+| --------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| Jira            | `jira:globalPage` **Ribby**                       | The whole app under Apps → Ribby: dashboard, candidates, roles, interviews and reports, with the same design as the web app              |
+| Jira work item  | `jira:issuePanel` **Ribby interview copilot**     | The candidate's five steps: Role → Prepare (CV vs requirements, claims to verify, cited questions) → Interview → Review → Report         |
+| Jira automation | `trigger` on created/updated work items           | New candidate or new CV → synced; status change → stage move (a person moved it; the AI never does)                                      |
+| Jira settings   | `jira:adminPage` **Ribby** (Get started)          | Connect the site (no separate sign-up), choose the hiring project, optional Teamwork Graph query, a fictional demo scenario              |
+| Confluence page | `confluence:contentAction` **Use as Ribby role**  | The job description becomes the rubric; choose the team's Jira project and space for context                                             |
+| Confluence page | `macro` **Ribby role**                            | Rubric, team context and the live candidate pipeline on the role page                                                                    |
+| Rovo            | `rovo:agent` **Ribby Hiring Copilot** + 5 actions | "Prepare my interview for this candidate", "What should I verify in this CV?", "Compare the candidates", "What is this team working on?" |
+| Any MCP client  | `rovo:mcp` **Ribby hiring**                       | The same tools for any MCP agent (enabled by a site admin)                                                                               |
+| Jira search     | issue property `ribby-score`                      | `issue.property[ribby-score].value` for JQL and dashboards                                                                               |
+
+For the interview itself there are two ways. **Upload the call's transcript** (.vtt, .srt, .txt or
+.docx, read in the browser) on the Interview step, or **Run it live** with Ribby desktop beside the
+video call. Either way, the transcript lands on the Review step.
 
 ## Architecture
 
-```
-Jira / Confluence / Rovo  ──UI Kit + resolvers──▶  Forge functions  ──Forge Remote (FIT-signed)──▶  Ribby engine
-   work items, pages,          (this folder)          Jira/Confluence REST as the user,              prep, assessment agents,
-   Teamwork Graph                                     Teamwork Graph, Forge KVS                      score, reports, live copilot
-```
+![Architecture](../docs/media/architecture.png)
 
-- **Identity and tenancy:** every call to Ribby carries a Forge Invocation Token. Ribby creates one
-  private workspace per Atlassian installation and one member per Atlassian account, so users never
-  sign up twice. See `docs/codegeist/forge-bridge-api.md`.
-- **Permissions:** Jira and Confluence are read **as the user** (`asUser`), so Ribby only sees what
-  the person in front of it can see. Triggers run as the app.
-- **Storage:** Forge KVS keeps settings and the role index only. Candidates stay in Jira; Ribby
-  keeps the analysis in its row-level-secured Postgres.
+Everything except the live interview runs on Atlassian:
+
+- **UI:** one Custom UI build (`ui/`, React 19, Vite, Tailwind 4) serves every module; the module
+  type picks the screen.
+- **Data:** Forge SQL (`sql`, migrations run on install and upgrade through a queue). Forge KVS keeps
+  only the app settings. Candidates stay Jira work items; roles stay Confluence pages.
+- **AI:** Forge LLMs (`llm`), run as async jobs (`consumer` queue `ribby-jobs`), so long steps don't
+  hit the resolver time limit. The prompts ask for citations, and code checks every quote against
+  its source before it is shown.
+- **Permissions:** Jira and Confluence are read **as the user** (`asUser`), so Ribby only sees what the
+  person in front of it can see. Triggers run as the app.
+- **The one exception, the live interview:** "Run it live" calls the Ribby service through Forge
+  Remote (`remotes: ribby`, a signed Forge Invocation Token, `src/backend/live.ts`). The service
+  opens Ribby desktop through a `ribby://` link, already signed in as the person who clicked.
+  Audio is captured and transcribed beside the call, and the transcript comes back to the Review
+  step. See [`docs/codegeist/forge-bridge-api.md`](../docs/codegeist/forge-bridge-api.md).
+
+![The live interview](../docs/media/live-interview.png)
 
 ## Develop and deploy
 
@@ -63,7 +73,7 @@ and the Forge CLI (`npm install -g @forge/cli`).
 cd forge
 npm install
 forge login                       # your Atlassian account and API token
-export RIBBY_REMOTE_BASE_URL=https://ribby.example.com
+export RIBBY_REMOTE_BASE_URL=https://ribby.example.com   # only used by the live interview
 forge register                    # only for a new app that does not already have an app ID
 forge deploy
 forge install --product jira      # then again with --product confluence, same site
@@ -94,6 +104,10 @@ project. Refresh context on the Confluence role card to see the connection statu
 matching Graph results only when the acting user can also read the work item in Jira.
 
 Checks: `npm test` (unit tests), `npm run typecheck`, `forge lint`.
+
+UI preview without a site: `cd ui && npx vite --mode preview --port 5181`, then open
+`http://127.0.0.1:5181/?module=jira:globalPage&path=/` (or `module=jira:issuePanel`, `module=macro`).
+It runs on the mock bridge in `ui/dev/mock-bridge.ts` with fictional data.
 
 ## Try the fictional scenario
 
