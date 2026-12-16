@@ -1,0 +1,396 @@
+import { engine } from "./engine";
+import { cvToText } from "./cv-text";
+import {
+  canReadTeamSource,
+  collectTeamContext,
+  createCandidateIssue,
+  findPublishedPage,
+  getCandidate,
+  getCv,
+  getRoleLink,
+  getRolePage,
+  publishPage,
+  searchIssues,
+  searchRolePages,
+  setRoleLink,
+  spaceKeyOf,
+  setScoreProperty,
+  siteUrl,
+  type As,
+} from "./atlassian";
+import { teamSourceLocator, visiblePlan } from "../shared/evidence";
+import { getDemoCandidate, getRole, getSettings, listRoles, saveRole, saveSettings } from "./store";
+import { demoCandidates } from "../shared/demo";
+import { markdownToStorage } from "../shared/text";
+import type { Brief, RoleRef } from "../shared/types";
+
+/**
+ * The app's use cases, shared by the UI resolvers, the Rovo actions and the Jira trigger, so the
+ * panel, the agent and automation always do the same thing.
+ */
+
+export async function connect(site: string, _displayName?: string) {
+  // Ribby runs inside Forge: there is no outside service to sign up for. Connecting records the date.
+  await saveSettings({ connectedAt: new Date().toISOString() });
+  return engine.install(site);
+}
+
+// ── Roles (Confluence) ──────────────────────────────────────────────────────────────────────
+
+export async function useAsRole(input: {
+  pageId: string;
+  wiki: string;
+  spaceKey?: string;
+  teamProjectKey?: string;
+  teamSpaceKey?: string;
+}) {
+  const page = await getRolePage(input.pageId);
+  const url = `${input.wiki}${page.webui}`;
+  const synced = await engine.syncRole({
+    pageId: page.pageId,
+    title: page.title,
+    url,
+    bodyText: page.bodyText,
+  });
+  const role = await saveRole({
+    pageId: page.pageId,
+    title: page.title,
+    url,
+    spaceKey: input.spaceKey,
+    teamProjectKey: input.teamProjectKey,
+    teamSpaceKey: input.teamSpaceKey ?? input.spaceKey,
+    reportsParentId: page.pageId,
+  });
+  let teamItems = 0;
+  if (role.teamProjectKey || role.teamSpaceKey)
+    teamItems = (await refreshTeamContext(role, input.wiki)).stored;
+  return { ...synced, teamItems, role };
+}
+
+export async function refreshTeamContext(role: RoleRef, wiki: string) {
+  await getRolePage(role.pageId);
+  const { items, graph } = await collectTeamContext(role, wiki);
+  const result = await engine.setTeamContext(role.pageId, items);
+  await saveRole({ ...role, graphContext: graph });
+  return { ...result, graph };
+}
+
+export async function roleCard(pageId: string) {
+  const ref = await getRole(pageId);
+  if (!ref) return { linked: false as const };
+  const [view, pipeline] = await Promise.all([engine.getRole(pageId), engine.pipeline(pageId)]);
+  return { linked: true as const, ref, view, pipeline };
+}
+
+// ── Candidates (Jira) ───────────────────────────────────────────────────────────────────────
+
+/** Send a candidate work item (and its CV) to Ribby. Safe to repeat. */
+export async function syncCandidate(issueIdOrKey: string, as: As = "user") {
+  const link = await getRoleLink(issueIdOrKey, as);
+  if (!link) return { synced: false as const, reason: "no-role" as const };
+  const c = await getCandidate(issueIdOrKey, as);
+  const site = await siteUrl(as);
+  const file = await getCv(c, as);
+  const text = file ? await cvToText(file).catch(() => "") : undefined;
+  const cv = file && text !== undefined ? { fileName: file.fileName, text } : undefined;
+  const res = await engine.syncCandidate({
+    issueId: c.id,
+    issueKey: c.key,
+    url: `${site}/browse/${c.key}`,
+    name: c.name,
+    email: c.email,
+    rolePageId: link.pageId,
+    statusName: c.statusName,
+    cv,
+  });
+  return { synced: true as const, ...res, hasCv: Boolean(cv) };
+}
+
+/**
+ * Link the candidate to a role, read the CV and, when there is one, start preparing the interview
+ * straight away, so the person lands on a plan being written instead of another button.
+ */
+export async function linkRole(issueIdOrKey: string, pageId: string) {
+  await setRoleLink(issueIdOrKey, pageId);
+  const synced = await syncCandidate(issueIdOrKey);
+  let preparing = false;
+  if (synced.synced && synced.hasCv) {
+    try {
+      const { c, site } = await candidateForPrep(issueIdOrKey);
+      await engine.prepare(c.id, await readablePrepSources(c.id, site));
+      preparing = true;
+    } catch (e) {
+      // The link stands; the panel still offers "Prepare interview".
+      console.warn(`Auto-prepare after linking failed: ${e instanceof Error ? e.message : e}`);
+    }
+  }
+  return { ...synced, preparing };
+}
+
+/** Confluence pages that could become a role, for the picker in the Jira panel. */
+export async function rolePageCandidates(query: string) {
+  const [pages, roles] = await Promise.all([searchRolePages(query), listRoles()]);
+  const isRole = new Set(roles.map((r) => r.pageId));
+  return pages.map((p) => ({ ...p, isRole: isRole.has(p.pageId) }));
+}
+
+/**
+ * Turn a Confluence page into a role from Jira (same as ••• → Use as Ribby role in Confluence),
+ * then link this candidate to it and start preparing. One step instead of a trip to Confluence.
+ */
+export async function createRoleAndLink(issueIdOrKey: string, pageId: string, spaceKey?: string) {
+  if (!(await getRole(pageId))) {
+    const site = await siteUrl();
+    const key = spaceKey ?? (await spaceKeyOf((await getRolePage(pageId)).spaceId));
+    await useAsRole({ pageId, wiki: `${site}/wiki`, spaceKey: key });
+  }
+  return linkRole(issueIdOrKey, pageId);
+}
+
+export async function panel(issueIdOrKey: string) {
+  const link = await getRoleLink(issueIdOrKey);
+  const roles = await listRoles();
+  if (!link) return { state: "no-role" as const, roles };
+  // Linked to a page that isn't a Ribby role yet (e.g. seeded or linked by hand): say what to do.
+  if (!roles.some((r) => r.pageId === link.pageId))
+    return { state: "role-not-ready" as const, roles, pageId: link.pageId };
+  const c = await getCandidate(issueIdOrKey);
+  const [site] = await Promise.all([siteUrl(), getRolePage(link.pageId)]);
+  let brief: Brief;
+  try {
+    brief = await engine.brief(c.id);
+  } catch {
+    // First open after linking (or the trigger hasn't run yet): sync, then read.
+    await syncCandidate(c.id);
+    brief = await engine.brief(c.id);
+  }
+  // Keep the score property in step so JQL ("issue.property[ribby-score].value > 70") works.
+  await setScoreProperty(
+    c.id,
+    brief.score ? { value: brief.score.value, coverage: brief.score.coverage } : null,
+  ).catch(() => {});
+  brief = { ...brief, plan: await visiblePlan(brief.plan, site, canReadTeamSource) };
+  const demo = await getDemoCandidate(c.id);
+  return {
+    state: "ready" as const,
+    roles,
+    brief,
+    hasCv: c.attachments.length > 0,
+    sampleTranscript: demoCandidates.find(({ key }) => key === demo)?.transcript,
+  };
+}
+
+/** A transcript (typed, pasted or the fictional sample) starts Ribby's draft assessment. */
+export async function submitTranscript(issueKey: string, transcript: string) {
+  const text = transcript.trim();
+  if (text.length < 20) throw new Error("Paste the interview transcript first.");
+  if (text.length > 120_000)
+    throw new Error("That transcript is too long. Keep it under 120,000 characters.");
+  const candidate = await getCandidate(issueKey);
+  const link = await getRoleLink(candidate.id);
+  if (!link) throw new Error("Link a Confluence role before submitting an interview.");
+  await syncCandidate(candidate.id);
+  return engine.sampleInterview(candidate.id, text);
+}
+
+async function candidateForPrep(issueIdOrKey: string) {
+  const c = await getCandidate(issueIdOrKey);
+  const link = await getRoleLink(c.id);
+  if (!link) throw new Error("Link a Confluence role before preparing this candidate.");
+  const [site] = await Promise.all([siteUrl(), getRolePage(link.pageId)]);
+  return { c, site };
+}
+
+async function readablePrepSources(issueId: string, site: string) {
+  const { sources } = await engine.prepSources(issueId);
+  const verified = await Promise.all(
+    sources.map(async ({ id, url }) => {
+      const source = teamSourceLocator(url, site);
+      return source && (await canReadTeamSource(source).catch(() => false)) ? id : null;
+    }),
+  );
+  return verified.filter((id) => id !== null);
+}
+
+export async function prepare(
+  issueIdOrKey: string,
+  options?: { followUpRatingId?: string; proposeForItemId?: string },
+) {
+  const { c, site } = await candidateForPrep(issueIdOrKey);
+  await syncCandidate(c.id);
+  return engine.prepare(c.id, await readablePrepSources(c.id, site), options);
+}
+
+export async function reviewTeamQuestion(
+  issueIdOrKey: string,
+  input: { runId: string; revision: number; decision: "apply" | "dismiss" },
+) {
+  const { c, site } = await candidateForPrep(issueIdOrKey);
+  const readable = input.decision === "apply" ? await readablePrepSources(c.id, site) : [];
+  return engine.reviewTeamQuestion(c.id, readable, input);
+}
+
+export async function schedule(
+  issueIdOrKey: string,
+  startsAt: string,
+  durationMinutes: number,
+  accountId?: string,
+) {
+  const c = await getCandidate(issueIdOrKey);
+  return engine.schedule(c.id, { startsAt, durationMinutes, interviewerAccountId: accountId });
+}
+
+/** Publish the approved report as a Confluence page under the role page. Never a draft. */
+export async function publishReport(issueIdOrKey: string) {
+  const c = await getCandidate(issueIdOrKey);
+  const link = await getRoleLink(c.id);
+  const role = link && (await getRole(link.pageId));
+  if (!role) throw new Error("Link this candidate to a role first.");
+  const report = await engine.report(c.id);
+  if (!report.approved || !report.reportId || !report.markdown)
+    throw new Error(
+      "A person has to approve the report in the scorecard before it can be published.",
+    );
+  const page = await getRolePage(role.reportsParentId ?? role.pageId);
+  // Use the approved version's ID so repeats, even on another day, find the same page.
+  const title = `Interview report · ${c.key} · ${report.reportId}`;
+  const existing = await findPublishedPage(page.spaceId, page.pageId, title);
+  if (existing) return existing;
+  const storage =
+    `<p><em>Interview report for <a href="${await siteUrl()}/browse/${c.key}">${c.key}</a>, approved by the hiring team. ` +
+    `Drafted by Ribby from the interview evidence; people made every decision.</em></p>` +
+    markdownToStorage(report.markdown);
+  try {
+    return await publishPage({ spaceId: page.spaceId, parentId: page.pageId, title, storage });
+  } catch (error) {
+    // A concurrent publish may have created the version after the initial lookup.
+    const published = await findPublishedPage(page.spaceId, page.pageId, title).catch(() => null);
+    if (published) return published;
+    throw error;
+  }
+}
+
+// ── Human review (the "people decide" step, in Jira) ────────────────────────────────────────
+
+async function issueId(issueIdOrKey: string) {
+  return (await getCandidate(issueIdOrKey)).id;
+}
+
+export async function assessment(issueIdOrKey: string) {
+  return engine.assessment(await issueId(issueIdOrKey));
+}
+
+export async function confirmRating(
+  issueIdOrKey: string,
+  ratingId: string,
+  change?: { rating: number | null; reason: string },
+) {
+  if (change && !change.reason.trim()) throw new Error("Give a reason when you change a rating.");
+  const id = await issueId(issueIdOrKey);
+  await engine.confirmRating(id, ratingId, change);
+  return engine.assessment(id);
+}
+
+export async function acceptAllRatings(issueIdOrKey: string, opened: string[]) {
+  const id = await issueId(issueIdOrKey);
+  await engine.acceptAllRatings(id, opened);
+  return engine.assessment(id);
+}
+
+export async function approveReport(issueIdOrKey: string) {
+  const id = await issueId(issueIdOrKey);
+  await engine.approveReport(id);
+  return engine.assessment(id);
+}
+
+export async function publishRubric(pageId: string) {
+  await engine.publishRubric(pageId);
+  return engine.getRole(pageId);
+}
+
+export async function rolePipelineFor(issueIdOrKey?: string, roleTitle?: string) {
+  let pageId: string | undefined;
+  if (issueIdOrKey) pageId = (await getRoleLink(issueIdOrKey))?.pageId;
+  if (!pageId && roleTitle) {
+    const t = roleTitle.toLowerCase();
+    pageId = (await listRoles()).find((r) => r.title.toLowerCase().includes(t))?.pageId;
+  }
+  if (!pageId) return undefined;
+  const role = await getRole(pageId);
+  return { role, pipeline: await engine.pipeline(pageId) };
+}
+
+export async function compareKeys(keys: string[]) {
+  const candidates = await Promise.all(keys.map((k) => getCandidate(k)));
+  const links = await Promise.all(candidates.map((c) => getRoleLink(c.id)));
+  const pageIds = new Set(links.map((l) => l?.pageId));
+  if (pageIds.size !== 1 || !links[0])
+    throw new Error("Candidates can only be compared within the same role.");
+  const result = await engine.compare(
+    links[0].pageId,
+    candidates.map((c) => c.id),
+  );
+  return { candidates: candidates.map((c) => ({ id: c.id, key: c.key, name: c.name })), result };
+}
+
+/** Everything the Ribby app shows on its lists, plus the hiring project's items without a role. */
+export async function workspace() {
+  const [data, settings] = await Promise.all([engine.workspace(), getSettings()]);
+  let unlinked: { issueKey: string; name: string }[] = [];
+  if (settings.hiringProjectKey) {
+    const known = new Set(data.candidates.map((c) => c.issueKey));
+    const issues = await searchIssues(
+      `project = "${settings.hiringProjectKey.replace(/"/g, "")}" ORDER BY created DESC`,
+      ["summary"],
+      50,
+    ).catch(() => []);
+    unlinked = issues
+      .filter((i) => !known.has(i.key))
+      .map((i) => ({ issueKey: i.key, name: i.fields.summary }));
+  }
+  return { ...data, unlinked, hiringProjectKey: settings.hiringProjectKey };
+}
+
+/** Step 1 of "Add candidate": the Jira work item. The CV is attached by the browser, then linkRole. */
+export async function addCandidate(input: { name: string; email?: string; projectKey?: string }) {
+  const name = input.name.trim();
+  if (name.length < 2) throw new Error("Give the candidate's name.");
+  const projectKey = input.projectKey || (await getSettings()).hiringProjectKey;
+  if (!projectKey)
+    throw new Error("Choose the Jira project for candidates in Ribby's settings first.");
+  return createCandidateIssue({
+    projectKey,
+    name: name.slice(0, 250),
+    email: input.email?.trim() || undefined,
+  });
+}
+
+/** Turn a Confluence page into a role from inside Jira (the app's Roles screen). */
+export async function createRole(pageId: string, spaceKey?: string) {
+  const existing = await getRole(pageId);
+  if (existing) return existing;
+  const site = await siteUrl();
+  const key = spaceKey ?? (await spaceKeyOf((await getRolePage(pageId)).spaceId));
+  return (await useAsRole({ pageId, wiki: `${site}/wiki`, spaceKey: key })).role;
+}
+
+export async function hiringOverview(projectKey: string) {
+  const roles = await listRoles();
+  const pipelines = await Promise.all(
+    roles.map(async (r) => ({
+      role: r,
+      pipeline: await engine.pipeline(r.pageId).catch(() => ({ candidates: [] })),
+    })),
+  );
+  const issues = await searchIssues(
+    `project = "${projectKey.replace(/"/g, "")}" ORDER BY created DESC`,
+    ["summary", "status"],
+    100,
+  );
+  return {
+    roles: pipelines,
+    unlinked: issues.length - pipelines.reduce((n, p) => n + p.pipeline.candidates.length, 0),
+  };
+}
+
+export { getSettings, saveSettings, listRoles, getRole };

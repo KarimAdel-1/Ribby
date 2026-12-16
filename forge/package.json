@@ -1,0 +1,36 @@
+{
+  "name": "ribby-forge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Ribby for Jira and Confluence: the Forge app for Codegeist 2026",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "lint": "forge lint",
+    "typecheck": "tsc --noEmit && npm --prefix ui run typecheck",
+    "test": "vitest run",
+    "build:ui": "npm --prefix ui run build",
+    "predeploy": "npm run build:ui",
+    "deploy": "forge deploy"
+  },
+  "devDependencies": {
+    "@forge/cli": "^16.1.0",
+    "@types/node": "^24.19.5",
+    "@types/react": "^18.3.32",
+    "typescript": "^5.9.3",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "@forge/api": "^8.6.0",
+    "@forge/bridge": "^7.5.0",
+    "@forge/events": "^3.0.12",
+    "@forge/kvs": "^2.1.4",
+    "@forge/llm": "^1.1.1",
+    "@forge/resolver": "^2.0.2",
+    "@forge/sql": "^4.0.12",
+    "fflate": "^0.8.4",
+    "pdfjs-dist": "^6.5.438",
+    "react": "^18.3.1",
+    "unpdf": "^3.1.0"
+  }
+}

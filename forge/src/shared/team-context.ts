@@ -1,0 +1,24 @@
+import type { TeamContextItem } from "./types";
+
+const MAX_TEAM_CONTEXT_ITEMS = 50;
+
+/** Keep each API's ordering while giving it a place in the planner's first 12 sources. */
+export function orderTeamContext(
+  workItems: readonly TeamContextItem[],
+  pages: readonly TeamContextItem[],
+  graph: readonly TeamContextItem[],
+  people: readonly TeamContextItem[],
+): TeamContextItem[] {
+  const sources = [workItems, pages, graph];
+  const longest = Math.max(workItems.length, pages.length, graph.length);
+  const ordered: TeamContextItem[] = [];
+
+  for (let index = 0; index < longest && ordered.length < MAX_TEAM_CONTEXT_ITEMS; index++) {
+    for (const source of sources) {
+      const item = source[index];
+      if (item) ordered.push(item);
+    }
+  }
+
+  return [...ordered, ...people].slice(0, MAX_TEAM_CONTEXT_ITEMS);
+}

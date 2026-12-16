@@ -1,0 +1,75 @@
+import type { RoleView } from "./types";
+
+/**
+ * Reads a role page (Confluence text from `storageToText`) into requirements and a first rubric.
+ * Deterministic: the Forge LLM only refines this draft, it never decides what the role requires.
+ */
+type Requirement = RoleView["role"]["requirements"][number];
+type Competency = { name: string; weight: number; description: string };
+
+const NICE = /nice|prefer|bonus|plus|desirable|optional/i;
+const MUST =
+  /requir|must|qualif|you (will )?(have|bring)|what (we|you)|skills|experience|looking for/i;
+
+export function parseRequirements(bodyText: string): Requirement[] {
+  const out: Requirement[] = [];
+  let heading = "";
+  for (const raw of bodyText.split("\n")) {
+    const line = raw.trim();
+    const h = /^#{1,6}\s+(.*)$/.exec(line);
+    if (h) {
+      heading = h[1] ?? "";
+      continue;
+    }
+    const b = /^[-*]\s+(.*)$/.exec(line);
+    if (!b?.[1]) continue;
+    const text = b[1].replace(/\s+/g, " ").trim();
+    if (text.length < 3) continue;
+    if (NICE.test(heading)) out.push({ text, priority: "nice" });
+    else if (MUST.test(heading) || !heading) out.push({ text, priority: "must" });
+  }
+  // A page with bullets only under unrelated headings (about us, benefits) has no requirements.
+  return out.slice(0, 12);
+}
+
+export function draftCompetencies(requirements: readonly Requirement[]): Competency[] {
+  return requirements.slice(0, 8).map((r) => ({
+    name: r.text.length > 80 ? `${r.text.slice(0, 77).trimEnd()}...` : r.text,
+    weight: r.priority === "nice" ? 1 : 3,
+    description: describeCompetency(r.text),
+  }));
+}
+
+/**
+ * "What good looks like", in the same terms the level proposal uses (example, action, result,
+ * limits), so the rubric a person publishes explains exactly how Ribby reads the evidence.
+ */
+const VERB =
+  /^(explain|design|build|lead|own|write|communicate|mentor|run|drive|deliver|debug|operate|collaborate|work|ship|manage|define|review|plan|make|keep|use|apply|create|improve|support|coach|handle)\b/i;
+
+export function describeCompetency(requirement: string): string {
+  const topic = requirement.replace(/[.;:\s]+$/, "").trim();
+  // Only a leading verb is lower-cased ("Explain how…"); a first word may be a name (Kafka, PostgreSQL).
+  const example = VERB.test(topic)
+    ? `a specific time they had to ${topic[0]!.toLowerCase()}${topic.slice(1)}`
+    : `a specific example of their work on ${topic}`;
+  return [
+    `Meets: ${example}, with the situation, what they did themselves and the result.`,
+    `Exceeds: more than one such example, plus the trade-offs or limits they weighed.`,
+    `Partly meets: general statements, no specific example.`,
+  ].join("\n");
+}
+
+/** Older rubrics stored the requirement itself as the description; show a real descriptor instead. */
+export function descriptorFor(name: string, description: string): string {
+  const plain = (s: string) =>
+    s
+      .replace(/\.\.\.$/, "")
+      .trim()
+      .toLowerCase();
+  const legacy =
+    !description.trim() ||
+    plain(description).startsWith(plain(name)) ||
+    plain(name).startsWith(plain(description));
+  return legacy ? describeCompetency(description.trim() || name) : description;
+}

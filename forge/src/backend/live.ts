@@ -1,0 +1,108 @@
+import { kvs } from "@forge/kvs";
+import { getCandidate, getCv, getRoleLink, getRolePage, siteUrl } from "./atlassian";
+import { RibbyError, ribby } from "./ribby";
+import { submitTranscript } from "./service";
+import { getRole } from "./store";
+
+/**
+ * The live interview, in Ribby desktop beside the video call (Codegeist 2026).
+ *
+ * Everything else in Ribby runs inside Forge. The live part can't: it captures audio on the
+ * interviewer's computer and transcribes it as people speak. So the Interview step reaches the
+ * Ribby service through Forge Remote (signed with a Forge Invocation Token) only for this:
+ *
+ *   1. "Run it live" sends the role and the candidate (with the CV) to Ribby, starts the
+ *      interview there and returns a `ribby://` link that opens the desktop app already signed
+ *      in as the person who clicked (people from Jira have no Ribby password).
+ *   2. While the panel is open it asks whether the session has ended; when it has, the
+ *      transcript comes back into Forge and the usual Review step starts on it. Nothing about the
+ *      ratings or the report happens outside Forge.
+ */
+
+type Saved = { interviewId: string; startedAt: string; importedSessionId?: string };
+const key = (issueId: string) => `live-interview:${issueId}`;
+
+export type LiveStatus =
+  | { status: "none" }
+  | { status: "live" | "waiting" | "failed"; startedAt: string }
+  | { status: "imported" | "empty"; startedAt: string };
+
+const UNREACHABLE =
+  "Ribby desktop's service isn't reachable right now. You can still paste or attach the transcript.";
+
+function friendly(e: unknown): never {
+  if (e instanceof RibbyError && e.status >= 500) throw new Error(UNREACHABLE);
+  if (e instanceof RibbyError) throw new Error(e.message);
+  if (e instanceof Error && /remote|fetch|ECONN|ENOTFOUND|timed? ?out/i.test(e.message))
+    throw new Error(UNREACHABLE);
+  throw e;
+}
+
+export async function startLive(issueKey: string): Promise<{ desktopUrl: string }> {
+  const c = await getCandidate(issueKey);
+  const link = await getRoleLink(c.id);
+  if (!link) throw new Error("Link a role before starting the interview.");
+  const [site, role, page, cv] = await Promise.all([
+    siteUrl(),
+    getRole(link.pageId),
+    getRolePage(link.pageId),
+    getCv(c),
+  ]);
+  try {
+    // The service learns the site and the person from the signed token; these are idempotent.
+    await ribby.install(site);
+    await ribby.syncRole({
+      pageId: page.pageId,
+      title: page.title,
+      url: role?.url ?? `${site}/wiki${page.webui}`,
+      bodyText: page.bodyText,
+    });
+    await ribby.syncCandidate({
+      issueId: c.id,
+      issueKey: c.key,
+      url: `${site}/browse/${c.key}`,
+      name: c.name,
+      email: c.email,
+      rolePageId: link.pageId,
+      statusName: c.statusName,
+      cv,
+    });
+    // The service only schedules interviews for a published rubric. Its copy drives the live
+    // prompts only; the rubric people review and publish, and the scoring, stay in Forge.
+    await ribby.publishRubric(link.pageId);
+    const saved = (await kvs.get(key(c.id))) as Saved | undefined;
+    // Reuse an interview that hasn't produced a transcript yet; after one did, start a new one.
+    const reuse = saved && !saved.importedSessionId ? saved.interviewId : undefined;
+    const res = await ribby.startLive(c.id, reuse);
+    await kvs.set(key(c.id), {
+      interviewId: res.interviewId,
+      startedAt: reuse && saved ? saved.startedAt : new Date().toISOString(),
+    } satisfies Saved);
+    return { desktopUrl: res.desktopUrl };
+  } catch (e) {
+    friendly(e);
+  }
+}
+
+/**
+ * Where the live interview is. When the interviewer has ended it in the app, its transcript is
+ * submitted to Forge's own review step once (the session id is remembered so it never repeats).
+ */
+export async function liveStatus(issueKey: string): Promise<LiveStatus> {
+  const c = await getCandidate(issueKey);
+  const saved = (await kvs.get(key(c.id))) as Saved | undefined;
+  if (!saved) return { status: "none" };
+  if (saved.importedSessionId) return { status: "imported", startedAt: saved.startedAt };
+  let t: Awaited<ReturnType<typeof ribby.liveTranscript>>;
+  try {
+    t = await ribby.liveTranscript(c.id, saved.interviewId);
+  } catch (e) {
+    friendly(e);
+  }
+  if (t.status === "none") return { status: "waiting", startedAt: saved.startedAt };
+  if (t.status !== "ended") return { status: t.status, startedAt: saved.startedAt };
+  if (t.transcript.trim().length < 20) return { status: "empty", startedAt: saved.startedAt };
+  await submitTranscript(issueKey, t.transcript);
+  await kvs.set(key(c.id), { ...saved, importedSessionId: t.sessionId } satisfies Saved);
+  return { status: "imported", startedAt: saved.startedAt };
+}

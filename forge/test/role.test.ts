@@ -1,0 +1,44 @@
+import { describe, expect, it } from "vitest";
+import { descriptorFor, describeCompetency, draftCompetencies } from "../src/shared/role";
+
+describe("rubric descriptors", () => {
+  it("says what good looks like instead of repeating the requirement", () => {
+    const [c] = draftCompetencies([
+      { text: "Kafka partitioning, event contracts and consumer replay.", priority: "must" },
+    ]);
+    expect(c!.description).not.toBe(c!.name);
+    expect(c!.description).toContain(
+      "their work on Kafka partitioning, event contracts and consumer replay,",
+    );
+    expect(c!.description.split("\n")).toHaveLength(3);
+  });
+
+  it("keeps names and reads verb-led requirements naturally", () => {
+    expect(describeCompetency("PostgreSQL schema design")).toContain(
+      "work on PostgreSQL schema design,",
+    );
+    expect(describeCompetency("TypeScript services")).toContain("work on TypeScript services,");
+    expect(describeCompetency("Event-driven system design.")).toContain(
+      "work on Event-driven system design,",
+    );
+    expect(describeCompetency("Explain how a trade-off affects recovery.")).toContain(
+      "a specific time they had to explain how a trade-off affects recovery,",
+    );
+  });
+
+  it("upgrades older rubrics that stored the requirement as the description", () => {
+    const req = "PostgreSQL schema design, indexing, and online migrations";
+    expect(descriptorFor(req, req)).toBe(describeCompetency(req));
+    expect(descriptorFor(`${req.slice(0, 20)}...`, req)).toBe(describeCompetency(req));
+  });
+
+  it("keeps a descriptor a person already wrote", () => {
+    expect(
+      descriptorFor("Communication", "Explains decisions in writing with options considered."),
+    ).toBe("Explains decisions in writing with options considered.");
+  });
+
+  it("never proposes rejecting or ranking", () => {
+    expect(describeCompetency("Event-driven system design")).not.toMatch(/reject|hire|rank|below/i);
+  });
+});

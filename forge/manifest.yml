@@ -1,0 +1,281 @@
+# Ribby for Jira and Confluence (Codegeist 2026).
+# Candidates are Jira work items, roles are Confluence pages, the copilot is a Rovo agent.
+# Data, the AI steps and the review run on Atlassian: Forge SQL for data, Forge async events for the AI steps,
+# Forge LLMs for the model. The one exception is the live interview in Ribby desktop (see `remotes`).
+environment:
+  variables:
+    - RIBBY_REMOTE_BASE_URL
+
+app:
+  id: ari:cloud:ecosystem::app/9a136006-4553-4248-886b-3ed7cce1aef4
+  runtime:
+    name: nodejs24.x
+  compatibility:
+    jira:
+      required: true
+    confluence:
+      required: false
+
+modules:
+  # ── Jira ──
+  jira:issuePanel:
+    - key: ribby-candidate-panel
+      resource: ui
+      resolver:
+        function: ui-resolver
+      title: Ribby interview copilot
+      icon: resource:static;ribby-mark.png
+
+  # The Ribby app itself (Apps → Ribby): dashboard, candidates, roles, interviews and reports in one
+  # place, like the web app. Ribby draws its own navigation, so the page has no Jira sub-pages.
+  jira:globalPage:
+    - key: ribby-app
+      resource: ui
+      resolver:
+        function: ui-resolver
+      title: Ribby
+      icon: resource:static;ribby-mark.png
+      layout: basic
+
+  jira:adminPage:
+    - key: ribby-get-started
+      resource: ui
+      resolver:
+        function: ui-resolver
+      title: Ribby
+      useAsGetStarted: true
+    - key: ribby-admin
+      resource: ui
+      resolver:
+        function: ui-resolver
+      title: Ribby
+
+  trigger:
+    - key: ribby-candidate-sync
+      function: on-issue-event
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+    - key: ribby-schema
+      function: enqueue-migration
+      events:
+        - avi:forge:installed:app
+        - avi:forge:upgraded:app
+
+  # ── Data and AI jobs (all on Atlassian) ──
+  sql:
+    - key: main
+      engine: mysql
+
+  llm:
+    - key: ribby-llm
+      model:
+        - claude
+
+  consumer:
+    - key: ribby-migration-consumer
+      queue: ribby-migrations
+      function: run-migration
+    - key: ribby-job-consumer
+      queue: ribby-jobs
+      function: run-job
+
+  # ── Confluence ──
+  macro:
+    - key: ribby-role-card
+      resource: ui
+      resolver:
+        function: ui-resolver
+      title: Ribby role
+      description: Turns this page into a Ribby role and shows its rubric, team
+        context and pipeline.
+      category: data-and-charts
+
+  confluence:contentAction:
+    - key: ribby-use-as-role
+      resource: ui
+      resolver:
+        function: ui-resolver
+      title: Use as Ribby role
+
+  # ── Rovo ──
+  rovo:agent:
+    - key: ribby-hiring-copilot
+      name: Ribby Hiring Copilot
+      description: Prepares interviews from the CV, the role and your team's real
+        work, and explains scorecards. It drafts; people decide.
+      icon: resource:static;ribby-mark.png
+      prompt: resource:prompts;hiring-copilot.md
+      conversationStarters:
+        - Prepare my interview for this candidate
+        - What should I verify in this CV?
+        - Compare the candidates for this role
+        - What is this team actually working on right now?
+      actions:
+        - get-candidate-brief
+        - prepare-interview
+        - get-role-pipeline
+        - compare-candidates
+        - get-team-context
+
+  rovo:mcp:
+    - key: ribby-mcp
+      name: Ribby hiring
+      tools:
+        - get-candidate-brief
+        - get-role-pipeline
+        - compare-candidates
+        - get-team-context
+
+  action:
+    - key: get-candidate-brief
+      name: Get candidate brief
+      function: action-candidate-brief
+      actionVerb: GET
+      description: >-
+        Get a candidate's Ribby brief: CV evidence against requirements, claims to verify,
+        cited interview questions, score breakdown, evidence coverage, and report status.
+      inputs:
+        issueKey:
+          title: Candidate work item key
+          type: string
+          required: false
+          description: The Jira key of the candidate, e.g. HIRE-12. Leave empty to use the
+            work item being viewed.
+
+    - key: prepare-interview
+      name: Prepare interview
+      function: action-prepare
+      actionVerb: TRIGGER
+      description: >-
+        Starts Ribby's interview preparation for a candidate: compares the CV
+        with the role's requirements and the hiring team's current work, then
+        drafts a cited question plan.
+      inputs:
+        issueKey:
+          title: Candidate work item key
+          type: string
+          required: false
+          description: The Jira key of the candidate. Leave empty to use the work item
+            being viewed.
+
+    - key: get-role-pipeline
+      name: Get role pipeline
+      function: action-role-pipeline
+      actionVerb: GET
+      description: >-
+        Lists the candidates for a role with their stage, preparation status and
+        evidence-based score (with coverage). Never ranks candidates or names a
+        preferred one.
+      inputs:
+        issueKey:
+          title: Any candidate work item key for the role
+          type: string
+          required: false
+          description: A candidate in the role. Leave empty to use the work item being
+            viewed.
+        roleTitle:
+          title: Role title
+          type: string
+          required: false
+          description: The role's title, if no candidate key is known.
+
+    - key: compare-candidates
+      name: Compare candidates
+      function: action-compare
+      actionVerb: GET
+      description: >-
+        Compares 2 to 5 candidates for the same role on the same rubric, quoting
+        evidence. Reports differences only and never names a winner; people make
+        the decision.
+      inputs:
+        issueKeys:
+          title: Candidate work item keys
+          type: string
+          required: true
+          description: Comma-separated Jira keys (2 to 5), e.g. HIRE-12, HIRE-15.
+
+    - key: get-team-context
+      name: Get team context
+      function: action-team-context
+      actionVerb: GET
+      description: >-
+        Summarises what the hiring team is actually working on (recent Jira
+        work, Confluence pages, people and teams from the Teamwork Graph) that
+        Ribby uses to ground interview questions.
+      inputs:
+        issueKey:
+          title: Candidate work item key
+          type: string
+          required: false
+          description: A candidate in the role. Leave empty to use the work item being
+            viewed.
+
+  function:
+    - key: ui-resolver
+      handler: index.uiResolver
+    - key: on-issue-event
+      handler: index.onIssueEvent
+    - key: action-candidate-brief
+      handler: index.actionCandidateBrief
+    - key: action-prepare
+      handler: index.actionPrepareInterview
+    - key: action-role-pipeline
+      handler: index.actionRolePipeline
+    - key: action-compare
+      handler: index.actionCompare
+    - key: action-team-context
+      handler: index.actionTeamContext
+    - key: enqueue-migration
+      handler: index.enqueueMigration
+    - key: run-migration
+      handler: index.runMigration
+      timeoutSeconds: 900
+    - key: run-job
+      handler: index.onJob
+      timeoutSeconds: 900
+      memoryMB: 1024
+
+resources:
+  # Custom UI: one Vite build (ui/) serves every module; the module type picks the screen.
+  - key: ui
+    path: ui/dist
+  - key: static
+    path: static
+  - key: prompts
+    path: prompts
+
+# The live interview (Ribby desktop) is the one part that runs outside Forge: audio is captured and
+# transcribed on the interviewer's computer. Only the Interview step's "Run it live" and the
+# transcript coming back use this remote (src/backend/live.ts). Set the service's public HTTPS
+# origin in the shell before running the Forge CLI.
+remotes:
+  - key: ribby
+    baseUrl: "${RIBBY_REMOTE_BASE_URL}"
+    operations:
+      - compute
+
+permissions:
+  scopes:
+    # Jira: read candidates and CVs, store the role link and Ribby score as issue properties.
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    # Confluence: read role pages and team pages, publish approved reports.
+    - read:confluence-content.all
+    - read:confluence-content.summary
+    - search:confluence
+    - write:confluence-content
+    - read:page:confluence
+    - write:page:confluence
+    # Teamwork Graph: the hiring team's people, teams, work and pages.
+    - read:graph:user:atlassian
+    - read:graph:team:atlassian
+    - read:graph:issue:jira
+    - read:graph:page:confluence
+    # App settings and the role index.
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - remote: ribby

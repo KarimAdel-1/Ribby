@@ -1,0 +1,29 @@
+{
+  "name": "ribby-forge-ui",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ribby's Custom UI for Jira and Confluence: the same design system as the Ribby web app",
+  "scripts": {
+    "dev": "vite",
+    "preview": "vite --mode preview",
+    "build": "vite build",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^5.2.8",
+    "@forge/bridge": "^7.5.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.2.0",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "^19.2.3",
+    "@vitejs/plugin-react": "^6.0.0",
+    "tailwindcss": "^4.2.0",
+    "typescript": "^5.9.3",
+    "vite": "^8.4.2"
+  }
+}

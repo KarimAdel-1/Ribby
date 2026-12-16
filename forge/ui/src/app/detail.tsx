@@ -1,0 +1,452 @@
+import { useEffect, useState } from "react";
+import { requestJira } from "@forge/bridge";
+import {
+  Button,
+  ErrorNotice,
+  Footnote,
+  Input,
+  Label,
+  Link,
+  Loading,
+  Muted,
+  Notice,
+  Panel,
+  PanelHeader,
+  Pill,
+  ReportPill,
+  Select,
+  cx,
+  scoreTone,
+} from "../kit";
+import { Icon } from "../icons";
+import { LogoLoader } from "../logo";
+import { call, useAction, useCall } from "../lib/api";
+import { levelLabel } from "../lib/format";
+import { IssuePanel } from "../screens/IssuePanel";
+import { Rubric } from "../screens/RoleCard";
+import { A, useRoute } from "./route";
+import { Columns, Initials, PageIntro, StepPill, candidateHref, type Row } from "./layout";
+import type {
+  Comparison,
+  Pipeline,
+  RoleRef,
+  RoleView,
+  WorkspaceData,
+} from "../../../src/shared/types";
+
+// ── A candidate: the whole journey on one page ──────────────────────────────────────────────
+
+export function CandidatePage({
+  issueKey,
+  tab,
+  site,
+}: {
+  issueKey: string;
+  tab?: string;
+  site: string;
+}) {
+  return (
+    <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-4">
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+        <nav aria-label="Breadcrumb" className="flex items-center gap-3 text-[13px]">
+          <A
+            to="/candidates"
+            title="Back to candidates"
+            className="flex h-9 w-9 items-center justify-center rounded-full border border-line/70 bg-white text-ink no-underline hover:bg-surface"
+          >
+            <Icon name="arrowLeft" className="h-4 w-4" />
+            <span className="sr-only">Back to candidates</span>
+          </A>
+          <span className="text-subtle">
+            <A to="/candidates" className="text-subtle no-underline hover:text-ink">
+              Candidates
+            </A>{" "}
+            / <span className="text-ink">{issueKey}</span>
+          </span>
+        </nav>
+        <Link href={`${site}/browse/${issueKey}`}>Open the work item in Jira</Link>
+      </div>
+      <IssuePanel key={`${issueKey}/${tab ?? ""}`} issueKey={issueKey} initialTab={tab} />
+    </div>
+  );
+}
+
+// ── Add a candidate: name, role and CV in one form; Ribby does the rest ─────────────────────
+
+type Project = { key: string; name: string };
+
+export function AddCandidate() {
+  const { go } = useRoute();
+  const roles = useCall<RoleRef[]>("roles", {});
+  const settings = useCall<{ hiringProjectKey?: string }>("settings", {});
+  const projects = useCall<Project[]>(
+    "projects",
+    settings.data && !settings.data.hiringProjectKey ? {} : null,
+  );
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [pageId, setPageId] = useState("");
+  const [projectKey, setProjectKey] = useState("");
+  const [file, setFile] = useState<File>();
+  const [stage, setStage] = useState<string>();
+  const { busy, error, run } = useAction();
+  useEffect(() => {
+    if (roles.data?.length === 1) setPageId(roles.data[0]!.pageId);
+  }, [roles.data]);
+
+  if ((roles.loading && !roles.data) || (settings.loading && !settings.data))
+    return <Loading label="Loading…" />;
+  const needsProject = !settings.data?.hiringProjectKey;
+  const ready = name.trim().length > 1 && pageId && (!needsProject || projectKey);
+
+  const submit = () =>
+    run(async () => {
+      if (needsProject) {
+        setStage("Saving the hiring project…");
+        await call("saveSettings", { hiringProjectKey: projectKey });
+      }
+      setStage("Creating the work item in Jira…");
+      const issue = await call<{ key: string }>("addCandidate", {
+        name,
+        email,
+        projectKey: projectKey || undefined,
+      });
+      if (file) {
+        setStage("Attaching the CV…");
+        const form = new FormData();
+        form.append("file", file, file.name);
+        const res = await requestJira(`/rest/api/3/issue/${issue.key}/attachments`, {
+          method: "POST",
+          headers: { "X-Atlassian-Token": "no-check" },
+          body: form,
+        });
+        if (!res.ok)
+          throw new Error(
+            `Attaching the CV failed (${res.status}). The candidate is ${issue.key}; attach the CV there.`,
+          );
+      }
+      setStage(file ? "Reading the CV and starting the interview plan…" : "Linking the role…");
+      await call("linkRole", { issueKey: issue.key, pageId });
+      go(candidateHref({ issueKey: issue.key }));
+    }).finally(() => setStage(undefined));
+
+  return (
+    <div className="mx-auto grid max-w-2xl gap-4">
+      <PageIntro
+        title="Add a candidate"
+        subtitle="Ribby creates the Jira work item, reads the CV against the role and starts writing the interview plan."
+        crumbs={[{ label: "Candidates", to: "/candidates" }, { label: "Add candidate" }]}
+      />
+      <Panel className="grid gap-5 p-5 sm:p-6">
+        {roles.data?.length === 0 ? (
+          <Notice title="Add a role first">
+            <span>
+              Candidates are assessed against a role's rubric.{" "}
+              <A to="/roles/new" className="font-medium text-accent-strong">
+                Add a role from Confluence
+              </A>
+              , then come back.
+            </span>
+          </Notice>
+        ) : null}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="sm:col-span-2">
+            <Label htmlFor="name">Name</Label>
+            <Input
+              id="name"
+              autoFocus
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              placeholder="Full name"
+            />
+          </div>
+          <div>
+            <Label htmlFor="email">Email (optional)</Label>
+            <Input
+              id="email"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="name@example.com"
+            />
+          </div>
+          <div>
+            <Label htmlFor="role">Role</Label>
+            <Select
+              id="role"
+              placeholder="Choose a role"
+              value={pageId}
+              onChange={setPageId}
+              options={(roles.data ?? []).map((r) => ({ label: r.title, value: r.pageId }))}
+            />
+          </div>
+          {needsProject && (
+            <div className="sm:col-span-2">
+              <Label htmlFor="project">Jira project for candidates</Label>
+              <Select
+                id="project"
+                placeholder={projects.loading ? "Loading projects…" : "Choose a project"}
+                value={projectKey}
+                onChange={setProjectKey}
+                options={(projects.data ?? []).map((p) => ({
+                  label: `${p.name} (${p.key})`,
+                  value: p.key,
+                }))}
+              />
+              <Muted className="mt-1.5">
+                Asked once. Every candidate becomes a work item there.
+              </Muted>
+            </div>
+          )}
+          <div className="sm:col-span-2">
+            <Label htmlFor="cv">CV</Label>
+            <label
+              htmlFor="cv"
+              className={cx(
+                "flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed px-4 py-4 transition-colors",
+                file ? "border-accent/40 bg-accent-soft/40" : "border-line hover:bg-surface",
+              )}
+            >
+              <span className="grid size-10 place-items-center rounded-full bg-white">
+                <Icon name={file ? "doc" : "upload"} className="h-4 w-4" />
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block truncate text-[13px] font-medium">
+                  {file ? file.name : "Choose the CV"}
+                </span>
+                <span className="block text-[11.5px] text-subtle">
+                  {file
+                    ? `${Math.max(1, Math.round(file.size / 1024))} KB`
+                    : "PDF or Word (.docx) with text"}
+                </span>
+              </span>
+              {file ? <span className="text-[12px] text-accent">Change</span> : null}
+            </label>
+            <input
+              id="cv"
+              type="file"
+              accept=".pdf,.docx,application/pdf,application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+              className="sr-only"
+              onChange={(e) => setFile(e.target.files?.[0])}
+            />
+          </div>
+        </div>
+        {error && <ErrorNotice error={error} />}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button variant="primary" disabled={!ready} busy={busy} onClick={() => void submit()}>
+            {busy ? "Adding…" : file ? "Add and prepare the interview" : "Add candidate"}
+          </Button>
+          {stage ? (
+            <LogoLoader size="sm" label={stage} />
+          ) : (
+            <Muted className="text-subtle">
+              {file ? "" : "Without a CV Ribby can't prepare yet. You can attach it later."}
+            </Muted>
+          )}
+        </div>
+      </Panel>
+      <Footnote>The CV is stored on the Jira work item. Ribby drafts; people decide.</Footnote>
+    </div>
+  );
+}
+
+// ── A role: rubric, candidates and side-by-side comparison ─────────────────────────────────
+
+type CardData =
+  { linked: false } | { linked: true; ref: RoleRef; view: RoleView; pipeline: Pipeline };
+type Compared = { candidates: { id: string; key: string; name: string }[]; result: Comparison };
+
+export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
+  const { data, error, loading, reload } = useCall<CardData>("roleCard", { pageId });
+  const ws = useCall<WorkspaceData>("workspace", {});
+  const [picked, setPicked] = useState<string[]>([]);
+  const [compared, setCompared] = useState<Compared>();
+  const cmp = useAction();
+  const team = useAction();
+  if (loading && !data) return <Loading label="Loading the role…" />;
+  if (error) return <ErrorNotice error={error} />;
+  if (!data) return null;
+  if (!data.linked)
+    return <ErrorNotice error="This page isn't a Ribby role yet. Add it from Roles → Add role." />;
+  const { ref, view } = data;
+  const rows: Row[] = (ws.data?.candidates ?? []).filter((c) => c.rolePageId === pageId);
+  const toggle = (key: string) =>
+    setPicked((p) => (p.includes(key) ? p.filter((k) => k !== key) : [...p, key].slice(-5)));
+  const competencies = compared
+    ? [...new Set(compared.result.grid.flatMap((g) => g.ratings.map((r) => r.competency)))]
+    : [];
+
+  return (
+    <Columns
+      intro={
+        <PageIntro
+          title={view.role.title}
+          subtitle={`${view.role.requirements.length} requirements · ${rows.length} candidate${rows.length === 1 ? "" : "s"}`}
+          crumbs={[{ label: "Roles", to: "/roles" }, { label: view.role.title }]}
+        />
+      }
+      rail={
+        <>
+          <Panel className="grid gap-3 p-5">
+            <PanelHeader title="Job description" subtitle="In Confluence" />
+            <Link href={view.role.url}>Open the role page</Link>
+            <ul className="m-0 grid list-none gap-1.5 p-0 text-[12.5px] text-muted">
+              {view.role.requirements.slice(0, 8).map((r, i) => (
+                <li key={i} className="flex gap-2">
+                  <span className="text-subtle">•</span>
+                  {r.text}
+                </li>
+              ))}
+            </ul>
+          </Panel>
+          <Panel className="grid gap-3 p-5">
+            <PanelHeader title="Team context" subtitle="Grounds the interview questions" />
+            <p className="m-0 text-[12.5px] text-muted">
+              {view.teamContext.count > 0
+                ? `${view.teamContext.count} recent work items, pages and people from ${[ref.teamProjectKey, ref.teamSpaceKey].filter(Boolean).join(" and ")}.`
+                : "Add the team's Jira project or Confluence space on the role page so questions reflect the team's real work."}
+            </p>
+            {team.error && <ErrorNotice error={team.error} />}
+            <div>
+              <Button
+                small
+                busy={team.busy}
+                onClick={() =>
+                  team.run(async () => {
+                    await call("refreshTeamContext", { pageId, wiki: `${site}/wiki` });
+                    await reload();
+                  })
+                }
+              >
+                {team.busy ? "Reading the team's work…" : "Refresh team context"}
+              </Button>
+            </div>
+          </Panel>
+        </>
+      }
+    >
+      <Panel className="p-5 sm:p-6">
+        <Rubric pageId={pageId} view={view} onChange={() => void reload()} />
+      </Panel>
+      <Panel className="grid gap-4 p-5 sm:p-6">
+        <PanelHeader
+          title="Candidates"
+          subtitle="Select 2 to 5 to compare on the same rubric"
+          action={
+            <A
+              to="/candidates/new"
+              className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-[12.5px] font-medium text-ink no-underline hover:bg-surface"
+            >
+              <Icon name="plus" className="h-3.5 w-3.5" />
+              Add
+            </A>
+          }
+        />
+        {rows.length === 0 ? (
+          <Muted>No candidates for this role yet.</Muted>
+        ) : (
+          <ul className="m-0 grid list-none grid-cols-[minmax(0,1fr)] gap-1 p-0">
+            {rows.map((c) => (
+              <li
+                key={c.issueKey}
+                className="flex items-center gap-3 rounded-2xl px-2 py-2 hover:bg-surface"
+              >
+                <input
+                  type="checkbox"
+                  aria-label={`Select ${c.name} to compare`}
+                  checked={picked.includes(c.issueKey)}
+                  onChange={() => toggle(c.issueKey)}
+                  className="size-4 cursor-pointer accent-ink"
+                />
+                <A
+                  to={candidateHref(c)}
+                  className="flex min-w-0 flex-1 items-center gap-3 text-ink no-underline"
+                >
+                  <Initials name={c.name} size={34} />
+                  <span className="min-w-0">
+                    <span className="block truncate text-[13px] font-medium">{c.name}</span>
+                    <span className="block text-[11.5px] text-subtle">{c.issueKey}</span>
+                  </span>
+                </A>
+                <StepPill c={c} />
+                <span className="hidden w-[120px] sm:block">
+                  {c.score && !c.score.draft && c.score.value !== null ? (
+                    <Pill tone={scoreTone(c.score.value)}>{Math.round(c.score.value)}</Pill>
+                  ) : (
+                    <span className="text-[12px] text-subtle">—</span>
+                  )}
+                </span>
+                <ReportPill status={c.report} />
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            disabled={picked.length < 2}
+            busy={cmp.busy}
+            onClick={() =>
+              cmp.run(async () =>
+                setCompared(await call<Compared>("compare", { issueKeys: picked })),
+              )
+            }
+          >
+            {cmp.busy ? "Comparing…" : picked.length >= 2 ? `Compare ${picked.length}` : "Compare"}
+          </Button>
+          <Muted className="text-subtle">
+            Differences with evidence only. Ribby never names a winner.
+          </Muted>
+        </div>
+        {cmp.error && <ErrorNotice error={cmp.error} />}
+        {compared && (
+          <div className="grid gap-3">
+            {compared.result.summary && (
+              <Notice title="What differs">
+                <span>{compared.result.summary.text}</span>
+                {compared.result.summary.differences.map((d, i) => (
+                  <span key={i}>
+                    • {d.competency}: {d.text}
+                  </span>
+                ))}
+              </Notice>
+            )}
+            <div className="overflow-x-auto rounded-[20px] bg-surface/70">
+              <table className="w-full border-collapse text-left text-[12.5px]">
+                <thead>
+                  <tr className="text-[11.5px] text-subtle">
+                    <th className="px-4 py-3 font-medium">Competency</th>
+                    {compared.result.grid.map((g) => (
+                      <th key={g.issueId} className="px-4 py-3 font-medium">
+                        {g.name}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {competencies.map((name) => (
+                    <tr key={name} className="border-t border-line/70">
+                      <td className="px-4 py-3">{name}</td>
+                      {compared.result.grid.map((g) => {
+                        const r = g.ratings.find((x) => x.competency === name);
+                        return (
+                          <td key={g.issueId} className="px-4 py-3">
+                            {r?.assessed ? (
+                              levelLabel(r.rating)
+                            ) : (
+                              <span className="text-subtle">Not assessed</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        )}
+      </Panel>
+      <Footnote>Listed, never ranked. Ribby drafts; people decide.</Footnote>
+    </Columns>
+  );
+}

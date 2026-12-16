@@ -1,0 +1,358 @@
+import Resolver from "@forge/resolver";
+import { EngineError } from "./backend/engine";
+import * as svc from "./backend/service";
+import { parseIssueKeys } from "./shared/text";
+import type { Brief } from "./shared/types";
+import { ensureSchema } from "./backend/runtime";
+import { advanceDemo, publishDemoRubric, setTeamworkQueryKey } from "./backend/demo";
+
+// ── UI resolvers (issue panel, hiring page, admin page, Confluence macro and action) ────────
+
+const resolver = new Resolver();
+
+/** Errors reach the UI as a message, never a stack trace. */
+function guard<P, R>(fn: (payload: P, accountId?: string) => Promise<R>) {
+  return async ({ payload, context }: { payload: P; context: { accountId?: string } }) => {
+    try {
+      await ensureSchema();
+      return { ok: true as const, data: await fn(payload, context.accountId) };
+    } catch (e) {
+      const message =
+        e instanceof EngineError || e instanceof Error ? e.message : "Something went wrong.";
+      console.error("resolver failed", message);
+      return { ok: false as const, error: message };
+    }
+  };
+}
+
+resolver.define(
+  "connect",
+  guard(async (p: { siteUrl: string; displayName?: string }) =>
+    svc.connect(p.siteUrl, p.displayName),
+  ),
+);
+resolver.define(
+  "settings",
+  guard(async () => svc.getSettings()),
+);
+resolver.define(
+  "saveSettings",
+  guard(async (p: { hiringProjectKey: string }) =>
+    svc.saveSettings({ hiringProjectKey: p.hiringProjectKey }),
+  ),
+);
+resolver.define(
+  "projects",
+  guard(async () => (await import("./backend/atlassian")).listProjects()),
+);
+resolver.define(
+  "advanceDemo",
+  guard(async (p: { projectKey: string; pageId: string }) => advanceDemo(p.projectKey, p.pageId)),
+);
+resolver.define(
+  "publishDemoRubric",
+  guard(async (p: { projectKey: string; pageId: string }) =>
+    publishDemoRubric(p.projectKey, p.pageId),
+  ),
+);
+resolver.define(
+  "setTeamworkQueryKey",
+  guard(async (p: { queryKey: string }) => setTeamworkQueryKey(p.queryKey)),
+);
+resolver.define(
+  "roles",
+  guard(async () => svc.listRoles()),
+);
+
+resolver.define(
+  "panel",
+  guard(async (p: { issueKey: string }) => svc.panel(p.issueKey)),
+);
+resolver.define(
+  "linkRole",
+  guard(async (p: { issueKey: string; pageId: string }) => svc.linkRole(p.issueKey, p.pageId)),
+);
+resolver.define(
+  "startLive",
+  guard(async (p: { issueKey: string }) => (await import("./backend/live")).startLive(p.issueKey)),
+);
+resolver.define(
+  "liveStatus",
+  guard(async (p: { issueKey: string }) => (await import("./backend/live")).liveStatus(p.issueKey)),
+);
+resolver.define(
+  "rolePages",
+  guard(async (p: { query?: string }) => svc.rolePageCandidates(p.query ?? "")),
+);
+resolver.define(
+  "createRoleAndLink",
+  guard(async (p: { issueKey: string; pageId: string; spaceKey?: string }) =>
+    svc.createRoleAndLink(p.issueKey, p.pageId, p.spaceKey),
+  ),
+);
+resolver.define(
+  "sync",
+  guard(async (p: { issueKey: string }) => svc.syncCandidate(p.issueKey)),
+);
+resolver.define(
+  "prepare",
+  guard(async (p: { issueKey: string; followUpRatingId?: string; proposeForItemId?: string }) =>
+    svc.prepare(p.issueKey, {
+      followUpRatingId: p.followUpRatingId,
+      proposeForItemId: p.proposeForItemId,
+    }),
+  ),
+);
+resolver.define(
+  "reviewTeamQuestion",
+  guard(
+    async (p: {
+      issueKey: string;
+      runId: string;
+      revision: number;
+      decision: "apply" | "dismiss";
+    }) =>
+      svc.reviewTeamQuestion(p.issueKey, {
+        runId: p.runId,
+        revision: p.revision,
+        decision: p.decision,
+      }),
+  ),
+);
+resolver.define(
+  "schedule",
+  guard(async (p: { issueKey: string; startsAt: string; durationMinutes: number }, accountId) =>
+    svc.schedule(p.issueKey, p.startsAt, p.durationMinutes, accountId),
+  ),
+);
+resolver.define(
+  "publishReport",
+  guard(async (p: { issueKey: string }) => svc.publishReport(p.issueKey)),
+);
+resolver.define(
+  "submitTranscript",
+  guard(async (p: { issueKey: string; transcript: string }) =>
+    svc.submitTranscript(p.issueKey, p.transcript),
+  ),
+);
+resolver.define(
+  "compare",
+  guard(async (p: { issueKeys: string[] }) => svc.compareKeys(p.issueKeys)),
+);
+resolver.define(
+  "workspace",
+  guard(async () => svc.workspace()),
+);
+resolver.define(
+  "addCandidate",
+  guard(async (p: { name: string; email?: string; projectKey?: string }) => svc.addCandidate(p)),
+);
+resolver.define(
+  "createRole",
+  guard(async (p: { pageId: string; spaceKey?: string }) => svc.createRole(p.pageId, p.spaceKey)),
+);
+resolver.define(
+  "overview",
+  guard(async (p: { projectKey: string }) => svc.hiringOverview(p.projectKey)),
+);
+
+resolver.define(
+  "assessment",
+  guard(async (p: { issueKey: string }) => svc.assessment(p.issueKey)),
+);
+resolver.define(
+  "confirmRating",
+  guard(
+    async (p: {
+      issueKey: string;
+      ratingId: string;
+      change?: { rating: number | null; reason: string };
+    }) => svc.confirmRating(p.issueKey, p.ratingId, p.change),
+  ),
+);
+resolver.define(
+  "acceptAllRatings",
+  guard(async (p: { issueKey: string; opened?: string[] }) =>
+    svc.acceptAllRatings(p.issueKey, p.opened ?? []),
+  ),
+);
+resolver.define(
+  "approveReport",
+  guard(async (p: { issueKey: string }) => svc.approveReport(p.issueKey)),
+);
+resolver.define(
+  "publishRubric",
+  guard(async (p: { pageId: string }) => svc.publishRubric(p.pageId)),
+);
+
+resolver.define(
+  "roleCard",
+  guard(async (p: { pageId: string }) => svc.roleCard(p.pageId)),
+);
+resolver.define(
+  "useAsRole",
+  guard(
+    async (p: {
+      pageId: string;
+      wiki: string;
+      spaceKey?: string;
+      teamProjectKey?: string;
+      teamSpaceKey?: string;
+    }) => svc.useAsRole(p),
+  ),
+);
+resolver.define(
+  "refreshTeamContext",
+  guard(async (p: { pageId: string; wiki: string }) => {
+    const role = await svc.getRole(p.pageId);
+    if (!role) throw new Error("This page isn't a Ribby role yet.");
+    return (await import("./backend/service")).refreshTeamContext(role, p.wiki);
+  }),
+);
+
+export const uiResolver = resolver.getDefinitions();
+
+// ── Jira trigger: keep Ribby in step with the hiring board ──────────────────────────────────
+
+type IssueEvent = {
+  eventType: string;
+  issue: { id: string; key: string; fields?: { project?: { key?: string } } };
+  changelog?: { items?: { field: string; toString?: string | null }[] };
+};
+
+/**
+ * A new candidate or a new CV syncs to Ribby; a status change becomes a stage move. A person moved
+ * the work item; Ribby only follows it (the AI never changes a stage).
+ */
+export async function onIssueEvent(event: IssueEvent) {
+  try {
+    await ensureSchema();
+    const settings = await svc.getSettings();
+    const project = event.issue.fields?.project?.key;
+    if (!settings.hiringProjectKey || (project && project !== settings.hiringProjectKey)) return;
+    const items = event.changelog?.items ?? [];
+    const status = items.find((i) => i.field === "status");
+    const touchesCandidate =
+      event.eventType === "avi:jira:created:issue" ||
+      items.some((i) => ["Attachment", "summary", "description"].includes(i.field));
+    if (touchesCandidate) await svc.syncCandidate(event.issue.id, "app");
+    if (status?.toString) {
+      const { engine } = await import("./backend/engine");
+      await engine.stage(event.issue.id, status.toString).catch(() => {});
+    }
+  } catch (e) {
+    console.error("issue sync failed", e instanceof Error ? e.message : e);
+  }
+}
+
+// ── Rovo actions (also the MCP tools) ───────────────────────────────────────────────────────
+
+type ActionPayload = {
+  issueKey?: string;
+  issueKeys?: string;
+  roleTitle?: string;
+  context?: { jira?: { issueKey?: string } };
+};
+
+const issueFrom = (p: ActionPayload) => p.issueKey?.trim() || p.context?.jira?.issueKey;
+
+async function action<T>(fn: () => Promise<T>): Promise<T | { error: string }> {
+  try {
+    await ensureSchema();
+    return await fn();
+  } catch (e) {
+    return { error: e instanceof Error ? e.message : "Ribby couldn't complete that." };
+  }
+}
+
+/** A compact, citation-preserving view of the brief for the agent. */
+export function briefForAgent(b: Brief) {
+  return {
+    candidate: b.candidate,
+    role: b.role,
+    stage: b.stage,
+    cvAnalysis: b.cvAnalysis,
+    questionPlan: b.plan,
+    score: b.score
+      ? {
+          ...b.score,
+          note: "Computed from rubric ratings. AI-proposed ratings may count in a draft. Unassessed competencies are excluded.",
+        }
+      : { value: null, note: "There is no available score yet." },
+    report: b.report,
+    links: b.links,
+    rules:
+      "Ribby drafts, people decide. Do not rank, reject, shortlist or recommend hiring anyone.",
+  };
+}
+
+export const actionCandidateBrief = (p: ActionPayload) =>
+  action(async () => {
+    const key = issueFrom(p);
+    if (!key) return { error: "Which candidate? Give a work item key such as HIRE-12." };
+    const res = await svc.panel(key);
+    if (res.state === "no-role")
+      return {
+        error: `${key} isn't linked to a role yet. Open its Ribby panel and pick the role.`,
+      };
+    if (res.state === "role-not-ready")
+      return {
+        error: `${key}'s role page isn't a Ribby role yet. Open it in Confluence and choose ••• → Use as Ribby role.`,
+      };
+    return briefForAgent(res.brief);
+  });
+
+export const actionPrepareInterview = (p: ActionPayload) =>
+  action(async () => {
+    const key = issueFrom(p);
+    if (!key) return { error: "Which candidate? Give a work item key such as HIRE-12." };
+    const res = await svc.prepare(key);
+    return {
+      status: res.status,
+      message: `Ribby is preparing the interview for ${key}. The plan appears in its Ribby panel in about a minute.`,
+    };
+  });
+
+export const actionRolePipeline = (p: ActionPayload) =>
+  action(async () => {
+    const res = await svc.rolePipelineFor(issueFrom(p), p.roleTitle);
+    if (!res)
+      return {
+        error: "I couldn't find that role. Name the role or give a candidate's work item key.",
+      };
+    return {
+      role: res.role?.title,
+      roleUrl: res.role?.url,
+      candidates: res.pipeline.candidates,
+      rules: "Listed, not ranked.",
+    };
+  });
+
+export const actionCompare = (p: ActionPayload) =>
+  action(async () => {
+    const keys = parseIssueKeys(p.issueKeys ?? "");
+    if (keys.length < 2 || keys.length > 5)
+      return { error: "Give 2 to 5 candidate work item keys from the same role." };
+    return { ...(await svc.compareKeys(keys)), rules: "Differences only; no winner is named." };
+  });
+
+export const actionTeamContext = (p: ActionPayload) =>
+  action(async () => {
+    const res = await svc.rolePipelineFor(issueFrom(p), p.roleTitle);
+    if (!res?.role) return { error: "I couldn't find the role for that candidate." };
+    const { engine } = await import("./backend/engine");
+    const view = await engine.getRole(res.role.pageId);
+    return {
+      role: res.role.title,
+      team: {
+        jiraProject: res.role.teamProjectKey ?? null,
+        confluenceSpace: res.role.teamSpaceKey ?? null,
+      },
+      requirements: view.role.requirements,
+      teamContext: view.teamContext,
+    };
+  });
+
+// ── Forge SQL schema and the AI job queue ───────────────────────────────────────────────────
+
+export { enqueueMigration, runMigration, onJob } from "./backend/runtime";

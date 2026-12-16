@@ -1,0 +1,28 @@
+@import "tailwindcss";
+/* Ribby's design system: the same tokens as the Ribby web app and desktop app. */
+@import "./vendor/theme.css";
+@source ".";
+@import "@fontsource-variable/geist";
+
+:root {
+  --font-geist-sans: "Geist Variable";
+}
+
+html,
+body {
+  margin: 0;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 13.5px;
+  line-height: 1.5;
+}
+body {
+  background: var(--canvas);
+}
+/* In the base layer, so Tailwind's text-[…] utilities on a button still win (as in the web app). */
+@layer base {
+  button {
+    font: inherit;
+  }
+}

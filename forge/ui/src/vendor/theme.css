@@ -1,0 +1,281 @@
+/* Copy of packages/ui/src/theme.css (the Ribby design system) so the Forge app is self-contained. */
+/*
+ * Design system. One source of truth for every page (marketing, auth, app) and the desktop app.
+ * Direction (designs/): off-white surfaces over a blue "aurora", ink-black pill buttons, frosted cards, tight grotesk type (Geist).
+ * Components use semantic tokens only (bg-surface, text-muted, border-line …), never raw colours.
+ * Light theme only for now, matching the designs; tokens keep a dark theme possible later.
+ */
+:root {
+  /* Surfaces */
+  /* The original warm canvas: the frosted white cards sit on it. */
+  --canvas: #f4f4f1;
+  --frame: rgb(247 247 244 / 0.84);
+  --surface: #f7f7f5;
+  --surface-raised: #ffffff;
+  --glass: rgb(255 255 255 / 0.62);
+
+  /* Text */
+  --ink: #0d0d10;
+  --muted: #545862;
+  --subtle: #676b74;
+
+  /* Lines */
+  --line: #e6e6e2;
+  --line-strong: #d6d6d1;
+
+  /* Brand accent (links, focus, small highlights). Buttons are ink. */
+  --accent: #1868db;
+  --accent-ink: #ffffff;
+  --accent-soft: #e9f2fe;
+  --accent-strong: #0055cc;
+
+  /* Status */
+  --success: #11743d;
+  --success-soft: #e5f5eb;
+  --warning: #8a5300;
+  --warning-soft: #fff3df;
+  --danger: #b42318;
+  --danger-soft: #fdecea;
+
+  /* Blue palette for gradients and highlights. */
+  --aurora-900: #09326c;
+  --aurora-800: #0055cc;
+  --aurora-700: #1868db;
+  --aurora-500: #4688ec;
+  --aurora-300: #8fb8f6;
+  --aurora-200: #cfe1fd;
+
+  /* Flat design: cards and panels have no shadows (borders and surfaces separate them). */
+  --shadow-soft: none;
+  --shadow-lift: none;
+
+  color-scheme: light;
+}
+
+@theme inline {
+  --font-sans:
+    var(--font-geist-sans), var(--font-plex-arabic, "IBM Plex Sans Arabic"), ui-sans-serif,
+    system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas, monospace;
+
+  --color-canvas: var(--canvas);
+  --color-frame: var(--frame);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-glass: var(--glass);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-subtle: var(--subtle);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-strong: var(--accent-strong);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-aurora-900: var(--aurora-900);
+  --color-aurora-800: var(--aurora-800);
+  --color-aurora-700: var(--aurora-700);
+  --color-aurora-500: var(--aurora-500);
+  --color-aurora-300: var(--aurora-300);
+  --color-aurora-200: var(--aurora-200);
+
+  --shadow-soft: var(--shadow-soft);
+  --shadow-lift: var(--shadow-lift);
+
+  --animate-aurora-drift: aurora-drift 22s ease-in-out infinite alternate;
+  --animate-aurora-drift-slow: aurora-drift 34s ease-in-out infinite alternate-reverse;
+  --animate-marquee: marquee 40s linear infinite;
+  --animate-pulse-soft: pulse-soft 2.4s ease-in-out infinite;
+}
+
+@keyframes aurora-drift {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(3%, -2%, 0) scale(1.08);
+  }
+  100% {
+    transform: translate3d(-2%, 3%, 0) scale(0.96);
+  }
+}
+
+@keyframes ribbon-breathe {
+  from {
+    transform: scale(1) rotate(0deg);
+  }
+  to {
+    transform: scale(1.05) rotate(-1.2deg) translate3d(1.5%, -1%, 0);
+  }
+}
+
+@keyframes marquee {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+@keyframes pulse-soft {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.45;
+  }
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-rendering: optimizeLegibility;
+  background: var(--canvas);
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: color-mix(in srgb, var(--aurora-300) 35%, transparent);
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Text fields: no outline ring (it read as the browser's own). A bordered field gets a soft
+   accent glow; a borderless field inside a pill (search, ask, chat inputs) makes the pill glow
+   instead. Keyboard users still see clearly where they are. */
+input:not([type="checkbox"], [type="radio"], [type="range"]):focus,
+textarea:focus,
+select:focus,
+[contenteditable="true"]:focus {
+  outline: none;
+}
+input:not(
+    [type="checkbox"],
+    [type="radio"],
+    [type="range"],
+    [class*="bg-transparent"]
+  ):focus-visible,
+textarea:not([class*="bg-transparent"]):focus-visible,
+select:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+:is(label, form, div):has(> input[class*="bg-transparent"]:focus-visible),
+:is(label, form, div):has(> textarea[class*="bg-transparent"]:focus-visible) {
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+
+/* Display type: tight, confident headings used on every page. */
+/* Scale measured from designs/landing: hero headline ≈ 4.2vw, section titles ≈ 2.6vw. */
+@utility text-display {
+  font-size: clamp(2.4rem, 4.2vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.042em;
+  font-weight: 500;
+}
+
+@utility text-title {
+  font-size: clamp(1.85rem, 2.6vw, 2.75rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+  font-weight: 500;
+}
+
+/* Frosted surface for cards over the aurora. */
+@utility glass {
+  background: var(--glass);
+  border: 1px solid rgb(255 255 255 / 0.7);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+}
+
+/* Aurora gradient for small accents (brand mark, progress fills). */
+@utility bg-aurora {
+  background-image: linear-gradient(
+    100deg,
+    var(--aurora-900) 0%,
+    var(--aurora-800) 55%,
+    var(--aurora-700) 100%
+  );
+}
+
+/* Gradient text, darkened enough to stay readable on light surfaces. */
+@utility text-aurora {
+  background-image: linear-gradient(
+    100deg,
+    var(--aurora-900) 0%,
+    var(--aurora-800) 45%,
+    var(--aurora-700) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Ribby's pixel bat: one wing position visible at a time, a flap every 0.6 s. */
+.ribby-flap {
+  opacity: 0;
+  animation: ribby-flap 0.6s steps(1) infinite;
+}
+@keyframes ribby-flap {
+  0% {
+    opacity: 1;
+  }
+  25% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* The Ribby mark as a loader: a soft pulse. */
+.ribby-pulse {
+  animation: ribby-pulse 1.3s ease-in-out infinite;
+}
+@keyframes ribby-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ribby-pulse {
+    animation: none;
+  }
+}
+
+/* Ribby's ghost guide drifts up and down. */
+.ribby-float {
+  animation: ribby-float 3.2s ease-in-out infinite;
+}
+@keyframes ribby-float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10%);
+  }
+}
