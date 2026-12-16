@@ -1,9 +1,9 @@
 {
   "name": "@ii/desktop",
-  "productName": "Chiro",
+  "productName": "Ribby",
   "version": "0.1.0",
   "private": true,
-  "description": "Chiro desktop app (spec 06): briefing, consent, capture and the live copilot.",
+  "description": "Ribby desktop app (spec 06): briefing, consent, capture and the live copilot.",
   "license": "MIT",
   "type": "module",
   "main": "dist/main.cjs",

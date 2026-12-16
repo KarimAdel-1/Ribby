@@ -1,11 +1,11 @@
 import { useId } from "react";
 
 /**
- * Chiro's mascot and mark: an original pixel bat (19 × 10 grid), drawn as SVG rectangles so it
+ * Ribby's mascot and mark: an original pixel bat (19 × 10 grid), drawn as SVG rectangles so it
  * stays crisp at any size and weighs a few hundred bytes. Three wing positions; `animated`
  * loops up → level → down → level as a flap (the loader). The wings fade pumpkin → violet.
  *
- * Name: Chiro, from Chiroptera (bats), which find things in the dark by listening.
+ * Name: Ribby, from Ribbyptera (bats), which find things in the dark by listening.
  */
 
 const FRAMES = [
@@ -136,7 +136,7 @@ export function PixelBat({
         ? CYCLE.map((f, i) => (
             <g
               key={i}
-              className="chiro-flap"
+              className="ribby-flap"
               style={{ animationDelay: `${-0.15 * ((4 - i) % 4)}s` }}
             >
               {draw(f)}

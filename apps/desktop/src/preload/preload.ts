@@ -16,7 +16,7 @@ const refused = (code: string): Envelope => ({
   error: { code, message: "The app refused this request." },
 });
 
-contextBridge.exposeInMainWorld("chiro", {
+contextBridge.exposeInMainWorld("ribby", {
   invoke: async (channel: unknown, payload: unknown = {}): Promise<Envelope> => {
     if (!isIpcInvokeChannel(channel)) return refused("UNKNOWN_CHANNEL");
     const parsed = IPC_INVOKE[channel].safeParse(payload);

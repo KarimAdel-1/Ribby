@@ -3,7 +3,7 @@ import type { ReactNode } from "react";
 import { cx } from "../ui";
 
 /**
- * An empty list with Chiro's ghost guide: the ghost, one line that says what's (not) here and
+ * An empty list with Ribby's ghost guide: the ghost, one line that says what's (not) here and
  * what to do next, and an optional action. Playful mischief that still tells you what to tap.
  */
 export function GhostEmpty({

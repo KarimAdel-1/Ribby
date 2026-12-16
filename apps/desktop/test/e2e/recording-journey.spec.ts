@@ -20,11 +20,11 @@ import {
  * (ADR-031). Collected per recording: transcript, speaker labels, suggestions, the analysis,
  * the score, approval and the PDF. The audio never leaves this machine except to the speech
  * provider, and is never committed.
- *   CHIRO_E2E_RECORDINGS=1 RECORDINGS_DIR=… SHOTS_DIR=… npx playwright test recording-journey
+ *   RIBBY_E2E_RECORDINGS=1 RECORDINGS_DIR=… SHOTS_DIR=… npx playwright test recording-journey
  */
 
 const BASE = process.env.BASE_URL ?? "http://localhost:3000";
-const REALTIME = process.env.CHIRO_REALTIME_URL ?? "ws://localhost:4200/ws";
+const REALTIME = process.env.RIBBY_REALTIME_URL ?? "ws://localhost:4200/ws";
 const PASSWORD = process.env.DEMO_PASSWORD ?? "demo-password-2026";
 const OWNER = "owner@northwind.example.com";
 const INTERVIEWER = "interviewer@northwind.example.com";
@@ -33,7 +33,7 @@ const SHOTS = process.env.SHOTS_DIR;
 const DIR = process.env.RECORDINGS_DIR ?? "";
 const ONLY = process.env.RECORDINGS_ONLY?.split(",");
 
-test.skip(process.env.CHIRO_E2E_RECORDINGS !== "1", "paid: CHIRO_E2E_RECORDINGS=1");
+test.skip(process.env.RIBBY_E2E_RECORDINGS !== "1", "paid: RIBBY_E2E_RECORDINGS=1");
 // Each recording stands alone: one failing doesn't skip the rest.
 test.describe.configure({ mode: "default" });
 
@@ -130,19 +130,19 @@ for (const file of files) {
     const owner = await signedIn(browser, OWNER);
     const interviewer = await signedIn(browser, INTERVIEWER);
     const iv = await schedule(owner, kind, name);
-    const dir = await mkdtemp(join(tmpdir(), "chiro-rec-"));
+    const dir = await mkdtemp(join(tmpdir(), "ribby-rec-"));
     const urlFile = join(dir, "sign-in-url.txt");
     const { ELECTRON_RUN_AS_NODE: _drop, ...procEnv } = process.env;
     const app = await electron.launch({
       args: [join(dirname(fileURLToPath(import.meta.url)), "..", "..")],
       env: {
         ...(procEnv as Record<string, string>),
-        CHIRO_API_URL: BASE,
-        CHIRO_REALTIME_URL: REALTIME,
-        CHIRO_USER_DATA: join(dir, "profile"),
-        CHIRO_E2E_SIGN_IN_URL_FILE: urlFile,
-        CHIRO_FAKE_MEDIA: "1",
-        CHIRO_FAKE_AUDIO_FILE: join(DIR, file),
+        RIBBY_API_URL: BASE,
+        RIBBY_REALTIME_URL: REALTIME,
+        RIBBY_USER_DATA: join(dir, "profile"),
+        RIBBY_E2E_SIGN_IN_URL_FILE: urlFile,
+        RIBBY_FAKE_MEDIA: "1",
+        RIBBY_FAKE_AUDIO_FILE: join(DIR, file),
       },
       timeout: 120_000,
     });
@@ -177,11 +177,11 @@ for (const file of files) {
         .goto(signInUrl, { timeout: 120_000 })
         .catch(() => web.goto(signInUrl, { timeout: 180_000 }));
       const deepLink = await web
-        .locator('a[href^="chiro://auth"]')
+        .locator('a[href^="ribby://auth"]')
         .first()
         .getAttribute("href", { timeout: 120_000 });
       await app.evaluate(({ app: electronApp }, url) => {
-        electronApp.emit("second-instance", {}, ["chiro", url], "");
+        electronApp.emit("second-instance", {}, ["ribby", url], "");
       }, deepLink!);
 
       await page.getByRole("button", { name: "Show all upcoming" }).click({ timeout: 60_000 });

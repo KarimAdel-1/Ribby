@@ -6,7 +6,7 @@ import { FadeIn, RevealLines } from "../motion/reveal";
 import { Container } from "../ui";
 
 /**
- * Frankenstein: the parts Chiro is stitched together from, sewn to the bat at the
+ * Frankenstein: the parts Ribby is stitched together from, sewn to the bat at the
  * centre with dashed "stitch" seams that draw in as the section scrolls into view.
  */
 const PARTS = [
@@ -56,7 +56,7 @@ export function StitchedLab() {
         />
         <FadeIn delay={0.2} y={10}>
           <p className="mt-3 max-w-xl text-[13px] text-muted">
-            Chiro is a Frankenstein of technologies that don&apos;t usually work together: live
+            Ribby is a Frankenstein of technologies that don&apos;t usually work together: live
             speech, a crew of AI agents, a desktop app and a web app, sewn into one copilot for
             interviews.
           </p>
@@ -116,7 +116,7 @@ export function StitchedLab() {
             viewport={{ once: true, amount: 0.4 }}
             transition={{ duration: 0.6, delay: 0.9 }}
           >
-            <PixelBat animated className="w-24" title="Chiro" />
+            <PixelBat animated className="w-24" title="Ribby" />
           </motion.div>
 
           {PARTS.map((p, i) => (

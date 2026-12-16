@@ -32,7 +32,7 @@ const exchange = (body: { code: string; verifier: string }) =>
   call(exchangeRoute.POST, {
     method: "POST",
     body,
-    headers: { "user-agent": "ChiroDesktop/0.1.0 (win32)" },
+    headers: { "user-agent": "RibbyDesktop/0.1.0 (win32)" },
   });
 
 beforeAll(async () => {

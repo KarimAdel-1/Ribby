@@ -6,7 +6,7 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 
 /**
- * A small celebration: a handful of Chiro's bats fly out from the middle of the screen and away,
+ * A small celebration: a handful of Ribby's bats fly out from the middle of the screen and away,
  * once, when something is done (a report approved). Decorative; it never blocks a click.
  */
 const BATS = [

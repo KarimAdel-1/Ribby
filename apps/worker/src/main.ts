@@ -59,7 +59,7 @@ if (env.AI_FAKE === "1") {
     process.exit(1);
   }
 }
-const tracing = startTracing({ serviceName: "chiro-worker", env });
+const tracing = startTracing({ serviceName: "ribby-worker", env });
 
 const worker = await startWorker({
   ai,

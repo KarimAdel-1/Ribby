@@ -66,7 +66,7 @@ export function ReportDocument({
     <article className="rounded-[24px] border border-white/90 bg-white/80 p-5 backdrop-blur-xl sm:p-8">
       <header className="flex items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.035em]">
-          <LogoMark className="h-6 w-9" /> Chiro
+          <LogoMark className="h-6 w-9" /> Ribby
         </span>
         <span className="flex items-center gap-2">
           <span

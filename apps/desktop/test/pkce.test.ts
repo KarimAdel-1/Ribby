@@ -18,23 +18,23 @@ describe("PKCE sign-in (Req 1, D1)", () => {
     expect(u.toString()).not.toContain(p.verifier);
   });
 
-  it("accepts only chiro://auth with the pending state", () => {
+  it("accepts only ribby://auth with the pending state", () => {
     const code = "c".repeat(43);
-    expect(parseAuthCallback(`chiro://auth?code=${code}&state=s1`, "s1")).toEqual({
+    expect(parseAuthCallback(`ribby://auth?code=${code}&state=s1`, "s1")).toEqual({
       ok: true,
       code,
     });
-    expect(parseAuthCallback(`chiro://auth?code=${code}&state=s2`, "s1")).toMatchObject({
+    expect(parseAuthCallback(`ribby://auth?code=${code}&state=s2`, "s1")).toMatchObject({
       reason: "state_mismatch",
     });
-    expect(parseAuthCallback(`chiro://auth?code=${code}&state=s1`, null)).toMatchObject({
+    expect(parseAuthCallback(`ribby://auth?code=${code}&state=s1`, null)).toMatchObject({
       reason: "state_mismatch",
     });
-    expect(parseAuthCallback(`chiro://other?code=${code}&state=s1`, "s1")).toMatchObject({
+    expect(parseAuthCallback(`ribby://other?code=${code}&state=s1`, "s1")).toMatchObject({
       reason: "not_auth",
     });
     expect(parseAuthCallback("https://auth?code=x", "s1")).toMatchObject({ reason: "not_auth" });
-    expect(parseAuthCallback("chiro://auth?code=bad!&state=s1", "s1")).toMatchObject({
+    expect(parseAuthCallback("ribby://auth?code=bad!&state=s1", "s1")).toMatchObject({
       reason: "malformed",
     });
   });

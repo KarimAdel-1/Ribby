@@ -13,7 +13,7 @@ import { contextBridge, ipcRenderer } from "electron";
  * The window has no UI, no Node and no network access of its own.
  */
 
-contextBridge.exposeInMainWorld("chiroCapture", {
+contextBridge.exposeInMainWorld("ribbyCapture", {
   onCommand: (listener: (cmd: CaptureCommand) => void) => {
     ipcRenderer.on("capture-cmd", (_e, data: unknown) => {
       const c = CaptureCommand.safeParse(data);

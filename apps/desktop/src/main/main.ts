@@ -45,18 +45,18 @@ import { TokenStore } from "./token-store";
 const dev = !app.isPackaged;
 // The servers come from the build (build.mjs); only a development run may override them, so a
 // local environment variable can't send a packaged app's sign-in or token elsewhere.
-const API_URL = (dev && process.env.CHIRO_API_URL) || __CHIRO_API_URL__;
-const REALTIME_URL = (dev && process.env.CHIRO_REALTIME_URL) || __CHIRO_REALTIME_URL__;
+const API_URL = (dev && process.env.RIBBY_API_URL) || __RIBBY_API_URL__;
+const REALTIME_URL = (dev && process.env.RIBBY_REALTIME_URL) || __RIBBY_REALTIME_URL__;
 // Tests point the app at a throwaway profile; packaged builds always use the real one.
-if (dev && process.env.CHIRO_USER_DATA) app.setPath("userData", process.env.CHIRO_USER_DATA);
+if (dev && process.env.RIBBY_USER_DATA) app.setPath("userData", process.env.RIBBY_USER_DATA);
 // Tests only: Chromium's synthetic microphone (a tone) instead of a real device.
-if (dev && process.env.CHIRO_FAKE_MEDIA === "1") {
+if (dev && process.env.RIBBY_FAKE_MEDIA === "1") {
   app.commandLine.appendSwitch("use-fake-device-for-media-stream");
   app.commandLine.appendSwitch("use-fake-ui-for-media-stream");
-  if (process.env.CHIRO_FAKE_AUDIO_FILE)
+  if (process.env.RIBBY_FAKE_AUDIO_FILE)
     app.commandLine.appendSwitch(
       "use-file-for-fake-audio-capture",
-      process.env.CHIRO_FAKE_AUDIO_FILE,
+      process.env.RIBBY_FAKE_AUDIO_FILE,
     );
 }
 
@@ -86,16 +86,16 @@ const TYPES: Record<string, string> = {
 protocol.registerSchemesAsPrivileged([
   { scheme: "app", privileges: { standard: true, secure: true, supportFetchAPI: true } },
 ]);
-app.userAgentFallback = `ChiroDesktop/${app.getVersion()}`;
+app.userAgentFallback = `RibbyDesktop/${app.getVersion()}`;
 
 if (!app.requestSingleInstanceLock()) app.quit();
 
 // In development Electron runs the app folder, which must follow in the registered command. It's
 // app.getAppPath(), not argv[1]: launched with a flag first (`electron --inspect=0 .`, as test
-// runners do), argv[1] is the flag, and chiro:// links would open a bare Electron instead.
+// runners do), argv[1] is the flag, and ribby:// links would open a bare Electron instead.
 if (process.defaultApp)
-  app.setAsDefaultProtocolClient("chiro", process.execPath, [app.getAppPath()]);
-else app.setAsDefaultProtocolClient("chiro");
+  app.setAsDefaultProtocolClient("ribby", process.execPath, [app.getAppPath()]);
+else app.setAsDefaultProtocolClient("ribby");
 
 let win: BrowserWindow | null = null;
 let captureWin: BrowserWindow | null = null;
@@ -116,7 +116,7 @@ const keyCipher = {
   encrypt: (s: string) => safeStorage.encryptString(s),
   decrypt: (b: Buffer) => safeStorage.decryptString(b),
 };
-// %APPDATA%/Chiro/sessions/<sessionId>/<channel>/ (design "Local store and upload").
+// %APPDATA%/Ribby/sessions/<sessionId>/<channel>/ (design "Local store and upload").
 const SESSIONS_DIR = join(app.getPath("userData"), "sessions");
 const RECEIPTS_DIR = join(app.getPath("userData"), "receipts");
 
@@ -126,11 +126,11 @@ const controller = new DesktopController({
   tokens,
   prefs,
   openExternal: async (url) => {
-    if (dev && process.env.CHIRO_E2E_FOLLOW_SIGN_IN === "1") return followRedirect(url);
+    if (dev && process.env.RIBBY_E2E_FOLLOW_SIGN_IN === "1") return followRedirect(url);
     // Dev and tests only: hand the sign-in URL to the test, which signs in with its own browser
-    // and delivers the chiro:// callback the way Windows does (second-instance argv).
-    if (dev && process.env.CHIRO_E2E_SIGN_IN_URL_FILE)
-      return writeFile(process.env.CHIRO_E2E_SIGN_IN_URL_FILE, url);
+    // and delivers the ribby:// callback the way Windows does (second-instance argv).
+    if (dev && process.env.RIBBY_E2E_SIGN_IN_URL_FILE)
+      return writeFile(process.env.RIBBY_E2E_SIGN_IN_URL_FILE, url);
     await shell.openExternal(url);
   },
   emitAuth: (state) => {
@@ -166,8 +166,8 @@ function captureWindow(): BrowserWindow {
 /** Tests only (dev + fake media): the "other side of the call" from a WAV file. */
 let fakeSystemAudio: Promise<Uint8Array<ArrayBuffer>> | null = null;
 function withFakeSystemAudio(cmd: CaptureCommand): Promise<CaptureCommand> | CaptureCommand {
-  const file = process.env.CHIRO_FAKE_SYSTEM_AUDIO_FILE;
-  if (!dev || process.env.CHIRO_FAKE_MEDIA !== "1" || !file) return cmd;
+  const file = process.env.RIBBY_FAKE_SYSTEM_AUDIO_FILE;
+  if (!dev || process.env.RIBBY_FAKE_MEDIA !== "1" || !file) return cmd;
   if (cmd.type !== "start" || cmd.mode !== "video_call") return cmd;
   fakeSystemAudio ??= readFile(file).then(
     (b) => new Uint8Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength) as ArrayBuffer),
@@ -197,7 +197,7 @@ const capture = new CaptureController({
       workspaceId,
       sessionId,
       getToken: () => tokens.get(),
-      userAgent: `ChiroDesktop/${app.getVersion()}`,
+      userAgent: `RibbyDesktop/${app.getVersion()}`,
       events: { onMessage, onState },
     }),
   stt: ({ mint, onPartial, onFinal, onState }) =>
@@ -286,7 +286,7 @@ async function followRedirect(url: string) {
   if (location) await controller.handleProtocolUrl(location);
 }
 
-/** An "Open in Chiro" link from the web app, until the signed-in renderer takes it. */
+/** An "Open in Ribby" link from the web app, until the signed-in renderer takes it. */
 let pendingOpen: OpenInterview | null = null;
 
 function handleLink(url: string) {
@@ -301,12 +301,12 @@ function handleLink(url: string) {
 }
 
 function handleArgv(argv: string[]) {
-  const url = argv.find((a) => a.startsWith("chiro://"));
+  const url = argv.find((a) => a.startsWith("ribby://"));
   if (url) handleLink(url);
 }
 
 /**
- * Shows the window in front of the browser that sent a chiro:// link. Windows won't let a background
+ * Shows the window in front of the browser that sent a ribby:// link. Windows won't let a background
  * process take the foreground with focus() alone (the window stays behind the browser, or only
  * flashes in the taskbar), so it's raised as topmost for a moment, then put back as it was (the
  * live view's "keep on top" setting is kept).
@@ -358,7 +358,7 @@ function registerIpc() {
       return r;
     },
     "capture:protectionCheck": async () => {
-      if (dev && process.env.CHIRO_E2E_PROTECTION === "fail") return { protected: false };
+      if (dev && process.env.RIBBY_E2E_PROTECTION === "fail") return { protected: false };
       const w = win;
       if (!w) return { protected: false };
       // The check compares the window's screen area, so the window must be on top: another
@@ -519,7 +519,7 @@ function createWindow() {
     height: 820,
     minWidth: 420,
     minHeight: 560,
-    title: "Chiro",
+    title: "Ribby",
     backgroundColor: "#f4f4f1",
     show: false,
     autoHideMenuBar: true,

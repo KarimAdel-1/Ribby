@@ -1,6 +1,6 @@
 # Tenant isolation
 
-Chiro is multi-tenant: every customer is a **workspace**, and one workspace must never read or change another's data. Isolation is enforced in three independent layers, so a bug in one is caught by the next. This page describes what the code does today (Phase 0). New tenant tables in later phases follow the same rules ([architecture steering](../../docs/guidelines/architecture.md)).
+Ribby is multi-tenant: every customer is a **workspace**, and one workspace must never read or change another's data. Isolation is enforced in three independent layers, so a bug in one is caught by the next. This page describes what the code does today (Phase 0). New tenant tables in later phases follow the same rules ([architecture steering](../../docs/guidelines/architecture.md)).
 
 ```mermaid
 flowchart TD

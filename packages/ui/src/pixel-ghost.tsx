@@ -1,5 +1,5 @@
 /**
- * Chiro's ghost guide: an original pixel ghost (12 × 13 grid) that floats gently beside empty
+ * Ribby's ghost guide: an original pixel ghost (12 × 13 grid) that floats gently beside empty
  * lists and lost pages, so an empty screen says what to do next with a little mischief.
  */
 
@@ -53,7 +53,7 @@ export function PixelGhost({
   return (
     <svg
       viewBox="0 0 12 13"
-      className={[floating ? "chiro-float" : "", className].filter(Boolean).join(" ")}
+      className={[floating ? "ribby-float" : "", className].filter(Boolean).join(" ")}
       shapeRendering="crispEdges"
       aria-hidden
     >

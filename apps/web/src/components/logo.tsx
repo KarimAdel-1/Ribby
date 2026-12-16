@@ -2,7 +2,7 @@ import { PixelBat } from "@ii/ui";
 import Link from "next/link";
 import { cx } from "./ui";
 
-/** Brand mark: Chiro's pixel bat, wings up (drawn as SVG, crisp at any size). */
+/** Brand mark: Ribby's pixel bat, wings up (drawn as SVG, crisp at any size). */
 export function LogoMark({ className }: { className?: string }) {
   return <PixelBat className={cx("h-7 w-7 shrink-0", className)} />;
 }
@@ -18,7 +18,7 @@ export function Logo({ href = "/", className }: { href?: string; className?: str
       )}
     >
       <LogoMark className="h-7 w-9" />
-      <span>Chiro</span>
+      <span>Ribby</span>
     </Link>
   );
 }

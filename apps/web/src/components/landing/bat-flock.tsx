@@ -4,7 +4,7 @@ import { PixelBat } from "@ii/ui";
 import { motion } from "motion/react";
 
 /**
- * a small flock of Chiro's pixel bats crosses the hero once when the page opens,
+ * a small flock of Ribby's pixel bats crosses the hero once when the page opens,
  * each at its own height, size and pace, flapping as it goes. Decorative only.
  */
 const FLOCK = [

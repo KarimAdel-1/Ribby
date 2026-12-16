@@ -8,17 +8,17 @@ import { startStubApi, type StubApi } from "./stub-api";
 /**
  * Spec 06 task 31.5: the screen-share check on a real Windows 11 desktop. A generic call page in
  * Microsoft Edge shares the entire screen (getDisplayMedia, the path browser meeting apps use);
- * the Chiro window sits in front of it. The test reads frames of the shared screen and looks at
- * the Chiro window's area only: with protection on (D32) the call sees the page behind the
- * window, not Chiro; with protection switched off for a moment, the same capture sees Chiro
+ * the Ribby window sits in front of it. The test reads frames of the shared screen and looks at
+ * the Ribby window's area only: with protection on (D32) the call sees the page behind the
+ * window, not Ribby; with protection switched off for a moment, the same capture sees Ribby
  * (the control, so the method can see windows at all).
  *
- * It uses the real screen, so it runs only on request: `CHIRO_SCREEN_SHARE_CHECK=1`. Only the
+ * It uses the real screen, so it runs only on request: `RIBBY_SCREEN_SHARE_CHECK=1`. Only the
  * window's area is saved (SHOTS_DIR), never the rest of the screen.
  */
 
-const RUN = process.env.CHIRO_SCREEN_SHARE_CHECK === "1" && process.platform === "win32";
-/** The call page's background: what the share must show where Chiro's window is. */
+const RUN = process.env.RIBBY_SCREEN_SHARE_CHECK === "1" && process.platform === "win32";
+/** The call page's background: what the share must show where Ribby's window is. */
 const CALL_BG = { r: 0x1f, g: 0x6f, b: 0x5c };
 
 let api: StubApi;
@@ -29,9 +29,9 @@ test.afterAll(async () => {
   await api?.close();
 });
 
-test.skip(!RUN, "manual check on a real Windows desktop: set CHIRO_SCREEN_SHARE_CHECK=1");
+test.skip(!RUN, "manual check on a real Windows desktop: set RIBBY_SCREEN_SHARE_CHECK=1");
 
-test("a screen share doesn't show the Chiro window (D32)", async () => {
+test("a screen share doesn't show the Ribby window (D32)", async () => {
   const edge = await chromium.launch({
     channel: "msedge",
     headless: false,
@@ -65,12 +65,12 @@ test("a screen share doesn't show the Chiro window (D32)", async () => {
     args: [join(dirname(fileURLToPath(import.meta.url)), "..", "..")],
     env: {
       ...(env as Record<string, string>),
-      CHIRO_API_URL: api.url,
-      CHIRO_USER_DATA: await mkdtemp(join(tmpdir(), "chiro-share-")),
+      RIBBY_API_URL: api.url,
+      RIBBY_USER_DATA: await mkdtemp(join(tmpdir(), "ribby-share-")),
     },
   });
   const page = await app.firstWindow();
-  await expect(page.getByRole("heading", { name: "Sign in to Chiro" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Sign in to Ribby" })).toBeVisible();
   // In front of the call page, away from the screen's edges.
   const bounds = await app.evaluate(({ BrowserWindow, screen }) => {
     // The app's window, not the hidden capture window.
@@ -138,7 +138,7 @@ test("a screen share doesn't show the Chiro window (D32)", async () => {
   console.warn(
     `call page pixels in the window's area: protected ${(hidden.share * 100).toFixed(1)} %, unprotected ${(visible.share * 100).toFixed(1)} %`,
   );
-  // Protected: the call sees the page behind the window. Unprotected (control): it sees Chiro.
+  // Protected: the call sees the page behind the window. Unprotected (control): it sees Ribby.
   expect(hidden.share).toBeGreaterThan(0.95);
   expect(visible.share).toBeLessThan(0.3);
 

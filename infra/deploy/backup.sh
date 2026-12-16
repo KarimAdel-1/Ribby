@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Nightly backup: a compressed database dump and an archive of the object storage volume, kept
 # for 7 days in infra/deploy/backups. Copy that folder off the server too (it holds candidate data).
-#   crontab -e  →  15 3 * * * bash /opt/chiro/infra/deploy/backup.sh >> /var/log/chiro-backup.log 2>&1
+#   crontab -e  →  15 3 * * * bash /opt/ribby/infra/deploy/backup.sh >> /var/log/ribby-backup.log 2>&1
 set -euo pipefail
 cd "$(dirname "$0")"
 COMPOSE="docker compose -f ../docker/compose.prod.yml --env-file .env.production"

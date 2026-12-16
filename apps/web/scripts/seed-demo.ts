@@ -55,13 +55,13 @@ if (process.env.NODE_ENV === "production" && !process.env.DEMO_PASSWORD) {
 }
 const PASSWORD = process.env.DEMO_PASSWORD || "demo-password-2026";
 /** A general judge login on the main demo workspace (also used for local testing). */
-const JUDGE_EMAIL = "judge@chiro.demo";
+const JUDGE_EMAIL = "judge@ribby.demo";
 /**
  * Extra evaluator logins, each the owner of their own copy of the demo workspace, so one
  * person's clicks (approving a report, moving a candidate) never change what another sees, and
  * each has its own daily AI budget. The names come from the server's environment
  * (DEMO_EVALUATORS="First Last,First Last"), never from the repository; each signs in as
- * <first name>@chiro.demo.
+ * <first name>@ribby.demo.
  */
 const JUDGES = (process.env.DEMO_EVALUATORS ?? "")
   .split(",")
@@ -69,7 +69,7 @@ const JUDGES = (process.env.DEMO_EVALUATORS ?? "")
   .filter(Boolean)
   .map((name) => {
     const first = name.split(" ")[0]!.toLowerCase();
-    return { name, first, email: `${first}@chiro.demo` };
+    return { name, first, email: `${first}@ribby.demo` };
   });
 if (PASSWORD.length < 12) {
   console.error("DEMO_PASSWORD must be at least 12 characters.");
@@ -108,7 +108,7 @@ if (process.env.SEED_VIDEO === "1")
     slug: "northwind-studio",
     domain: "studio.northwind.example.com",
     demo: true,
-    judge: { email: "studio@chiro.demo", name: "Alex Rivera" },
+    judge: { email: "studio@ribby.demo", name: "Alex Rivera" },
   });
 
 // Object storage is optional here: with it, the seeded CV's PDF is stored like an upload;
