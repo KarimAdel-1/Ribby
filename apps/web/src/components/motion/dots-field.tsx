@@ -5,7 +5,7 @@ import { cx } from "../ui";
 
 /**
  * Interactive dot grid behind a call to action (our own implementation): quiet dots light up in
- * the logo's gradient around the pointer (violet at the centre, yellow at the rim), get nudged by fast movement and spring back; a click sends
+ * the logo's gradient around the pointer (cobalt at the centre, sky blue at the rim), get nudged by fast movement and spring back; a click sends
  * a shockwave. With no pointer (phones), a soft glow drifts across by itself. The grid keeps a
  * margin inside the card and fades out softly around the content. Canvas-drawn, and only
  * animates while on screen.
@@ -27,10 +27,10 @@ type Dot = {
 const BASE: Rgb = [218, 216, 210];
 /** The logo's gradient, outer edge of the glow → centre: yellow, pink, magenta, violet. */
 const RAMP: Rgb[] = [
-  [255, 181, 71],
-  [255, 95, 174],
-  [192, 60, 232],
-  [106, 76, 246],
+  [143, 184, 246],
+  [70, 136, 236],
+  [24, 104, 219],
+  [0, 85, 204],
 ];
 
 function ramp(t: number): Rgb {
@@ -199,8 +199,8 @@ export function DotsField({
         // Glow follows the pointer and fades out behind it.
         d.heat = Math.max(near, d.heat - dt * 1.4);
 
-        // Hue runs through the gradient with the glow (violet at the centre, yellow at the rim);
-        // the colour comes in quickly so the outer dots read as yellow, not as a pale tint.
+        // Hue runs through the gradient with the glow (cobalt at the centre, sky blue at the rim);
+        // the colour comes in quickly so the outer dots read as blue, not as a pale tint.
         const m = d.heat;
         const hue = ramp(m);
         const mix = Math.min(1, m * 3);

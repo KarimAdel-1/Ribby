@@ -312,7 +312,7 @@ function Gauge({ value }: { value: number }) {
       <motion.path
         d="M 10 60 A 50 50 0 0 1 110 60"
         fill="none"
-        stroke="#ff7a3d"
+        stroke="#1868db"
         strokeWidth="9"
         strokeLinecap="round"
         initial={{ pathLength: 0 }}

@@ -17,14 +17,14 @@ export const metadata: Metadata = {
 };
 
 const TILE: Record<string, string> = {
-  warm: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(255_196_110/0.85),transparent_65%),linear-gradient(140deg,#fff8ee,#fdeee6)]",
+  warm: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(143_184_246/0.85),transparent_65%),linear-gradient(140deg,#e9f2fe,#e2eeff)]",
   lilac:
-    "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(178_140_255/0.7),transparent_65%),linear-gradient(140deg,#f8f3ff,#fbeefa)]",
-  mint: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(140_220_190/0.7),transparent_65%),linear-gradient(140deg,#f0fbf6,#eef3ff)]",
-  blue: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(150_168_255/0.7),transparent_65%),linear-gradient(140deg,#f1f5ff,#f2f0ff)]",
+    "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(123_167_244/0.7),transparent_65%),linear-gradient(140deg,#eef5ff,#dfeaff)]",
+  mint: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(153_205_249/0.7),transparent_65%),linear-gradient(140deg,#eaf7ff,#eef3ff)]",
+  blue: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(142_188_249/0.7),transparent_65%),linear-gradient(140deg,#eef3ff,#e4effe)]",
   peach:
-    "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(255_128_196/0.6),transparent_65%),linear-gradient(140deg,#fff8e6,#ffeef4)]",
-  rose: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(190_110_245/0.6),transparent_65%),linear-gradient(140deg,#fff0f7,#f3eeff)]",
+    "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(83_150_248/0.6),transparent_65%),linear-gradient(140deg,#edf6ff,#dcecff)]",
+  rose: "bg-[radial-gradient(70%_80%_at_100%_100%,rgb(70_136_236/0.6),transparent_65%),linear-gradient(140deg,#eef6ff,#dfeaff)]",
 };
 
 /** Solutions overview: split hero with the audience list, then large audience tiles. */

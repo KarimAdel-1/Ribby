@@ -70,11 +70,11 @@ export function DiagonalGlow({
             y2="100"
             gradientUnits="userSpaceOnUse"
           >
-            <stop offset="0" stopColor="#ffc94a" />
-            <stop offset="0.24" stopColor="#ff9a4d" />
-            <stop offset="0.48" stopColor="#ff5fb4" />
-            <stop offset="0.72" stopColor="#a35cf5" />
-            <stop offset="1" stopColor="#7d93ff" />
+            <stop offset="0" stopColor="#cfe1fd" />
+            <stop offset="0.24" stopColor="#8fb8f6" />
+            <stop offset="0.48" stopColor="#4688ec" />
+            <stop offset="0.72" stopColor="#1868db" />
+            <stop offset="1" stopColor="#0055cc" />
           </linearGradient>
         </defs>
         {/* Wide, very soft halo. */}
