@@ -1,7 +1,9 @@
-# Chiro on one Linux server (ADR-002 update: Ubuntu VPS + Docker Compose + Caddy).
+# Ribby on one Linux server (ADR-002 update: Ubuntu VPS + Docker Compose + Caddy).
 # Everything is driven by infra/deploy/.env.production (made by infra/deploy/setup.sh):
 #   docker compose -f infra/docker/compose.prod.yml --env-file infra/deploy/.env.production up -d --build
 # Only Caddy is reachable from outside (ports 80 and 443). Guide: docs/deploy/vps.md
+# Keep this project name: Docker names the data volumes after it (chiro_pgdata, chiro_seaweeddata,
+# see infra/deploy/backup.sh). Renaming it on a running server would start with empty volumes.
 name: chiro
 
 x-app: &app
@@ -10,7 +12,7 @@ x-app: &app
     dockerfile: infra/docker/Dockerfile
     args:
       NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
-  image: chiro-app:latest
+  image: ribby-app:latest
   restart: unless-stopped
   stop_grace_period: 30s
   logging: &logging
@@ -111,6 +113,7 @@ services:
       SEED_DEMO: ${SEED_DEMO:-0}
       ALLOW_DEMO_SEED: ${SEED_DEMO:-0}
       DEMO_PASSWORD: ${DEMO_PASSWORD:-}
+      DEMO_EVALUATORS: ${DEMO_EVALUATORS:-}
     working_dir: /app/packages/database
     command:
       - sh
@@ -122,6 +125,9 @@ services:
 
   web:
     <<: *app
+    environment:
+      <<: *env
+      ATLASSIAN_FORGE_APP_ID: ${ATLASSIAN_FORGE_APP_ID:-}
     depends_on:
       init: { condition: service_completed_successfully }
     command: ["pnpm", "--filter", "@ii/web", "start"]
