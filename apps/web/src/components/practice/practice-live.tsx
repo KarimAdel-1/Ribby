@@ -90,9 +90,13 @@ export function PracticeLive({
   const stt = useRef<BrowserStt | null>(null);
   const seq = useRef(0);
   const startedAt = useMemo(() => Date.parse(initial.startedAt), [initial.startedAt]);
-  const [now, setNow] = useState(() => Date.now());
+  // Starts at the session's start, not Date.now(): the server renders this page too, and a clock
+  // read on each side differs by the time it takes to load (a hydration mismatch). The real time
+  // follows straight after hydration.
+  const [now, setNow] = useState(startedAt);
 
   useEffect(() => {
+    setNow(Date.now());
     const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
   }, []);
@@ -103,6 +107,43 @@ export function PracticeLive({
 
   /** Term explanations waiting for their `term.explanation` (Req 22). */
   const terms = useRef(new Map<string, (text: string | null) => void>());
+
+  /**
+   * The end of the candidate's turn: mic back on, copilot told. Runs once per turn, from
+   * `practice.audio_end` or from the watchdog below, whichever comes first.
+   */
+  const finished = useRef(new Set<number>());
+  const watchdog = useRef(new Map<number, ReturnType<typeof setTimeout>>());
+  const finishTurn = useCallback((turnSeq: number) => {
+    clearTimeout(watchdog.current.get(turnSeq));
+    watchdog.current.delete(turnSeq);
+    if (finished.current.has(turnSeq)) return;
+    finished.current.add(turnSeq);
+    setSpeaking(false);
+    stt.current?.setMuted(false);
+    setLines((cur) => cur.map((l) => (l.id === `live-${turnSeq}` ? { ...l, live: false } : l)));
+    send.current({ type: "practice.playback_done", turnSeq });
+  }, []);
+  /**
+   * A dropped connection can lose the rest of the voice and its `audio_end`, which left the room
+   * stuck on "answering" with the mic paused. With no audio for 10 s past what's already queued
+   * to play, the turn ends anyway.
+   */
+  const armWatchdog = useCallback(
+    (turnSeq: number) => {
+      clearTimeout(watchdog.current.get(turnSeq));
+      const ms = player.current.remainingMs(turnSeq) + 10_000;
+      watchdog.current.set(
+        turnSeq,
+        setTimeout(() => finishTurn(turnSeq), ms),
+      );
+    },
+    [finishTurn],
+  );
+  useEffect(() => {
+    const timers = watchdog.current;
+    return () => timers.forEach((t) => clearTimeout(t));
+  }, []);
   const onMessage = useCallback(
     (m: ServerMessage) => {
       switch (m.type) {
@@ -144,20 +185,16 @@ export function PracticeLive({
               note: m.scripted ? t("scripted") : undefined,
             },
           ]);
+          armWatchdog(m.turnSeq);
           return;
         case "practice.audio":
-          player.current.play(m.turnSeq, m.data);
+          player.current.play(m.turnSeq, m.data, m.codec);
+          armWatchdog(m.turnSeq);
           return;
         case "practice.audio_end": {
+          clearTimeout(watchdog.current.get(m.turnSeq));
           const wait = m.durationMs > 0 ? player.current.remainingMs(m.turnSeq) : 0;
-          setTimeout(() => {
-            setSpeaking(false);
-            stt.current?.setMuted(false);
-            setLines((cur) =>
-              cur.map((l) => (l.id === `live-${m.turnSeq}` ? { ...l, live: false } : l)),
-            );
-            send.current({ type: "practice.playback_done", turnSeq: m.turnSeq });
-          }, wait + 150);
+          setTimeout(() => finishTurn(m.turnSeq), wait + 150);
           return;
         }
         case "suggestions.update":
@@ -190,7 +227,7 @@ export function PracticeLive({
           return;
       }
     },
-    [initial.persona.name, you, elapsed, t],
+    [initial.persona.name, you, elapsed, t, armWatchdog, finishTurn],
   );
 
   const socket = useLiveSocket({
@@ -218,9 +255,13 @@ export function PracticeLive({
       setMic("demo");
       return;
     }
+    // The microphone's times count from when it was turned on; the transcript counts from the
+    // start of the practice. Without this, the candidate's replies looked up to minutes late.
+    let offsetMs = 0;
     const s = new BrowserStt({
       onPartial: setPartial,
-      onFinal: (seg) => {
+      onFinal: (raw) => {
+        const seg = { ...raw, startMs: raw.startMs + offsetMs, endMs: raw.endMs + offsetMs };
         socket.send({
           type: "segment.final",
           seq: seq.current++,
@@ -250,6 +291,8 @@ export function PracticeLive({
     });
     stt.current = s;
     await s.start(res.data.token);
+    // `start` sets its clock just before it resolves.
+    offsetMs = Math.max(0, Date.now() - startedAt);
     if (stt.current === s) setMic((m) => (m === "starting" ? "on" : m));
   };
 

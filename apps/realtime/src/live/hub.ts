@@ -55,6 +55,7 @@ import {
   type Role,
 } from "@ii/shared";
 import type { ClientMessage, CoverageItem, ServerMessage, SuggestionOut } from "@ii/validation";
+import { VoicePacker } from "@ii/shared/voice-codec";
 import type { Logger } from "pino";
 import { loadPack, loadStaticContext, speakerRole, type StaticContext } from "./context";
 import { GenerationSlot } from "./generation";
@@ -126,6 +127,8 @@ export class LiveSession {
   private termCalls: number[] = [];
   private practice = {
     answers: 0,
+    /** The last queued candidate answer: the next one starts when it's spoken and stored. */
+    queue: Promise.resolve(),
     waiting: null as null | { turnSeq: number; segmentIds: string[] },
     /** `playback_done` that arrived before the answer's segment was stored. */
     played: new Set<number>(),
@@ -896,8 +899,18 @@ export class LiveSession {
     });
   }
 
+  /**
+   * One answer at a time: a question asked while the candidate is still speaking is answered after
+   * that answer is stored, so the candidate always knows what it already said.
+   */
+  private practiceAnswer(): Promise<void> {
+    const next = this.practice.queue.then(() => this.answerAsCandidate());
+    this.practice.queue = next.catch(() => {});
+    return next;
+  }
+
   /** The simulated candidate's answer (Req 31): text, then speech, then the copilot turn. */
-  private async practiceAnswer(): Promise<void> {
+  private async answerAsCandidate(): Promise<void> {
     if (!this.stat?.persona || this.ended) return;
     const ai = this.hub.opts.ai;
     const turnNo = ++this.practice.answers;
@@ -974,7 +987,10 @@ export class LiveSession {
     } else this.practice.waiting = { turnSeq, segmentIds: [segment.id] };
   }
 
-  /** Stream speech as base64 PCM parts of at most 48 KiB; 0 when speech is off or fails. */
+  /**
+   * Stream speech in parts of half a second, each coded to a sixth of its PCM size
+   * (`@ii/shared/voice-codec`) so it keeps up on a slow connection; 0 when speech is off or fails.
+   */
   private async speak(text: string, turnSeq: number): Promise<number> {
     const ai = this.hub.opts.ai;
     if (!ai || !this.run || !this.hub.opts.speechReady) {
@@ -983,17 +999,17 @@ export class LiveSession {
     }
     const rt = this.run.runtime;
     let part = 0;
-    let pending: Uint8Array[] = [];
-    let pendingBytes = 0;
     let total = 0;
-    const flush = () => {
-      if (!pendingBytes) return;
-      const buf = Buffer.concat(
-        pending.map((p) => Buffer.from(p.buffer, p.byteOffset, p.byteLength)),
-      );
-      this.send({ type: "practice.audio", turnSeq, part: part++, data: buf.toString("base64") });
-      pending = [];
-      pendingBytes = 0;
+    const packer = new VoicePacker();
+    const send = (coded: Uint8Array | null) => {
+      if (!coded) return;
+      this.send({
+        type: "practice.audio",
+        turnSeq,
+        part: part++,
+        data: Buffer.from(coded.buffer, coded.byteOffset, coded.byteLength).toString("base64"),
+        codec: "adpcm16",
+      });
     };
     try {
       const it = ai.gateway.speak(
@@ -1013,11 +1029,10 @@ export class LiveSession {
       );
       for await (const chunk of it) {
         total += chunk.byteLength;
-        pending.push(chunk);
-        pendingBytes += chunk.byteLength;
-        if (pendingBytes >= 48 * 1024) flush();
+        // Parts of half a second: playback starts sooner, and each stays small on a slow link.
+        send(packer.push(chunk));
       }
-      flush();
+      send(packer.take());
     } catch (e) {
       this.fail("speech", e);
     }
