@@ -26,6 +26,7 @@ import { PROMPTS_DIR } from "../index";
 import { TIERS, type ModelConfig } from "../config/models";
 import { isAiError } from "../errors";
 import { FakeLlmProvider, type FakeStep } from "../providers/fake";
+import { createFakeLiveProvider } from "../providers/fake-live";
 import type { ProviderRequest } from "../providers/types";
 import { UNTRUSTED_RULE } from "../safety/untrusted";
 import { createAiRuntime } from "./runtime";
@@ -76,8 +77,7 @@ function allowAll(r: ProviderRequest): FakeStep {
   };
 }
 
-function setup() {
-  const provider = new FakeLlmProvider();
+function setup(provider = new FakeLlmProvider()) {
   provider.on(isOutput("safety_verdicts"), allowAll);
   const ai = createAiRuntime({
     db,
@@ -406,6 +406,25 @@ const parsedCv = {
 };
 
 describe("cv.parse workflow (Req 8.4–8.7)", () => {
+  it("drafts a grounded rubric and extracts a CV in demo mode without a paid provider", async () => {
+    const { ai } = setup(createFakeLiveProvider());
+    const demo = await workspace(`demo-${randomUUID()}`);
+    const { roleId, reqIds } = await makeRole(demo);
+    expect((await draftRubric(demo, roleId, ai)).result).toEqual({ status: "succeeded" });
+    const rubric = await withWorkspace(db, demo, async (s) => {
+      const [version] = await listRubricVersions(s, roleId);
+      return listCompetencies(s, [version!.id]);
+    });
+    expect(rubric[0]!.sources).toEqual([{ kind: "requirement", requirementId: reqIds[0] }]);
+
+    const { candidateId, documentId } = await makeDocument(demo, CV);
+    expect(await parse(demo, documentId, ai)).toEqual({ status: "succeeded" });
+    const profile = await withWorkspace(db, demo, (s) => latestProfile(s, candidateId));
+    const data = CandidateProfileData.parse(profile!.data);
+    expect(data.skills.map((skill) => skill.text)).toContain("PostgreSQL");
+    expect(data.claims[0]!.text).toBe(CV_LINES[4]);
+  });
+
   it("keeps only facts found in the CV, as exact slices, and drops personal details", async () => {
     const { provider, ai } = setup();
     provider.on(isOutput("candidates_cv_parser"), () => ({ kind: "json", value: parsedCv }));

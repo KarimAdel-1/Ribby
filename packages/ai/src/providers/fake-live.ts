@@ -34,6 +34,86 @@ const facts = (t: string) => lines(t, /^- (f_[a-z0-9]+): (.+)$/gm);
 
 const words = (s: string, n: number) => s.split(/\s+/).slice(0, n).join(" ");
 
+function dataText(t: string, id: string) {
+  return t.split(`id="${id}">\n`)[1]?.split("\n</data>")[0] ?? "";
+}
+
+function draftRubric(t: string) {
+  const requirements = lines(dataText(t, "requirements"), /^\[([\w-]+)\] \([^)]+\) (.+)$/gm);
+  const description = dataText(t, "job-description").trim();
+  const targets = requirements.slice(0, 4).map(({ id, text }) => ({
+    text,
+    source: { requirementId: id, jobDescriptionQuote: null as string | null },
+  }));
+  if (!targets.length) {
+    const quote = description.slice(0, 140);
+    return {
+      competencies:
+        quote && quote !== "(none)"
+          ? [
+              {
+                name: "Role knowledge",
+                description: quote,
+                indicators: [],
+                anchors: rubricAnchors,
+                defaultWeight: 3,
+                sources: [{ requirementId: null, jobDescriptionQuote: quote }],
+              },
+            ]
+          : [],
+    };
+  }
+  return {
+    competencies: targets.map(({ text, source }, index) => ({
+      name: `Requirement ${index + 1} · ${words(text, 7)}`.slice(0, 100),
+      description: text.slice(0, 1_000),
+      indicators: [],
+      anchors: rubricAnchors,
+      defaultWeight: 3,
+      sources: [source],
+    })),
+  };
+}
+
+const rubricAnchors = {
+  below: "Cannot explain a relevant approach.",
+  partially_meets: "Names a relevant approach with limited supporting detail.",
+  meets: "Explains their approach and how they verified the outcome.",
+  exceeds: "Explains trade-offs and how they measured or improved the outcome.",
+};
+
+function parseCv(t: string) {
+  const cv = dataText(t, "cv");
+  const quotes = cv
+    .split("\n")
+    .map((line) => line.trim())
+    .filter(Boolean);
+  const skills = [
+    "PostgreSQL",
+    "Kafka",
+    "TypeScript",
+    "Playwright",
+    "Kubernetes",
+    "Python",
+  ].flatMap((skill) => {
+    const quote = cv.match(new RegExp(`\\b${skill}\\b`, "i"))?.[0];
+    return quote ? [{ text: quote, quote }] : [];
+  });
+  return {
+    headline: null,
+    summary: null,
+    skills,
+    experience: [],
+    education: [],
+    claims: quotes
+      .filter((quote) =>
+        /^(built|created|designed|developed|led|migrated|partitioned|used)\b/i.test(quote),
+      )
+      .slice(0, 8)
+      .map((quote) => ({ text: quote.slice(0, 500), quote: quote.slice(0, 500) })),
+  };
+}
+
 function suggestLines(t: string): string {
   const said = transcript(t).filter((s) => s.speaker === "candidate");
   const last = said.at(-1);
@@ -263,6 +343,7 @@ function prepQuestions(t: string) {
   if (!targets.length) return { questions: [] };
   const questions: unknown[] = [];
   const used = new Set(avoid);
+  const sources = lines(dataText(t, "team-context"), /^- team:([\w-]+) (.+)$/gm);
   for (let i = 0, tries = 0; questions.length < needed && tries < needed * 12; tries++, i++) {
     const kind = questions.length < technical ? "technical" : "behavioural";
     const pool =
@@ -276,6 +357,10 @@ function prepQuestions(t: string) {
     const question = templates[Math.floor(i / list.length) % templates.length]!(label);
     if (used.has(question.toLowerCase())) continue;
     used.add(question.toLowerCase());
+    const relevantWords = target.label.toLowerCase().match(/[a-z0-9]{4,}/g) ?? [];
+    const team =
+      kind === "technical" &&
+      sources.find(({ text }) => relevantWords.some((word) => text.toLowerCase().includes(word)));
     questions.push({
       question,
       why:
@@ -286,7 +371,12 @@ function prepQuestions(t: string) {
       targetType: target.type,
       targetId: target.id,
       priority: reqs.find((r) => r.id === target.id)?.must ? 1 : 2,
-      sources: [target.source],
+      sources: team
+        ? [
+            target.source,
+            { kind: "team", id: team.id, quote: words(team.text, 16), anchorLevel: null },
+          ]
+        : [target.source],
     });
   }
   return { questions };
@@ -331,16 +421,37 @@ const overlap = (a: string, b: string) => {
 const SMALL_TALK =
   /how(?:'s| is| are) (?:your day|you|it going|your week)|thanks for joining|nice to meet/i;
 
+/** ADR-033: one exchange per question, from the interviewer's lines to the next question. */
+function fakeExchanges(t: string) {
+  const said = [...t.matchAll(/^(\d+) \[(interviewer|candidate)\] (.+)$/gm)].map((m) => ({
+    n: Number(m[1]),
+    role: m[2]!,
+  }));
+  const starts = said.filter(
+    (l, i) => l.role === "interviewer" && said[i - 1]?.role !== "interviewer",
+  );
+  return {
+    exchanges: starts.map((s, i) => ({
+      start: s.n,
+      end: (starts[i + 1]?.n ?? (said.at(-1)?.n ?? s.n) + 1) - 1,
+      kind: "question",
+    })),
+  };
+}
+
 function fakeAnswers(t: string) {
+  // A pair is a question with its answer, or (ADR-033) with the whole exchange around it.
   const blocks = [
     ...t.matchAll(
-      /^## pair (\d+)\nquestion: (.+)\nanswer: (.+)\n([\s\S]*?)(?=\n## pair |\n<\/data>|$)/gm,
+      /^## pair (\d+)\nquestion: (.+)\n(?:answer: (.+)\n|the whole exchange, in order:\n)([\s\S]*?)(?=\n## pair |\n<\/data>|(?![\s\S]))/gm,
     ),
   ];
   return {
     answers: blocks.map((b) => {
       const question = b[2]!;
-      const answer = b[3]!;
+      const said = b[3] ? [b[3]] : [...b[4]!.matchAll(/^\[candidate\] (.+)$/gm)].map((m) => m[1]!);
+      const answer = said.join(" ");
+      const longest = [...said].sort((x, y) => y.length - x.length)[0] ?? "";
       const keyPoints = [...b[4]!.matchAll(/^ {2}- (.+)$/gm)].map((m) => m[1]!);
       const n = answer.split(/\s+/).length;
       const hits = keyPoints.filter((k) => overlap(k, answer) > 0).length;
@@ -360,7 +471,7 @@ function fakeAnswers(t: string) {
       return {
         pairIndex: Number(b[1]),
         verdict,
-        answerQuote: words(answer, 12),
+        answerQuote: words(longest, 12),
         right:
           verdict === "not_applicable"
             ? ""
@@ -372,6 +483,8 @@ function fakeAnswers(t: string) {
             ? ""
             : "Didn't explain the trade-offs or the result in detail.",
         confidence: keyPoints.length ? "high" : "medium",
+        guidance: "none",
+        interviewerSupplied: "",
       };
     }),
   };
@@ -440,6 +553,16 @@ function fakeRating(t: string, name: string) {
   };
 }
 
+/** ADR-035: every competency in one answer, keyed as the input lists them. */
+function fakeCompetencies(t: string) {
+  return {
+    ratings: [...t.matchAll(/^## (c\d+) (.+)$/gm)].map((m) => ({
+      key: m[1]!,
+      ...fakeRating(t, m[2]!),
+    })),
+  };
+}
+
 function fakePolicy(t: string) {
   const said = candidateLines(t);
   const crits = [...t.matchAll(/^- crit:([\w-]+) \((must-have|knock-out)\) (.+)$/gm)];
@@ -488,7 +611,7 @@ function fakeReport(t: string) {
       },
     ],
     verdict:
-      "Suitable for a mid-level position on the evidence so far: concrete examples from recent work; explain trade-offs and results more fully before a senior position.",
+      "The transcript includes concrete examples of recent work. The trade-offs and measured results need more evidence.",
   };
 }
 
@@ -556,6 +679,14 @@ export function createFakeLiveProvider(
   opts: ConstructorParameters<typeof FakeLlmProvider>[0] = {},
 ): FakeLlmProvider {
   return new FakeLlmProvider(opts)
+    .on(
+      (r) => r.output?.name === "roles_rubric_drafter",
+      (r) => ({ kind: "json", value: draftRubric(input(r)) }),
+    )
+    .on(
+      (r) => r.output?.name === "candidates_cv_parser",
+      (r) => ({ kind: "json", value: parseCv(input(r)) }),
+    )
     .on(
       (r) => r.output?.name === "safety_verdicts",
       (r) => {
@@ -626,6 +757,14 @@ export function createFakeLiveProvider(
     .on(
       (r) => r.output?.name === "interviews_answer_guide",
       (r) => ({ kind: "json", value: prepGuide(input(r)) }),
+    )
+    .on(
+      (r) => r.output?.name === "assessment_exchanges",
+      (r) => ({ kind: "json", value: fakeExchanges(input(r)) }),
+    )
+    .on(
+      (r) => r.output?.name === "assessment_competencies_assessor",
+      (r) => ({ kind: "json", value: fakeCompetencies(input(r)) }),
     )
     .on(
       (r) => r.output?.name === "assessment_answer_evaluator",

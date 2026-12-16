@@ -7,7 +7,7 @@ import {
   WorkflowRunner,
 } from "@ii/ai/start";
 import { errors } from "@ii/shared";
-import { aiConfigured } from "@ii/validation";
+import { aiMode } from "@ii/validation";
 import { getDb } from "./db";
 import { getEnv } from "./env";
 import { enqueue } from "./jobs";
@@ -20,9 +20,9 @@ import { enqueue } from "./jobs";
 
 const globalForAi = globalThis as typeof globalThis & { __iiStarter?: WorkflowRunner };
 
-/** AI features are on when the deployment has an OpenAI key and AI_DISABLED isn't set (the worker uses the same rule). */
+/** The web app can queue workflows when the worker is configured for live or fake AI. */
 export function aiEnabled(): boolean {
-  return aiConfigured(getEnv());
+  return aiMode(getEnv()) !== "off";
 }
 
 export function getWorkflowStarter(): WorkflowRunner {
