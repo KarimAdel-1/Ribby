@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-console -- a command-line check: printing its report is the point. */
 /**
  * Finds translation keys the code uses that don't exist in the messages (a missing key shows
  * on screen as its raw name, e.g. "board.tabs.upcoming"), and keys missing from a language.

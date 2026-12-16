@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+/* eslint-disable no-console -- a command-line check: printing its report is the point. */
 /**
  * Finds words written straight into the app's screens instead of the messages files, so they
  * would stay in English when the language changes: JSX text and the text attributes people see
