@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { GhostEmpty } from "./ghost-empty";
+import { EmptyState } from "./empty-state";
 import Link from "next/link";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
@@ -62,9 +62,9 @@ export function ReportsList({ base, items }: { base: string; items: ReportListIt
       </div>
 
       {list.length === 0 ? (
-        <GhostEmpty className="rounded-[22px] border border-white/90 bg-white/70">
+        <EmptyState className="rounded-[22px] border border-white/90 bg-white/70">
           {items.length === 0 ? tr("none") : tr("emptyTab")}
-        </GhostEmpty>
+        </EmptyState>
       ) : null}
 
       <motion.ul layout className="grid gap-3 xl:grid-cols-2">

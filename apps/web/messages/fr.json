@@ -100,7 +100,7 @@
     "schedule": "Agenda",
     "openInterviews": "Ouvrir les entretiens",
     "all": "Tous",
-    "nothingScheduled": "Rien de prévu. Même les fantômes tiennent un agenda.",
+    "nothingScheduled": "Rien de prévu ce jour-là.",
     "thisWeek": "Cette semaine",
     "lastWeek": "Semaine dernière",
     "nextOn": "Suivant : {day}"
@@ -149,7 +149,7 @@
       "done": "Terminés"
     },
     "empty": {
-      "upcoming": "Aucun entretien prévu. L’agenda est calme comme une crypte.",
+      "upcoming": "Aucun entretien prévu pour l’instant.",
       "review": "Rien à évaluer. Les entretiens apparaissent ici après la session.",
       "done": "Aucun entretien terminé pour l’instant."
     },
@@ -585,8 +585,8 @@
     "searchPlaceholder": "Rechercher par nom ou poste",
     "removeRole": "Retirer le filtre de poste",
     "noRole": "Pas encore de poste",
-    "noMatch": "Personne ne correspond. Le fantôme a fouillé partout ; essayez une autre recherche.",
-    "none": "Aucun candidat ne hante encore cette liste. Ajoutez-en un pour commencer.",
+    "noMatch": "Personne ne correspond. Essayez une autre recherche.",
+    "none": "Aucun candidat pour l’instant. Ajoutez-en un pour commencer.",
     "selectAll": "Tout sélectionner",
     "name": "Nom",
     "sortScore": "Trier par score confirmé",
@@ -774,7 +774,7 @@
     "lastGenerated": "Dernière génération",
     "seededCites": "Chaque élément cite sa source ; c'est vous qui décidez quoi demander.",
     "aiCites": "Les brouillons de l'IA citent leurs sources ; c'est vous qui décidez quoi demander.",
-    "generating": "Nous assemblons le plan, point par point. Il apparaîtra ici une fois prêt ; vous pouvez quitter la page.",
+    "generating": "Nous préparons le plan. Il apparaîtra ici une fois prêt ; vous pouvez quitter la page.",
     "mixOff": "La répartition entre questions techniques et comportementales s'écarte de plus d'une question de votre choix.",
     "cvVsReq": "CV et exigences",
     "cvVsReqSub": "Comment le CV couvre chaque exigence",
@@ -1511,7 +1511,7 @@
     "resend": "Renvoyer le lien"
   },
   "error": {
-    "title": "Quelque chose a effrayé cette page",
+    "title": "Un problème est survenu sur cette page",
     "body": "Réessayez. Si le problème persiste, contactez le support",
     "reference": "avec la référence <code>{ref}</code>",
     "retry": "Réessayer"
@@ -1614,13 +1614,13 @@
     "certificates": "Certifications"
   },
   "notFound": {
-    "title": "Cette page s’est évanouie dans le brouillard",
+    "title": "Nous n’avons pas trouvé cette page",
     "body": "Elle a peut-être été déplacée, ou vous n’y avez pas accès.",
     "home": "Accueil",
     "app": "Ouvrir l’application"
   },
   "rootError": {
-    "title": "Quelque chose a effrayé l’application",
+    "title": "Un problème est survenu",
     "body": "Réessayez. Si cela se reproduit, contactez le support",
     "ref": "avec la référence",
     "retry": "Réessayer"

@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "motion/react";
-import { GhostEmpty } from "./ghost-empty";
+import { EmptyState } from "./empty-state";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState, useTransition } from "react";
@@ -221,7 +221,7 @@ export function CandidatesTable({
           ))}
           {rows.length === 0 ? (
             <li>
-              <GhostEmpty>{filtered ? t("noMatch") : t("none")}</GhostEmpty>
+              <EmptyState>{filtered ? t("noMatch") : t("none")}</EmptyState>
             </li>
           ) : null}
         </ul>
@@ -324,7 +324,7 @@ export function CandidatesTable({
             </tbody>
           </table>
           {rows.length === 0 ? (
-            <GhostEmpty>{filtered ? t("noMatch") : t("none")}</GhostEmpty>
+            <EmptyState>{filtered ? t("noMatch") : t("none")}</EmptyState>
           ) : null}
         </div>
       </div>

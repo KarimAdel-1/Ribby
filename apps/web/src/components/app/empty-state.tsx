@@ -1,12 +1,12 @@
-import { PixelGhost } from "@ii/ui";
 import type { ReactNode } from "react";
+import { LogoMark } from "../logo";
 import { cx } from "../ui";
 
 /**
- * An empty list with Ribby's ghost guide: the ghost, one line that says what's (not) here and
- * what to do next, and an optional action. Playful mischief that still tells you what to tap.
+ * An empty list: the Ribby mark, one line that says what's (not) here and what to do next, and
+ * an optional action. The same empty state as Ribby in Jira.
  */
-export function GhostEmpty({
+export function EmptyState({
   children,
   action,
   className,
@@ -25,7 +25,7 @@ export function GhostEmpty({
         className,
       )}
     >
-      <PixelGhost className={compact ? "h-10 w-10" : "h-14 w-14"} />
+      <LogoMark className={compact ? "h-9 w-9" : "h-12 w-12"} />
       <div className="max-w-xs leading-relaxed">{children}</div>
       {action}
     </div>

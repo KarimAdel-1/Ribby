@@ -1,7 +1,7 @@
 "use client";
 
 import type { JobRoleStatus } from "@ii/shared";
-import { GhostEmpty } from "./ghost-empty";
+import { EmptyState } from "./empty-state";
 import { AnimatePresence, motion } from "motion/react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -169,9 +169,9 @@ export function RolesGrid({
         </AnimatePresence>
       </motion.ul>
       {roles.length === 0 ? (
-        <GhostEmpty action={filtered ? undefined : emptyAction}>
+        <EmptyState action={filtered ? undefined : emptyAction}>
           {filtered ? tr("noMatch") : tr("none")}
-        </GhostEmpty>
+        </EmptyState>
       ) : null}
     </div>
   );

@@ -307,9 +307,7 @@ test.describe.serial("interview prep journey", () => {
     // No way into the Candidates screen from here (D9).
     await expect(iv.getByRole("heading", { level: 1 }).getByRole("link")).toHaveCount(0);
     await iv.goto(screeningUrl);
-    await expect(
-      iv.getByRole("heading", { name: "This page vanished into the fog" }),
-    ).toBeVisible();
+    await expect(iv.getByRole("heading", { name: /We couldn.t find that page/ })).toBeVisible();
     await ivCtx.close();
 
     ownerState = await page.context().storageState();

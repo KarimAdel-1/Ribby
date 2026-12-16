@@ -100,7 +100,7 @@
     "schedule": "Schedule",
     "openInterviews": "Open interviews",
     "all": "All",
-    "nothingScheduled": "Nothing scheduled. Even ghosts keep a calendar.",
+    "nothingScheduled": "Nothing scheduled for this day.",
     "thisWeek": "This week",
     "lastWeek": "Last week",
     "nextOn": "Next: {day}"
@@ -149,7 +149,7 @@
       "done": "Completed"
     },
     "empty": {
-      "upcoming": "No interviews scheduled. The calendar is quiet as a crypt.",
+      "upcoming": "No interviews scheduled yet.",
       "review": "Nothing to review. Interviews appear here after the session.",
       "done": "No completed interviews yet."
     },
@@ -585,8 +585,8 @@
     "searchPlaceholder": "Search by name or role",
     "removeRole": "Remove role filter",
     "noRole": "No role yet",
-    "noMatch": "No one matches. The ghost checked every corner; try another search.",
-    "none": "No candidates haunting this list yet. Add one to get started.",
+    "noMatch": "No candidates match. Try another search.",
+    "none": "No candidates yet. Add one to get started.",
     "selectAll": "Select all",
     "name": "Name",
     "sortScore": "Sort by confirmed score",
@@ -774,7 +774,7 @@
     "lastGenerated": "Last generated",
     "seededCites": "Every item cites its source; you decide what to ask.",
     "aiCites": "AI drafts cite their sources; you decide what to ask.",
-    "generating": "Stitching the plan together. It appears here when it’s ready; you can leave this page.",
+    "generating": "Writing the plan. It appears here when it’s ready; you can leave this page.",
     "mixOff": "The technical and behavioural split is off by more than one question from what you chose.",
     "cvVsReq": "CV vs requirements",
     "cvVsReqSub": "How the CV covers each requirement",
@@ -1511,7 +1511,7 @@
     "resend": "Resend link"
   },
   "error": {
-    "title": "Something spooked this page",
+    "title": "Something went wrong on this page",
     "body": "Try again. If it keeps happening, contact support",
     "reference": "with reference <code>{ref}</code>",
     "retry": "Try again"
@@ -1614,13 +1614,13 @@
     "certificates": "Certificates"
   },
   "notFound": {
-    "title": "This page vanished into the fog",
+    "title": "We couldn’t find that page",
     "body": "It may have moved, or you may not have access to it.",
     "home": "Go home",
     "app": "Open the app"
   },
   "rootError": {
-    "title": "Something spooked the app",
+    "title": "Something went wrong",
     "body": "Try again. If it keeps happening, contact support",
     "ref": "with reference",
     "retry": "Try again"

@@ -1,8 +1,8 @@
 "use client";
 
-import { PixelGhost } from "@ii/ui";
 import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui";
+import { LogoMark } from "@/components/logo";
 
 /** Route error boundary. Shows the digest (a reference for support), never error details. */
 export default function ErrorPage({
@@ -18,7 +18,7 @@ export default function ErrorPage({
       id="main"
       className="flex min-h-dvh flex-col items-center justify-center px-4 text-center"
     >
-      <PixelGhost className="h-20 w-20" />
+      <LogoMark className="h-20 w-20" />
       <h1 className="mt-4 text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-2 max-w-sm text-sm text-muted">
         {t("body")}

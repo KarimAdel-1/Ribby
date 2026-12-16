@@ -1,6 +1,5 @@
 "use client";
 
-import { BatBurst } from "./bat-burst";
 import { LEVEL_POINTS, RATING_LEVELS, type RatingLevel } from "@ii/shared";
 import { Loader } from "./loader";
 import type { AnswerVerdict } from "@ii/validation";
@@ -111,10 +110,6 @@ export function AssessmentReview({
     return () => clearInterval(t);
   }, [running, refresh]);
 
-  // a few bats fly off when the report is approved.
-  const [celebrate, setCelebrate] = useState(false);
-  const endCelebration = useCallback(() => setCelebrate(false), []);
-
   async function act(path: string, method: string, body?: unknown) {
     setBusy(true);
     setError(null);
@@ -159,7 +154,6 @@ export function AssessmentReview({
 
   return (
     <div className="mx-auto grid max-w-[1280px] grid-cols-[minmax(0,1fr)] gap-4 pb-24 md:pb-0">
-      <BatBurst show={celebrate} onDone={endCelebration} />
       <div className="flex items-center gap-2 text-[13px]">
         <Link
           href={header.backHref}
@@ -221,7 +215,7 @@ export function AssessmentReview({
                   onApprove={() =>
                     void act(`/assessments/${a.id}/report/approve`, "POST", {
                       revision: a.report!.revision,
-                    }).then((ok) => ok && setCelebrate(true))
+                    })
                   }
                 />
               ) : null}

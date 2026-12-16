@@ -228,23 +228,6 @@ select:focus-visible {
   color: transparent;
 }
 
-/* Ribby's pixel bat: one wing position visible at a time, a flap every 0.6 s. */
-.ribby-flap {
-  opacity: 0;
-  animation: ribby-flap 0.6s steps(1) infinite;
-}
-@keyframes ribby-flap {
-  0% {
-    opacity: 1;
-  }
-  25% {
-    opacity: 0;
-  }
-  100% {
-    opacity: 0;
-  }
-}
-
 /* The Ribby mark as a loader: a soft pulse. */
 .ribby-pulse {
   animation: ribby-pulse 1.3s ease-in-out infinite;
@@ -263,19 +246,5 @@ select:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .ribby-pulse {
     animation: none;
-  }
-}
-
-/* Ribby's ghost guide drifts up and down. */
-.ribby-float {
-  animation: ribby-float 3.2s ease-in-out infinite;
-}
-@keyframes ribby-float {
-  0%,
-  100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10%);
   }
 }

@@ -100,7 +100,7 @@
     "schedule": "Terminplan",
     "openInterviews": "Interviews öffnen",
     "all": "Alle",
-    "nothingScheduled": "Nichts geplant. Selbst Geister führen einen Kalender.",
+    "nothingScheduled": "Für diesen Tag ist nichts geplant.",
     "thisWeek": "Diese Woche",
     "lastWeek": "Letzte Woche",
     "nextOn": "Nächster: {day}"
@@ -149,7 +149,7 @@
       "done": "Abgeschlossen"
     },
     "empty": {
-      "upcoming": "Keine Interviews geplant. Der Kalender ist still wie eine Gruft.",
+      "upcoming": "Noch keine Interviews geplant.",
       "review": "Nichts zu prüfen. Interviews erscheinen hier nach der Sitzung.",
       "done": "Noch keine abgeschlossenen Interviews."
     },
@@ -585,8 +585,8 @@
     "searchPlaceholder": "Nach Name oder Stelle suchen",
     "removeRole": "Stellenfilter entfernen",
     "noRole": "Noch keine Stelle",
-    "noMatch": "Niemand passt. Der Geist hat in jeder Ecke gesucht; versuch eine andere Suche.",
-    "none": "Noch spukt hier keine Kandidatin und kein Kandidat. Füge jemanden hinzu.",
+    "noMatch": "Niemand passt. Versuch eine andere Suche.",
+    "none": "Noch keine Kandidatinnen und Kandidaten. Füge jemanden hinzu, um loszulegen.",
     "selectAll": "Alle auswählen",
     "name": "Name",
     "sortScore": "Nach bestätigter Punktzahl sortieren",
@@ -774,7 +774,7 @@
     "lastGenerated": "Zuletzt erstellt",
     "seededCites": "Jeder Punkt nennt seine Quelle; du entscheidest, was du fragst.",
     "aiCites": "KI-Entwürfe nennen ihre Quellen; du entscheidest, was du fragst.",
-    "generating": "Der Plan wird zusammengenäht. Er erscheint hier, sobald er fertig ist; du kannst die Seite verlassen.",
+    "generating": "Der Plan wird erstellt. Er erscheint hier, sobald er fertig ist; du kannst die Seite verlassen.",
     "mixOff": "Die Aufteilung zwischen technischen und verhaltensbasierten Fragen weicht um mehr als eine Frage von deiner Wahl ab.",
     "cvVsReq": "Lebenslauf vs. Anforderungen",
     "cvVsReqSub": "Wie der Lebenslauf jede Anforderung abdeckt",
@@ -1511,7 +1511,7 @@
     "resend": "Link erneut senden"
   },
   "error": {
-    "title": "Etwas hat diese Seite erschreckt",
+    "title": "Auf dieser Seite ist etwas schiefgelaufen",
     "body": "Versuche es erneut. Wenn es weiterhin passiert, wende dich an den Support",
     "reference": "mit der Referenz <code>{ref}</code>",
     "retry": "Erneut versuchen"
@@ -1614,13 +1614,13 @@
     "certificates": "Zertifikate"
   },
   "notFound": {
-    "title": "Diese Seite ist im Nebel verschwunden",
+    "title": "Diese Seite haben wir nicht gefunden",
     "body": "Vielleicht wurde sie verschoben, oder du hast keinen Zugriff.",
     "home": "Zur Startseite",
     "app": "App öffnen"
   },
   "rootError": {
-    "title": "Etwas hat die App erschreckt",
+    "title": "Etwas ist schiefgelaufen",
     "body": "Versuch es erneut. Wenn es wieder passiert, wende dich an den Support",
     "ref": "mit der Referenz",
     "retry": "Erneut versuchen"

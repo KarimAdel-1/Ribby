@@ -1,6 +1,6 @@
-import { PixelGhost } from "@ii/ui";
 import { getTranslations } from "next-intl/server";
 import { ButtonLink } from "@/components/ui";
+import { LogoMark } from "@/components/logo";
 
 export default async function NotFound() {
   const t = await getTranslations("notFound");
@@ -9,7 +9,7 @@ export default async function NotFound() {
       id="main"
       className="flex min-h-dvh flex-col items-center justify-center px-4 text-center"
     >
-      <PixelGhost className="h-20 w-20" />
+      <LogoMark className="h-20 w-20" />
       <p className="mt-4 font-mono text-sm text-accent">404</p>
       <h1 className="mt-2 text-2xl font-semibold tracking-tight">{t("title")}</h1>
       <p className="mt-2 max-w-sm text-sm text-muted">{t("body")}</p>

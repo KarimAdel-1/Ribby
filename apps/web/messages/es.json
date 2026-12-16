@@ -100,7 +100,7 @@
     "schedule": "Agenda",
     "openInterviews": "Abrir entrevistas",
     "all": "Todas",
-    "nothingScheduled": "Nada programado. Hasta los fantasmas llevan agenda.",
+    "nothingScheduled": "No hay nada programado para este día.",
     "thisWeek": "Esta semana",
     "lastWeek": "Semana pasada",
     "nextOn": "Siguiente: {day}"
@@ -149,7 +149,7 @@
       "done": "Completadas"
     },
     "empty": {
-      "upcoming": "No hay entrevistas programadas. La agenda está callada como una cripta.",
+      "upcoming": "Todavía no hay entrevistas programadas.",
       "review": "Nada que revisar. Las entrevistas aparecen aquí tras la sesión.",
       "done": "Aún no hay entrevistas completadas."
     },
@@ -585,8 +585,8 @@
     "searchPlaceholder": "Buscar por nombre o puesto",
     "removeRole": "Quitar el filtro de puesto",
     "noRole": "Aún sin puesto",
-    "noMatch": "Nadie coincide. El fantasma buscó en cada rincón; prueba otra búsqueda.",
-    "none": "Todavía no hay candidatos rondando esta lista. Añade uno para empezar.",
+    "noMatch": "Nadie coincide. Prueba otra búsqueda.",
+    "none": "Todavía no hay candidatos. Añade uno para empezar.",
     "selectAll": "Seleccionar todos",
     "name": "Nombre",
     "sortScore": "Ordenar por puntuación confirmada",
@@ -774,7 +774,7 @@
     "lastGenerated": "Generado por última vez",
     "seededCites": "Cada elemento cita su fuente; tú decides qué preguntar.",
     "aiCites": "Los borradores de la IA citan sus fuentes; tú decides qué preguntar.",
-    "generating": "Cosiendo el plan. Aparecerá aquí cuando esté listo; puedes salir de esta página.",
+    "generating": "Preparando el plan. Aparecerá aquí cuando esté listo; puedes salir de esta página.",
     "mixOff": "El reparto entre preguntas técnicas y conductuales se desvía en más de una pregunta de lo que elegiste.",
     "cvVsReq": "CV frente a requisitos",
     "cvVsReqSub": "Cómo cubre el CV cada requisito",
@@ -1511,7 +1511,7 @@
     "resend": "Reenviar el enlace"
   },
   "error": {
-    "title": "Algo asustó a esta página",
+    "title": "Algo salió mal en esta página",
     "body": "Inténtalo de nuevo. Si sigue ocurriendo, contacta con soporte",
     "reference": "con la referencia <code>{ref}</code>",
     "retry": "Reintentar"
@@ -1614,13 +1614,13 @@
     "certificates": "Certificados"
   },
   "notFound": {
-    "title": "Esta página se desvaneció en la niebla",
+    "title": "No encontramos esa página",
     "body": "Puede que se haya movido o que no tengas acceso.",
     "home": "Ir al inicio",
     "app": "Abrir la aplicación"
   },
   "rootError": {
-    "title": "Algo asustó a la aplicación",
+    "title": "Algo salió mal",
     "body": "Inténtalo de nuevo. Si vuelve a pasar, contacta con soporte",
     "ref": "con la referencia",
     "retry": "Intentar de nuevo"

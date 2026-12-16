@@ -1,7 +1,7 @@
 "use client";
 
 import { motion } from "motion/react";
-import { GhostEmpty } from "./ghost-empty";
+import { EmptyState } from "./empty-state";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -253,7 +253,7 @@ export function ScheduleWidget({
       <ul className="mt-2 min-h-[132px]">
         {list.length === 0 ? (
           <li>
-            <GhostEmpty
+            <EmptyState
               compact
               action={
                 nextDay ? (
@@ -268,7 +268,7 @@ export function ScheduleWidget({
               }
             >
               {t("nothingScheduled")}
-            </GhostEmpty>
+            </EmptyState>
           </li>
         ) : (
           list.map((i, idx) => (

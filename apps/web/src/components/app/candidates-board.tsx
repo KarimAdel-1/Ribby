@@ -23,7 +23,7 @@ import type { CandidateRowView } from "@/lib/views/candidates";
 import type { StageView } from "@/lib/views/roles";
 import { Avatar } from "../marketing/animated/kit";
 import { cx } from "../ui";
-import { GhostEmpty } from "./ghost-empty";
+import { EmptyState } from "./empty-state";
 import { ScoreChip } from "./kit";
 
 type Card = CandidateRowView & { application: NonNullable<CandidateRowView["application"]> };
@@ -127,7 +127,7 @@ export function CandidatesBoard({
   };
 
   if (!cards.length)
-    return <GhostEmpty className="rounded-[24px] bg-white/70">{t("empty")}</GhostEmpty>;
+    return <EmptyState className="rounded-[24px] bg-white/70">{t("empty")}</EmptyState>;
 
   return (
     <section aria-label={t("label")} className="grid gap-3">

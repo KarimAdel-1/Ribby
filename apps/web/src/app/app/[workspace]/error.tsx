@@ -1,9 +1,9 @@
 "use client";
 
-import { PixelGhost } from "@ii/ui";
 import { useTranslations } from "next-intl";
 import { Panel } from "@/components/app/kit";
 import { Button } from "@/components/ui";
+import { LogoMark } from "@/components/logo";
 
 /**
  * Error boundary inside the app shell, so navigation stays usable. Shows the digest (a
@@ -20,7 +20,7 @@ export default function WorkspaceError({
   return (
     <Panel className="max-w-xl p-8">
       <div role="alert">
-        <PixelGhost className="mb-3 h-12 w-12" />
+        <LogoMark className="mb-3 h-12 w-12" />
         <h2 className="font-semibold">{t("title")}</h2>
         <p className="mt-2 text-sm text-muted">
           {t("body")}
