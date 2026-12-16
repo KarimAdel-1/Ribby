@@ -20,6 +20,8 @@ const server = new EmbeddedPostgres({
   password: "postgres",
   port: PORT,
   persistent: true,
+  // Windows defaults to WIN1252, which rejects the Arabic seed data; always create a UTF-8 cluster.
+  initdbFlags: ["--encoding=UTF8", "--locale=C"],
   onLog: () => {},
   onError: (e) => console.error(String(e)),
 });
