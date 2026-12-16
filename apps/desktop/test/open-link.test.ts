@@ -30,4 +30,32 @@ describe("parseOpenInterview", () => {
     ])
       expect(parseOpenInterview(url), url).toBeNull();
   });
+
+  it("reads a Jira hand-off (one-time code and verifier) only when both are well formed", () => {
+    const code = "c".repeat(43);
+    const verifier = "v".repeat(43);
+    expect(
+      parseOpenInterview(`ribby://interview/${i}?workspace=${w}&code=${code}&verifier=${verifier}`),
+    ).toEqual({
+      workspaceId: w,
+      interviewId: i,
+      handoff: { code, verifier },
+    });
+    expect(parseOpenInterview(`ribby://interview/${i}?workspace=${w}&code=${code}`)).toEqual({
+      workspaceId: w,
+      interviewId: i,
+    });
+    expect(parseOpenInterview(`ribby://interview/${i}?workspace=${w}&code=x&verifier=y`)).toEqual({
+      workspaceId: w,
+      interviewId: i,
+    });
+    expect(
+      parseOpenInterview(
+        `ribby://interview/${i}?workspace=${w}&code=${code}&verifier=${"<script>".repeat(5)}`,
+      ),
+    ).toEqual({
+      workspaceId: w,
+      interviewId: i,
+    });
+  });
 });

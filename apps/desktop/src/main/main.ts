@@ -237,12 +237,13 @@ const uploader = new Uploader({
   api: controller.api,
   put: async (url, body) => {
     // Straight to storage with the signed type and length; no token goes with it.
+    // A dropped connection is status 0: the uploader waits and tries again instead of failing.
     const res = await fetch(url, {
       method: "PUT",
       headers: { "content-type": "audio/webm", "content-length": String(body.byteLength) },
       body: new Uint8Array(body),
-    });
-    return { ok: res.ok, status: res.status };
+    }).catch(() => null);
+    return res ? { ok: res.ok, status: res.status } : { ok: false, status: 0 };
   },
   receiptsDir: RECEIPTS_DIR,
   onProgress: (p) => send("event:upload", p),
@@ -292,9 +293,19 @@ let pendingOpen: OpenInterview | null = null;
 function handleLink(url: string) {
   const open = parseOpenInterview(url);
   if (open) {
-    pendingOpen = open;
-    send("event:open", {});
-    bringToFront();
+    const { handoff, ...target } = open;
+    void (async () => {
+      // From Jira: sign in as the person who clicked first (never in the middle of a session).
+      if (handoff && !capture.isLive)
+        await controller
+          .signInWithHandoff(handoff, target.workspaceId)
+          .catch((e: unknown) =>
+            console.warn(`Jira hand-off sign-in failed: ${e instanceof Error ? e.message : e}`),
+          );
+      pendingOpen = target;
+      send("event:open", {});
+      bringToFront();
+    })();
     return;
   }
   void controller.handleProtocolUrl(url).catch(() => undefined);
@@ -520,7 +531,7 @@ function createWindow() {
     minWidth: 420,
     minHeight: 560,
     title: "Ribby",
-    backgroundColor: "#f4f4f1",
+    backgroundColor: "#ffffff",
     show: false,
     autoHideMenuBar: true,
     webPreferences: {

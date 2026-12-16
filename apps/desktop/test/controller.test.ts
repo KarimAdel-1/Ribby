@@ -154,4 +154,20 @@ describe("desktop controller", () => {
     expect(t.api.calls.some((c) => c.path.endsWith("/revoke"))).toBe(true);
     expect(await t.tokens.get()).toBeNull();
   });
+
+  it("signs in with a Jira hand-off code and chooses the link's workspace", async () => {
+    const verifier = "v".repeat(43);
+    t.api.setChallenge(createHash("sha256").update(verifier).digest("base64url"));
+    await t.ctl.signInWithHandoff({ code: "c".repeat(40), verifier }, WS);
+    expect(await t.tokens.get()).toBe(TOKEN);
+    expect(t.emitted.at(-1)).toMatchObject({ signedIn: true, workspaceId: WS });
+  });
+
+  it("refuses a hand-off with the wrong verifier and stays signed out", async () => {
+    t.api.setChallenge(createHash("sha256").update("v".repeat(43)).digest("base64url"));
+    await expect(
+      t.ctl.signInWithHandoff({ code: "c".repeat(40), verifier: "w".repeat(43) }, WS),
+    ).rejects.toThrow();
+    expect(await t.tokens.get()).toBeNull();
+  });
 });

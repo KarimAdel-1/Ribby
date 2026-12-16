@@ -72,6 +72,26 @@ export class DesktopController {
     return true;
   }
 
+  /**
+   * Sign in with a code the web app minted for the person who clicked "Run it live" in Jira
+   * (`ribby://interview/…&code=…&verifier=…`). Same exchange as the browser sign-in; the
+   * workspace in the link becomes the chosen one, so the interview opens where it lives.
+   */
+  async signInWithHandoff(handoff: { code: string; verifier: string }, workspaceId: string) {
+    if (await this.deps.tokens.get())
+      await this.api.post("/desktop/auth/revoke", {}).catch(() => undefined);
+    const res = DesktopExchangeResponse.parse(
+      await this.api.post("/desktop/auth/exchange", {
+        code: handoff.code,
+        verifier: handoff.verifier,
+      }),
+    );
+    await this.deps.tokens.set(res.token);
+    await this.deps.prefs.update({ workspaceId });
+    this.revoked = false;
+    this.deps.emitAuth(await this.state());
+  }
+
   async signOut(): Promise<AuthStateView> {
     if (await this.deps.tokens.get())
       await this.api.post("/desktop/auth/revoke", {}).catch(() => undefined);
