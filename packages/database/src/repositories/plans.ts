@@ -7,6 +7,7 @@ import {
   PlanGap,
   PlanGeneration,
   SourceRef,
+  TeamQuestionProposal,
   type PlanItemOrigin,
   type PlanQuestionKind,
   type PlanTargetType,
@@ -158,6 +159,7 @@ export type PlanContent = {
   questionCount?: number;
   mixTechnicalPct?: number;
   generation?: PlanGeneration | null;
+  teamQuestionProposal?: TeamQuestionProposal | null;
   generatedAt?: Date | null;
 };
 
@@ -169,6 +171,9 @@ function validContent(input: PlanContent): PlanContent {
     ...(input.gaps ? { gaps: GapList.parse(input.gaps) } : {}),
     ...(input.carryOver ? { carryOver: CarryOverList.parse(input.carryOver) } : {}),
     ...(input.generation ? { generation: PlanGeneration.parse(input.generation) } : {}),
+    ...(input.teamQuestionProposal
+      ? { teamQuestionProposal: TeamQuestionProposal.parse(input.teamQuestionProposal) }
+      : {}),
   };
 }
 
@@ -353,6 +358,69 @@ export async function setPlanItemPinned(
   pinned: boolean,
 ): Promise<InterviewPlanItem | null> {
   return updatePlanItem(scope, planId, itemId, { pinned });
+}
+
+/** Refresh the evidence and explanation of an untouched AI question during preparation. */
+export async function refreshAiPlanItemEvidence(
+  scope: Scope,
+  planId: string,
+  itemId: string,
+  input: Pick<NewPlanItem, "why" | "keyPoints" | "sources">,
+): Promise<void> {
+  const keyPoints = KeyPointList.parse(input.keyPoints ?? []);
+  const why = input.why ?? "";
+  await scope.tx
+    .update(interviewPlanItems)
+    .set({
+      why,
+      aiWhy: why,
+      keyPoints,
+      aiKeyPoints: keyPoints,
+      sources: SourceList.parse(input.sources),
+    })
+    .where(
+      and(
+        iw(scope),
+        eq(interviewPlanItems.planId, planId),
+        eq(interviewPlanItems.id, itemId),
+        eq(interviewPlanItems.origin, "ai"),
+        eq(interviewPlanItems.pinned, false),
+        isNull(interviewPlanItems.editedAt),
+        live,
+      ),
+    );
+}
+
+export async function applyAiTeamQuestion(
+  scope: Scope,
+  planId: string,
+  proposal: TeamQuestionProposal,
+  normalisedText: string,
+): Promise<boolean> {
+  const rows = await scope.tx
+    .update(interviewPlanItems)
+    .set({
+      question: proposal.question,
+      why: proposal.why,
+      keyPoints: KeyPointList.parse(proposal.keyPoints),
+      sources: SourceList.parse(proposal.sources),
+      normalisedText,
+      editedBy: scope.ctx.userId,
+      editedAt: new Date(),
+    })
+    .where(
+      and(
+        iw(scope),
+        eq(interviewPlanItems.planId, planId),
+        eq(interviewPlanItems.id, proposal.itemId),
+        eq(interviewPlanItems.origin, "ai"),
+        eq(interviewPlanItems.pinned, false),
+        isNull(interviewPlanItems.editedAt),
+        live,
+      ),
+    )
+    .returning({ id: interviewPlanItems.id });
+  return rows.length === 1;
 }
 
 /** Soft delete (Req 7.6): the row stays, so "Generate more" won't bring the question back. */

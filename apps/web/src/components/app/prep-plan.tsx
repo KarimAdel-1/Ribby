@@ -1,7 +1,7 @@
 "use client";
 
 import { ANCHOR_LABELS, PLAN_QUESTION_LIMIT } from "@ii/shared";
-import { BatLoader } from "@ii/ui";
+import { Loader } from "./loader";
 import type {
   CoverageEntry,
   KeyPoint,
@@ -193,7 +193,7 @@ export function PrepPlan({
           {prepStatus.status === "failed" ? (
             <FormError>{prepErrorMessage(prepStatus.errorCode)}</FormError>
           ) : null}
-          {busy ? <BatLoader size="sm" label={t("generating")} /> : null}
+          {busy ? <Loader size="sm" label={t("generating")} /> : null}
           {plan.generation?.mixOff ? (
             <p className="text-[12.5px] text-subtle">{t("mixOff")}</p>
           ) : null}
@@ -661,6 +661,8 @@ function chipLabel(s: SourceRef, ctx: ChipContext): string {
       return t("chip.earlierRound");
     case "previous_report":
       return t("chip.earlierReport");
+    case "kb_chunk":
+      return t("chip.team", { quote: clip(s.quote, 48) });
   }
 }
 
@@ -1100,7 +1102,9 @@ function SourceDrawer({
                     ? t("requirement")
                     : source.kind === "competency"
                       ? t("rubric")
-                      : t("source")}
+                      : source.kind === "kb_chunk"
+                        ? t("teamContext")
+                        : t("source")}
               </h2>
               <button
                 type="button"
@@ -1157,6 +1161,13 @@ function SourceDrawer({
                     </>
                   );
                 })()
+              ) : source.kind === "kb_chunk" ? (
+                <>
+                  <p className="text-subtle">{t("teamContextFrom")}</p>
+                  <p className="mt-2 leading-relaxed">
+                    <bdi dir="auto">&ldquo;{source.quote}&rdquo;</bdi>
+                  </p>
+                </>
               ) : (
                 <p className="text-subtle">{t("earlierReports")}</p>
               )}

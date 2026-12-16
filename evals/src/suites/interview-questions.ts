@@ -61,6 +61,8 @@ const QuestionsCase = z.strictObject({
   ),
   claims: z.array(z.strictObject({ factId: z.string(), reason: z.string() })).default([]),
   avoid: z.array(z.string()).default([]),
+  /** The role's team context (Atlassian bridge), as the workflow passes it. */
+  team: z.array(z.strictObject({ id: z.uuid(), text: z.string() })).default([]),
   expect: z.strictObject({ targets: z.array(z.uuid()) }),
   recorded: z.unknown(),
 });
@@ -84,7 +86,7 @@ export const interviewQuestionsSuite: EvalSuite<QuestionsCase> = {
   // mix_ok has no threshold: it's compared with its baseline.
 
   async run(c, ctx) {
-    const { idx, facts } = caseIndex(c);
+    const { idx, facts } = caseIndex({ ...c, teamChunks: c.team });
     const factQuote = new Map(facts.map((f) => [f.id, f]));
     const out = await runAgent<QuestionsOutput>(
       questionWriterAgent,
@@ -114,6 +116,7 @@ export const interviewQuestionsSuite: EvalSuite<QuestionsCase> = {
         }),
         avoid: c.avoid,
         carryOver: [],
+        team: c.team,
       },
       c.recorded,
       ctx,
@@ -136,8 +139,9 @@ export const interviewQuestionsSuite: EvalSuite<QuestionsCase> = {
     const raw = out.questions.map((q) => ({ ...q, sources: q.sources.map(toSourceRef) }));
     const withSource = raw.filter(
       (q) =>
-        validateSources(q.sources, idx, { kinds: ["cv", "requirement", "competency", "plan_item"] })
-          .sources.length > 0,
+        validateSources(q.sources, idx, {
+          kinds: ["cv", "requirement", "competency", "plan_item", "kb_chunk"],
+        }).sources.length > 0,
     ).length;
     const { questions } = validateQuestions(raw, idx, {
       existingTexts: c.avoid.map((t) => normalise(t.trim())),

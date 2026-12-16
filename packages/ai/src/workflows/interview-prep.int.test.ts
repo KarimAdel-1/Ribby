@@ -5,15 +5,20 @@ import {
   createDatabase,
   getAnalysisPlan,
   getPlanForInterview,
+  getTeamContextDocument,
   insertInterview,
+  insertKbDocument,
   insertPlan,
   insertProfile,
   listAuditEvents,
   listPlanItems,
+  replaceKbChunks,
   replaceRequirements,
   schema,
   setAiLimits,
+  setKbDocumentStatus,
   softDeletePlanItem,
+  teamContextSourceRef,
   updateDocument,
   updatePlanItem,
   withWorkspace,
@@ -299,7 +304,12 @@ const sys = (f: Fixture): WorkspaceContext => ({ workspaceId: f.workspaceId, use
 async function runPrep(
   f: Fixture,
   p: FakeLlmProvider,
-  input: { mode?: "generate" | "more" | "regenerate"; questionCount?: number; mix?: number } = {},
+  input: {
+    mode?: "generate" | "more" | "regenerate";
+    questionCount?: number;
+    mix?: number;
+    focusCompetencyId?: string;
+  } = {},
   loadPolicy?: PolicyLoader,
 ) {
   const ai = runtimeFor(p, loadPolicy);
@@ -312,6 +322,7 @@ async function runPrep(
       mode: input.mode ?? "generate",
       questionCount: input.questionCount ?? 4,
       mixTechnicalPct: input.mix ?? 100,
+      focusCompetencyId: input.focusCompetencyId,
     },
     { idempotencyKey: randomUUID() },
   );
@@ -560,6 +571,35 @@ describe("interview.prep (Req 4, 5, 9)", () => {
     expect(second.all).toHaveLength(4);
   });
 
+  it("adds later-round follow-ups only for the selected competency and preserves existing questions", async () => {
+    const f = await fixture();
+    expect((await runPrep(f, provider(f, [four(f)]))).result.status).toBe("succeeded");
+    const first = await planState(f);
+    const q = {
+      question: "How did you verify the reliability of that change in production?",
+      target: f.competencyId,
+      competency: true,
+    };
+    const p = provider(f, [
+      [
+        q,
+        {
+          question: "What advice would you give on building a TypeScript library?",
+          target: f.reqs.ts,
+        },
+      ],
+    ]);
+    expect(
+      (await runPrep(f, p, { mode: "more", questionCount: 5, focusCompetencyId: f.competencyId }))
+        .result.status,
+    ).toBe("succeeded");
+    const updated = await planState(f);
+    expect(updated.items.slice(0, 4).map(({ id }) => id)).toEqual(first.items.map(({ id }) => id));
+    expect(updated.items.slice(4)).toMatchObject([
+      { question: q.question, targetId: f.competencyId },
+    ]);
+  });
+
   it("`more` adds the chosen number, keeps pinned, edited and human items, and never revives a deleted one", async () => {
     const f = await fixture();
     expect((await runPrep(f, provider(f, [four(f)]))).result.status).toBe("succeeded");
@@ -758,6 +798,118 @@ describe("interview.prep (Req 4, 5, 9)", () => {
       "Company rules:\n\n(none)",
     );
     expect((await planState(g)).plan.generation!.policyVersion).toBeNull();
+  });
+
+  it("prioritizes a relevant team source outside the first 12 chunks and validates its citation", async () => {
+    const f = await fixture();
+    const TEAM_TEXT =
+      "Order platform squad\nWe are moving order events to Kafka with a PostgreSQL schema migration.";
+    const chunkId = await withWorkspace(
+      db,
+      { workspaceId: f.workspaceId, userId: f.ownerId },
+      async (s) => {
+        const doc = await insertKbDocument(s, {
+          kind: "other",
+          title: "Team context",
+          sourceRef: teamContextSourceRef(f.roleId),
+          contentHash: "h",
+        });
+        const chunks = await replaceKbChunks(s, doc.id, [
+          ...Array.from({ length: 30 }, (_, ordinal) => ({
+            ordinal,
+            text: `Jira work item ${ordinal}: revise the office reception signage.`,
+            sourceLocation: { kind: "issue" },
+            contentHash: `unrelated-${ordinal}`,
+          })),
+          { ordinal: 30, text: TEAM_TEXT, sourceLocation: { kind: "page" }, contentHash: "c" },
+        ]);
+        await setKbDocumentStatus(s, doc.id, "ready");
+        return chunks.find((chunk) => chunk.ordinal === 30)!.id;
+      },
+    );
+    const p = provider(f, [
+      [
+        {
+          question: "How would you move order events to Kafka without losing any?",
+          target: f.reqs.k8s,
+          sources: [src("team" as "cv", chunkId, "moving order events to kafka")],
+        },
+        {
+          question: "How would you split the order tables for a streaming pipeline?",
+          target: f.reqs.pg,
+          sources: [
+            src("requirement", f.reqs.pg),
+            src("team" as "cv", chunkId, "we rewrite in Rust"),
+          ],
+        },
+        {
+          question: "How would you test a consumer of a stream you don't own?",
+          target: f.reqs.ts,
+          sources: [src("team" as "cv", randomUUID(), "moving order events")],
+        },
+      ],
+    ]);
+    expect((await runPrep(f, p, { questionCount: 3 })).result.status).toBe("succeeded");
+    const sent = userText(callsOf(p, "interviews_question_writer")[0]!);
+    expect(sent).toMatch(
+      new RegExp(
+        `<data source="document" id="team-context">[\\s\\S]*team:${chunkId} Order platform squad We are moving`,
+      ),
+    );
+    expect(sent).not.toContain("Jira work item 29");
+    const { items } = await planState(f);
+    const byText = new Map(items.map((i) => [i.question, i.sources]));
+    // A real chunk with words that are in it: kept, with the stored wording, and the target added.
+    expect(byText.get("How would you move order events to Kafka without losing any?")).toEqual([
+      { kind: "kb_chunk", chunkId, quote: "moving order events to Kafka" },
+      { kind: "requirement", requirementId: f.reqs.k8s },
+    ]);
+    // An invented quote is dropped; the question stays on its requirement.
+    expect(byText.get("How would you split the order tables for a streaming pipeline?")).toEqual([
+      { kind: "requirement", requirementId: f.reqs.pg },
+    ]);
+    // A chunk that isn't this role's team context: the only source is gone, so is the question.
+    expect(byText.has("How would you test a consumer of a stream you don't own?")).toBe(false);
+
+    const previous = items.find(
+      (item) => item.question === "How would you move order events to Kafka without losing any?",
+    )!;
+    const newChunk = await withWorkspace(
+      db,
+      { workspaceId: f.workspaceId, userId: f.ownerId },
+      async (s) => {
+        const doc = await getTeamContextDocument(s, f.roleId);
+        const [next] = await replaceKbChunks(s, doc!.id, [
+          {
+            ordinal: 0,
+            text: "The team now replays Kafka events through a shadow consumer before switching traffic.",
+            sourceLocation: { kind: "issue" },
+            contentHash: "next",
+          },
+        ]);
+        return next!;
+      },
+    );
+    const regenerated = provider(f, [
+      [
+        {
+          question: previous.question,
+          target: f.reqs.k8s,
+          sources: [
+            src("team" as "cv", newChunk.id, "replays Kafka events through a shadow consumer"),
+          ],
+        },
+      ],
+    ]);
+    expect(
+      (await runPrep(f, regenerated, { mode: "regenerate", questionCount: 3 })).result.status,
+    ).toBe("succeeded");
+    const refreshed = (await planState(f)).items.find((item) => item.id === previous.id);
+    expect(refreshed?.sources).toContainEqual({
+      kind: "kb_chunk",
+      chunkId: newChunk.id,
+      quote: "replays Kafka events through a shadow consumer",
+    });
   });
 
   it("treats instructions inside the CV as data: the plan is the same (injection fixture)", async () => {

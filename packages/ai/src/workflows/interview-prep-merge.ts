@@ -76,6 +76,8 @@ export function sourceKey(s: SourceRef): string {
       return `plan_item:${s.planItemId}`;
     case "previous_report":
       return `previous_report:${s.reportId}`;
+    case "kb_chunk":
+      return `kb_chunk:${s.chunkId}`;
   }
 }
 

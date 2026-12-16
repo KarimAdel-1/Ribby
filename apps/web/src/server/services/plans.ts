@@ -465,6 +465,8 @@ export async function generatePlan(
   interviewId: string,
   input: GeneratePlan,
   requestId: string,
+  readableTeamChunkIds?: string[],
+  options?: { focusCompetencyId?: string; proposeForItemId?: string },
 ): Promise<{ prepStatus: PrepStatusView; runId: string; created: boolean }> {
   const userId = scope.ctx.userId;
   if (!userId) throw errors.unauthenticated();
@@ -478,7 +480,7 @@ export async function generatePlan(
   const live = await countLivePlanItems(scope, plan.id);
   let questionCount: number;
   if (input.mode === "more") {
-    questionCount = live + (input.add ?? GENERATE_MORE_DEFAULT);
+    questionCount = Math.max(3, live + (input.add ?? GENERATE_MORE_DEFAULT));
     if (questionCount > PLAN_QUESTION_LIMIT) throw errors.planLimitReached();
   } else {
     questionCount = input.questionCount ?? plan.questionCount;
@@ -494,6 +496,8 @@ export async function generatePlan(
         mode: input.mode,
         questionCount,
         mixTechnicalPct: input.mixTechnicalPct ?? plan.mixTechnicalPct,
+        readableTeamChunkIds,
+        ...options,
       },
       { idempotencyKey: `interview.prep:${interviewId}:${requestId}` },
     );

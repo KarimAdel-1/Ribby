@@ -834,7 +834,8 @@
       "rubric": "المعايير: {name}",
       "rubricLevel": "المعايير: {name} ({level})",
       "earlierRound": "جولة سابقة",
-      "earlierReport": "تقرير سابق"
+      "earlierReport": "تقرير سابق",
+      "team": "سياق الفريق: «{quote}»"
     },
     "anchor": {
       "below": "دون المستوى",
@@ -883,6 +884,8 @@
     "notInRubric": "ليس في هذا الإصدار من المعايير.",
     "cited": "مُقتبس",
     "earlierReports": "تظهر التقارير السابقة هنا عند وجودها.",
+    "teamContext": "سياق الفريق",
+    "teamContextFrom": "من Jira وConfluence الخاصين بفريق التوظيف:",
     "loading": "جارٍ التحميل…"
   },
   "rolesPage": {

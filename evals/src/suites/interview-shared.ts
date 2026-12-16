@@ -57,6 +57,7 @@ export function caseIndex(c: {
   competencies?: CaseCompetency[];
   cv: string[];
   facts: CaseFact[];
+  teamChunks?: { id: string; text: string }[];
 }): { idx: PlannerIndex; cvText: string; facts: { id: string; text: string; quote: string }[] } {
   const cvText = c.cv.join("\n");
   const located = c.facts.map((f) => {
@@ -86,6 +87,7 @@ export function caseIndex(c: {
     facts,
     cvText,
     earlierPlanItemIds: [],
+    teamChunks: c.teamChunks ?? [],
   });
   return {
     idx,

@@ -211,6 +211,18 @@ export const CarryOverItem = z.strictObject({
 });
 export type CarryOverItem = z.infer<typeof CarryOverItem>;
 
+/** A proposed update lives on the plan until a reviewer approves or dismisses it. */
+export const TeamQuestionProposal = z.strictObject({
+  runId: z.uuid(),
+  itemId: z.uuid(),
+  revision: z.int().min(1),
+  question: z.string().min(1).max(600),
+  why: z.string().max(600),
+  keyPoints: z.array(KeyPoint).max(4),
+  sources: z.array(SourceRef).min(1).max(8),
+});
+export type TeamQuestionProposal = z.infer<typeof TeamQuestionProposal>;
+
 export const DROP_REASONS = [
   "UNKNOWN_ID",
   "QUOTE_NOT_FOUND",

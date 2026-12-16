@@ -834,7 +834,8 @@
       "rubric": "Grille : {name}",
       "rubricLevel": "Grille : {name} ({level})",
       "earlierRound": "Tour précédent",
-      "earlierReport": "Rapport précédent"
+      "earlierReport": "Rapport précédent",
+      "team": "Contexte de l’équipe : « {quote} »"
     },
     "anchor": {
       "below": "En dessous",
@@ -883,6 +884,8 @@
     "notInRubric": "Absente de cette version de la grille.",
     "cited": "citée",
     "earlierReports": "Les rapports précédents apparaîtront ici une fois créés.",
+    "teamContext": "Contexte de l’équipe",
+    "teamContextFrom": "Depuis Jira et Confluence de l’équipe de recrutement :",
     "loading": "Chargement…"
   },
   "rolesPage": {

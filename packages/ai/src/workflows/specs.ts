@@ -33,6 +33,9 @@ export const WORKFLOW_SPECS = {
       /** Target live questions after this run. */
       questionCount: z.int().min(3).max(20),
       mixTechnicalPct: z.int().min(0).max(100).multipleOf(10),
+      readableTeamChunkIds: z.array(z.uuid()).max(50).optional(),
+      focusCompetencyId: z.uuid().optional(),
+      proposeForItemId: z.uuid().optional(),
     }),
     budgetUsd: 0.3,
     maxConcurrency: 2,

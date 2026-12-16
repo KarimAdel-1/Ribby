@@ -834,7 +834,8 @@
       "rubric": "Raster: {name}",
       "rubricLevel": "Raster: {name} ({level})",
       "earlierRound": "Frühere Runde",
-      "earlierReport": "Früherer Bericht"
+      "earlierReport": "Früherer Bericht",
+      "team": "Teamkontext: „{quote}“"
     },
     "anchor": {
       "below": "Darunter",
@@ -883,6 +884,8 @@
     "notInRubric": "Nicht in dieser Rasterversion.",
     "cited": "zitiert",
     "earlierReports": "Frühere Berichte erscheinen hier, sobald es welche gibt.",
+    "teamContext": "Teamkontext",
+    "teamContextFrom": "Aus Jira und Confluence des Einstellungsteams:",
     "loading": "Wird geladen…"
   },
   "rolesPage": {

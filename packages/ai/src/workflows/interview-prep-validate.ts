@@ -68,6 +68,11 @@ export type PlannerContext = {
   cvText: string | null;
   /** IDs of plan items of the earlier, non-cancelled plan of the same application. */
   earlierPlanItemIds: Iterable<string>;
+  /**
+   * Stored chunks of the role's team-context document (Atlassian bridge). Questions may cite
+   * them; a `kb_chunk` source is kept only for a chunk listed here whose text holds the quote.
+   */
+  teamChunks?: readonly { id: string; text: string }[];
 };
 
 export type Dropped = Record<DropReason, number>;
@@ -148,6 +153,7 @@ type Index = {
   facts: Map<string, PlannerFact>;
   cvText: string | null;
   earlier: Set<string>;
+  team: Map<string, string>;
 };
 
 /** Build the lookups once per run; every validator takes the result. */
@@ -158,6 +164,7 @@ export function indexContext(ctx: PlannerContext): Index {
     facts: new Map(ctx.facts.map((f) => [f.id, f])),
     cvText: ctx.cvText,
     earlier: new Set(ctx.earlierPlanItemIds),
+    team: new Map((ctx.teamChunks ?? []).map((c) => [c.id, c.text])),
   };
 }
 export type PlannerIndex = ReturnType<typeof indexContext>;
@@ -231,6 +238,15 @@ function checkSource(raw: unknown, idx: Index, rule: SourceRule): Checked {
       const fact = idx.facts.get(s.factId);
       if (!fact?.span) return { drop: "UNKNOWN_ID" };
       return locatedCv(idx, { ...fact, span: fact.span }, s.quote);
+    }
+    case "kb_chunk": {
+      // Only a chunk of this role's team context, and only words that are really in it: the
+      // quote is replaced by the stored text it was found at, never kept as model text.
+      const text = idx.team.get(s.chunkId);
+      if (text === undefined) return { drop: "UNKNOWN_ID" };
+      const at = locateQuote(text, s.quote);
+      if (!at) return { drop: "QUOTE_NOT_FOUND" };
+      return { ok: { kind: "kb_chunk", chunkId: s.chunkId, quote: at.quote.slice(0, QUOTE_MAX) } };
     }
   }
 }
@@ -440,12 +456,21 @@ export function validateQuestions(
       continue;
     }
     const checked = validateSources(q.sources, idx, {
-      kinds: ["cv", "requirement", "competency", "plan_item"],
+      kinds: ["cv", "requirement", "competency", "plan_item", "kb_chunk"],
     });
     Object.assign(dropped, addDropped(dropped, checked.dropped));
     if (checked.sources.length === 0) {
       dropped.NO_SOURCE++;
       continue;
+    }
+    // Team context explains why something matters here; it never makes a question job-related on
+    // its own. A question citing only team context also cites its (checked) target.
+    if (!checked.sources.some((src) => src.kind !== "kb_chunk")) {
+      checked.sources.unshift(
+        requirement
+          ? { kind: "requirement", requirementId: requirement.id }
+          : { kind: "competency", competencyId: competency!.id },
+      );
     }
     const normalisedText = normalise(question);
     if (seen.has(normalisedText)) {

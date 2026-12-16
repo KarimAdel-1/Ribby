@@ -834,7 +834,8 @@
       "rubric": "Rubric: {name}",
       "rubricLevel": "Rubric: {name} ({level})",
       "earlierRound": "Earlier round",
-      "earlierReport": "Earlier report"
+      "earlierReport": "Earlier report",
+      "team": "Team context: “{quote}”"
     },
     "anchor": {
       "below": "Below",
@@ -883,6 +884,8 @@
     "notInRubric": "Not in this rubric version.",
     "cited": "cited",
     "earlierReports": "Earlier reports appear here once reports exist.",
+    "teamContext": "Team context",
+    "teamContextFrom": "From the hiring team’s Jira and Confluence:",
     "loading": "Loading…"
   },
   "rolesPage": {

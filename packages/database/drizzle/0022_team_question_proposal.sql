@@ -1,0 +1,1 @@
+ALTER TABLE "interview_plans" ADD COLUMN "team_question_proposal" jsonb;

@@ -32,7 +32,7 @@ const suggestion = {
 };
 
 describe("live sources", () => {
-  it("accepts transcript and kb_chunk sources only in the live union, not in plans", () => {
+  it("accepts transcript sources only in the live union, and kb_chunk in both", () => {
     const transcript = {
       kind: "transcript",
       segmentIds: [U],
@@ -44,6 +44,8 @@ describe("live sources", () => {
     expect(LiveSourceRef.safeParse({ kind: "kb_chunk", chunkId: U, quote: "x" }).success).toBe(
       true,
     );
+    // Prep may cite the role's team-context document; the plan validator checks the chunk.
+    expect(SourceRef.safeParse({ kind: "kb_chunk", chunkId: U, quote: "x" }).success).toBe(true);
   });
 
   it("refuses a UUID where a ProfileFact ID is required, and a fact ID where a UUID is", () => {

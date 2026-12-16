@@ -155,6 +155,13 @@
       "when": 1796937316261,
       "tag": "0021_atlassian_bridge",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1797133481992,
+      "tag": "0022_team_question_proposal",
+      "breakpoints": true
     }
   ]
 }

@@ -13,8 +13,11 @@ import {
   listCompetencies,
   listPlanItems,
   listRequirements,
+  listTeamContextChunks,
   loadPolicyRoleFacts,
   recordAudit,
+  roleTeamCitations,
+  refreshAiPlanItemEvidence,
   setPlanStartError,
   softDeletePlanItem,
   updatePlan,
@@ -48,6 +51,7 @@ import { WorkflowError } from "../runtime/nodes";
 import type { WorkflowDefinition, WorkflowRuntime } from "../runtime/runner";
 import { normalise } from "../safety/blocklist";
 import type { SafetyCheckContext } from "../safety/classifier";
+import { selectTeamContext, teamContextExcerpt } from "./interview-prep-context";
 import { mergePlanItems, type MergeExistingItem } from "./interview-prep-merge";
 import { buildTemplateQuestions, type TemplateQuestion } from "./interview-prep-templates";
 import {
@@ -126,7 +130,8 @@ export const dbPolicyLoader: PolicyLoader = async (scope, roleId) => {
  * turned into a `SourceRef` by code and then validated like any other (task 8).
  */
 const ModelSource = z.object({
-  kind: z.enum(["cv", "requirement", "competency", "plan_item"]),
+  // `team`: a chunk of the role's team-context document (only the question writer is given any).
+  kind: z.enum(["cv", "requirement", "competency", "plan_item", "team"]),
   id: z.string().max(80),
   quote: z.string().max(600).nullable(),
   anchorLevel: z.enum(ANCHOR_LEVELS).nullable(),
@@ -148,6 +153,8 @@ export function toSourceRef(s: ModelSource): unknown {
       };
     case "plan_item":
       return { kind: "plan_item", planItemId: s.id };
+    case "team":
+      return { kind: "kb_chunk", chunkId: s.id, quote: s.quote ?? "" };
   }
 }
 
@@ -233,6 +240,8 @@ const WriterInput = z.object({
   claims: z.array(z.object({ factId: z.string(), text: z.string(), reason: z.string() })),
   avoid: z.array(z.string()),
   carryOver: z.array(z.object({ id: z.string(), text: z.string() })),
+  /** The role's team-context chunks (Atlassian bridge); empty for most roles. */
+  team: z.array(z.object({ id: z.string(), text: z.string() })),
 });
 type WriterInput = z.infer<typeof WriterInput>;
 
@@ -309,7 +318,8 @@ export const questionWriterAgent: AgentDefinition<WriterInput, QuestionsOutput> 
   ...QUESTION_WRITER,
   description: "Interview questions with a why, a target and a kind, cited to their sources.",
   tier: "balanced",
-  prompt: { id: "interview.prep.questions", version: 2 },
+  // v3: may cite the role's team context (`team_context`), always next to a job target.
+  prompt: { id: "interview.prep.questions", version: 3 },
   input: WriterInput,
   output: QuestionsOutput,
   tools: [],
@@ -351,6 +361,11 @@ export const questionWriterAgent: AgentDefinition<WriterInput, QuestionsOutput> 
         ...i.avoid.map((q) => `- in the plan: ${q}`),
         ...i.carryOver.map((c) => `- earlier round, not marked asked, item:${c.id} ${c.text}`),
       ]),
+    },
+    // Written by the hiring team in Jira and Confluence, so it's data like the CV, never rules.
+    team_context: {
+      id: "team-context",
+      text: list(i.team.map((c) => `- team:${c.id} ${teamContextExcerpt(c.text)}`)),
     },
   }),
 };
@@ -439,6 +454,7 @@ type StoredItem = {
   deletedAt: string | null;
   normalisedText: string;
   targetId: string;
+  targetType: InterviewPlanItem["targetType"];
   sources: SourceRef[];
 };
 
@@ -452,8 +468,16 @@ const toStored = (i: InterviewPlanItem): StoredItem => ({
   deletedAt: i.deletedAt?.toISOString() ?? null,
   normalisedText: i.normalisedText,
   targetId: i.targetId,
+  targetType: i.targetType,
   sources: i.sources,
 });
+
+function readsAllSources(sources: SourceRef[], readable: Set<string> | undefined): boolean {
+  return (
+    !readable ||
+    sources.every((source) => source.kind !== "kb_chunk" || readable.has(source.chunkId))
+  );
+}
 
 /** Live items a run keeps: all of them in `more` mode, else those a person owns or touched. */
 function keptLive(items: readonly StoredItem[], mode: PlanMode): StoredItem[] {
@@ -480,6 +504,7 @@ type Loaded = {
   /** ADR-029. */
   language: string;
   planId: string;
+  planRevision?: number;
   requirements: PlannerRequirement[];
   competencies: Competency[];
   facts: PlannerFact[];
@@ -491,6 +516,11 @@ type Loaded = {
   noProfile: boolean;
   existing: StoredItem[];
   earlier: { id: string; fromInterviewId: string; question: string }[];
+  /**
+   * The role's team-context chunks the writer may cite (Atlassian bridge). Optional so a run
+   * checkpointed before this field existed still resumes.
+   */
+  team?: { id: string; text: string }[];
   policy: PlanningPolicy | null;
   /** `more` mode on the same profile: stored coverage, claims and gaps are reused. */
   reuse: boolean;
@@ -503,6 +533,7 @@ const plannerContext = (l: Loaded): PlannerContext => ({
   facts: l.facts,
   cvText: l.cvText,
   earlierPlanItemIds: l.earlier.map((e) => e.id),
+  teamChunks: l.team ?? [],
 });
 
 /** The CV profile the planner may use: parsed, with its extracted text. */
@@ -539,6 +570,9 @@ const State = Annotation.Root({
   mode: Annotation<PlanMode>(),
   questionCount: Annotation<number>(),
   mixTechnicalPct: Annotation<number>(),
+  readableTeamChunkIds: Annotation<string[] | undefined>(),
+  focusCompetencyId: Annotation<string | undefined>(),
+  proposeForItemId: Annotation<string | undefined>(),
   loaded: Annotation<Loaded>(),
   coverageRaw: Annotation<RawCoverage[]>(),
   claimsRaw: Annotation<RawClaim[]>(),
@@ -556,6 +590,10 @@ type S = typeof State.State;
 
 /** Questions still needed after the items this run keeps, and how many of them technical. */
 function needs(s: S): { needed: number; technical: number } {
+  if (s.proposeForItemId) {
+    const original = s.loaded.existing.find((item) => item.id === s.proposeForItemId);
+    return { needed: 1, technical: Number(original?.kind === "technical") };
+  }
   const kept = keptLive(s.loaded.existing, s.mode);
   const target = Math.min(s.questionCount, PLAN_QUESTION_LIMIT);
   const needed = Math.max(0, target - kept.length);
@@ -588,6 +626,9 @@ export function interviewPrepWorkflow(deps: {
   mode: PlanMode;
   questionCount: number;
   mixTechnicalPct: number;
+  readableTeamChunkIds?: string[];
+  focusCompetencyId?: string;
+  proposeForItemId?: string;
 }> {
   const loadPolicy = deps.loadPolicy ?? dbPolicyLoader;
   return {
@@ -605,14 +646,10 @@ export function interviewPrepWorkflow(deps: {
             const application = await getApplication(scope, s.applicationId);
             if (!plan || !application) throw new WorkflowError("PREP_NOT_FOUND");
             const policy = await loadPolicy(scope, application.jobRoleId);
-            const requirements = withPolicy(
-              (await listRequirements(scope, application.jobRoleId)).map((r) => ({
-                id: r.id,
-                text: r.text,
-                priority: r.priority,
-              })),
-              policy,
+            const roleRequirements = (await listRequirements(scope, application.jobRoleId)).map(
+              (r) => ({ id: r.id, text: r.text, priority: r.priority }),
             );
+            const requirements = withPolicy(roleRequirements, policy);
             const competencies = (await listCompetencies(scope, [interview.rubricVersionId])).map(
               (c) => ({ id: c.id, name: c.name, description: c.description, anchors: c.anchors }),
             );
@@ -621,6 +658,37 @@ export function interviewPrepWorkflow(deps: {
             const profile = await loadProfile(scope, application.candidateId);
             const items = await listPlanItems(scope, plan.id, { includeDeleted: true });
             const earlier = await carryOverItems(scope, s.applicationId, s.interviewId);
+            let team = await listTeamContextChunks(scope, application.jobRoleId);
+            if (s.proposeForItemId) {
+              const original = items.find((item) => item.id === s.proposeForItemId);
+              const previousIds =
+                original?.sources.flatMap((source) =>
+                  source.kind === "kb_chunk" ? [source.chunkId] : [],
+                ) ?? [];
+              const before = new Map(
+                (await roleTeamCitations(scope, application.jobRoleId, previousIds)).map(
+                  (chunk) => [chunk.sourceLocation.url, chunk.text],
+                ),
+              );
+              const changed = new Set(
+                (
+                  await roleTeamCitations(
+                    scope,
+                    application.jobRoleId,
+                    team.map(({ id }) => id),
+                  )
+                )
+                  .filter(
+                    (chunk) =>
+                      typeof chunk.sourceLocation.url === "string" &&
+                      before.has(chunk.sourceLocation.url) &&
+                      before.get(chunk.sourceLocation.url) !== chunk.text,
+                  )
+                  .map(({ id }) => id),
+              );
+              team = team.filter(({ id }) => changed.has(id));
+            }
+            const readable = s.readableTeamChunkIds && new Set(s.readableTeamChunkIds);
             const reuse =
               s.mode === "more" &&
               plan.generatedAt !== null &&
@@ -631,6 +699,7 @@ export function interviewPrepWorkflow(deps: {
                 roleId: application.jobRoleId,
                 language: (await getRole(scope, application.jobRoleId))?.interviewLanguage ?? "en",
                 planId: plan.id,
+                planRevision: plan.revision,
                 requirements,
                 competencies,
                 facts: profile?.facts ?? [],
@@ -640,11 +709,20 @@ export function interviewPrepWorkflow(deps: {
                 profileId: profile?.profileId ?? null,
                 noProfile: profile === null,
                 existing: items.map(toStored),
-                earlier: earlier.map((e) => ({
-                  id: e.item.id,
-                  fromInterviewId: e.fromInterviewId,
-                  question: e.item.question,
-                })),
+                earlier: earlier
+                  .filter((e) => readsAllSources(e.item.sources, readable))
+                  .map((e) => ({
+                    id: e.item.id,
+                    fromInterviewId: e.fromInterviewId,
+                    question: e.item.question,
+                  })),
+                team: selectTeamContext(
+                  team.filter(({ id }) => !readable || readable.has(id)),
+                  [
+                    ...roleRequirements.map((r) => r.text),
+                    ...competencies.map((c) => `${c.name} ${c.description}`),
+                  ],
+                ),
                 policy,
                 reuse,
                 stored: { coverage: plan.coverage, claims: plan.claims, gaps: plan.gaps },
@@ -761,10 +839,15 @@ export function interviewPrepWorkflow(deps: {
             {
               coverage: fresh ? s.coverageRaw : [],
               claims: fresh ? s.claimsRaw : [],
-              questions: s.questionsRaw.map((q) => ({
-                ...q,
-                keyPoints: s.guides[normalise(q.question.trim())] ?? [],
-              })),
+              questions: s.questionsRaw
+                .filter((q) => {
+                  const wanted = proposedTarget(s);
+                  return !wanted || (q.targetId === wanted.id && q.targetType === wanted.type);
+                })
+                .map((q) => ({
+                  ...q,
+                  keyPoints: s.guides[normalise(q.question.trim())] ?? [],
+                })),
             },
             idx,
             {
@@ -880,20 +963,26 @@ function writerInput(
       : validateClaims(s.claimsRaw, indexContext(plannerContext(s.loaded))).claims;
   const facts = new Map(s.loaded.facts.map((f) => [f.id, f]));
   const keptIds = new Set(keptLive(s.loaded.existing, s.mode).map((i) => i.id));
+  const readable = s.readableTeamChunkIds && new Set(s.readableTeamChunkIds);
+  const wanted = proposedTarget(s);
   return {
     needed: opts.needed,
     technical: opts.technical,
     repair: opts.repair,
     rules: [...(s.loaded.policy?.rules ?? [])],
-    requirements: s.loaded.requirements.map((r) => ({
-      ...r,
-      coverage: s.loaded.noProfile ? "unknown" : (levels.get(r.id) ?? "unknown"),
-    })),
-    competencies: s.loaded.competencies.map((c) => ({
-      id: c.id,
-      name: c.name,
-      description: c.description,
-    })),
+    requirements: s.loaded.requirements
+      .filter((r) => !wanted || (wanted.type === "requirement" && wanted.id === r.id))
+      .map((r) => ({
+        ...r,
+        coverage: s.loaded.noProfile ? "unknown" : (levels.get(r.id) ?? "unknown"),
+      })),
+    competencies: s.loaded.competencies
+      .filter((c) => !wanted || (wanted.type === "competency" && wanted.id === c.id))
+      .map((c) => ({
+        id: c.id,
+        name: c.name,
+        description: c.description,
+      })),
     coverage: coverage.map((c) => ({
       requirementId: c.requirementId,
       level: c.level,
@@ -907,11 +996,20 @@ function writerInput(
       return f ? [{ factId: c.factId, text: f.text, reason: c.reason }] : [];
     }),
     avoid: [
-      ...s.loaded.existing.filter((i) => keptIds.has(i.id)).map((i) => i.question),
+      ...s.loaded.existing
+        .filter((i) => keptIds.has(i.id) && readsAllSources(i.sources, readable))
+        .map((i) => i.question),
       ...(opts.avoidAlso ?? []),
     ],
     carryOver: s.loaded.earlier.map((e) => ({ id: e.id, text: e.question })),
+    team: s.loaded.team ?? [],
   };
+}
+
+function proposedTarget(s: S) {
+  if (s.focusCompetencyId) return { id: s.focusCompetencyId, type: "competency" as const };
+  const original = s.loaded.existing.find((item) => item.id === s.proposeForItemId);
+  return original ? { id: original.targetId, type: original.targetType } : undefined;
 }
 
 /** Coverage validated from the model's raw output before node 6 (for the writer's context). */
@@ -942,6 +1040,8 @@ const SOURCE_ORDER: Record<SourceRef["kind"], number> = {
   cv: 0,
   plan_item: 1,
   previous_report: 2,
+  // Team context is more specific than the target it makes concrete, so its chip comes first.
+  kb_chunk: 2,
   competency: 3,
   requirement: 4,
 };
@@ -958,6 +1058,50 @@ async function persistPlan(scope: Scope, s: S, runtime: WorkflowRuntime): Promis
     ...q,
     sources: [...q.sources].sort((a, b) => SOURCE_ORDER[a.kind] - SOURCE_ORDER[b.kind]),
   }));
+  if (s.proposeForItemId) {
+    if (
+      plan.teamQuestionProposal?.runId === runtime.runId ||
+      plan.revision !== s.loaded.planRevision ||
+      (await getInterview(scope, s.interviewId, { kind: "all" }))?.status !== "scheduled"
+    )
+      return;
+    const original = existing.find(
+      (item) =>
+        item.id === s.proposeForItemId &&
+        item.deletedAt === null &&
+        item.origin === "ai" &&
+        !item.pinned &&
+        item.editedAt === null,
+    );
+    const current = new Set(
+      (await listTeamContextChunks(scope, s.loaded.roleId)).map((chunk) => chunk.id),
+    );
+    if (!original || readsAllSources(original.sources, current)) return;
+    const candidate = ai.find(
+      (item) =>
+        item.targetId === original.targetId &&
+        item.targetType === original.targetType &&
+        item.sources.some((source) => source.kind === "kb_chunk") &&
+        readsAllSources(item.sources, current) &&
+        !existing.some(
+          (old) => old.id !== original.id && old.normalisedText === item.normalisedText,
+        ),
+    );
+    await updatePlan(scope, plan.id, {
+      teamQuestionProposal: candidate
+        ? {
+            runId: runtime.runId,
+            itemId: original.id,
+            revision: plan.revision,
+            question: candidate.question,
+            why: candidate.why,
+            keyPoints: candidate.keyPoints,
+            sources: candidate.sources,
+          }
+        : null,
+    });
+    return;
+  }
   type Incoming = NewPlanItem & { question: string; mustHave: boolean };
   const incoming: Incoming[] = [
     ...ai.map((q): Incoming => ({
@@ -976,24 +1120,61 @@ async function persistPlan(scope: Scope, s: S, runtime: WorkflowRuntime): Promis
       normalisedText: q.normalisedText,
       mustHave: q.mustHave,
     })),
-    ...s.templates.map((t): Incoming => ({
-      origin: "template",
-      kind: t.kind,
-      question: t.question,
-      why: t.why,
-      keyPoints: t.keyPoints,
-      targetType: t.targetType,
-      targetId: t.targetId,
-      sources: t.sources,
-      priority: t.priority,
-      normalisedText: t.normalisedText,
-      mustHave: t.mustHave,
-    })),
+    ...s.templates
+      .filter(
+        (item) =>
+          !s.focusCompetencyId ||
+          (item.targetType === "competency" && item.targetId === s.focusCompetencyId),
+      )
+      .map((t): Incoming => ({
+        origin: "template",
+        kind: t.kind,
+        question: t.question,
+        why: t.why,
+        keyPoints: t.keyPoints,
+        targetType: t.targetType,
+        targetId: t.targetId,
+        sources: t.sources,
+        priority: t.priority,
+        normalisedText: t.normalisedText,
+        mustHave: t.mustHave,
+      })),
   ];
   const merged = mergePlanItems(existing, incoming, {
     mode: s.mode,
     questionCount: s.questionCount,
   });
+  if (
+    s.mode !== "more" &&
+    (await getInterview(scope, s.interviewId, { kind: "all" }))?.status === "scheduled"
+  ) {
+    const possible = existing.filter(
+      (item) =>
+        item.deletedAt === null &&
+        item.origin === "ai" &&
+        !item.pinned &&
+        item.editedAt === null &&
+        item.sources.some((source) => source.kind === "kb_chunk"),
+    );
+    if (possible.length) {
+      const current = new Set(
+        (await listTeamContextChunks(scope, s.loaded.roleId)).map((chunk) => chunk.id),
+      );
+      const proposals = new Map(ai.map((item) => [item.normalisedText, item]));
+      for (const item of possible) {
+        if (readsAllSources(item.sources, current)) continue;
+        const proposal = proposals.get(item.normalisedText);
+        if (
+          proposal?.targetId === item.targetId &&
+          proposal.targetType === item.targetType &&
+          proposal.sources.some((source) => source.kind === "kb_chunk") &&
+          readsAllSources(proposal.sources, current)
+        ) {
+          await refreshAiPlanItemEvidence(scope, plan.id, item.id, proposal);
+        }
+      }
+    }
+  }
   for (const id of merged.retire) await softDeletePlanItem(scope, plan.id, id);
   await addPlanItems(
     scope,
@@ -1024,6 +1205,7 @@ async function persistPlan(scope: Scope, s: S, runtime: WorkflowRuntime): Promis
     mixTechnicalPct: s.mixTechnicalPct,
     generation,
     generatedAt: new Date(),
+    teamQuestionProposal: null,
   });
   await advancePlanRevision(scope, plan.id);
   if (plan.startErrorCode) await setPlanStartError(scope, plan.id, null);

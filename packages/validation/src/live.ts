@@ -2,6 +2,7 @@ import { z } from "zod";
 import {
   CompetencySourceRef,
   CvSourceRef,
+  KbChunkSourceRef,
   PlanItemSourceRef,
   PreviousReportSourceRef,
   RequirementSourceRef,
@@ -10,8 +11,8 @@ import {
 /**
  * Live copilot contracts (spec 06 design "Key schemas"), shared by web, realtime, desktop and the
  * live panels. Spec 05's `SourceRef` stays the plan's union (its validator accepts only plan
- * kinds); the live union adds `transcript` and `kb_chunk` on top of the same members, so a plan
- * source is always a valid live source and never the other way round.
+ * kinds, `kb_chunk` included); the live union adds `transcript` on top of the same members, so a
+ * plan source is always a valid live source and never the other way round.
  */
 
 export const TranscriptSourceRef = z.strictObject({
@@ -19,12 +20,6 @@ export const TranscriptSourceRef = z.strictObject({
   segmentIds: z.array(z.uuid()).min(1).max(10),
   quote: z.string().min(1).max(400),
   atMs: z.int().min(0),
-});
-
-export const KbChunkSourceRef = z.strictObject({
-  kind: z.literal("kb_chunk"),
-  chunkId: z.uuid(),
-  quote: z.string().min(1).max(400),
 });
 
 export const LiveSourceRef = z.discriminatedUnion("kind", [

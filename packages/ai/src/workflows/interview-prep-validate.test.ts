@@ -76,6 +76,8 @@ const R3 = randomUUID(); // nice
 const C1 = randomUUID();
 const C2 = randomUUID();
 const EARLIER = randomUUID();
+const TEAM = randomUUID();
+const TEAM_TEXT = "Platform squad\nWe are moving the order service to event sourcing this quarter.";
 
 const requirements = [
   { id: R1, text: "PostgreSQL schema design", priority: "must" as const },
@@ -98,6 +100,7 @@ const idx = indexContext({
   facts: prepared.facts,
   cvText: CV,
   earlierPlanItemIds: [EARLIER],
+  teamChunks: [{ id: TEAM, text: TEAM_TEXT }],
 });
 
 const req = (requirementId: string): SourceRef => ({ kind: "requirement", requirementId });
@@ -251,6 +254,79 @@ describe("coverage, gaps and claims", () => {
     );
     expect(CV.slice(s.charStart!, s.charEnd!)).toBe(s.quote);
     expect(dropped).toMatchObject({ DUPLICATE: 1, UNKNOWN_ID: 2, TOO_LONG: 2 });
+  });
+});
+
+describe("team-context sources (Atlassian bridge)", () => {
+  const base = {
+    why: "Tests schema design depth.",
+    kind: "technical" as const,
+    targetType: "requirement" as const,
+    targetId: R1,
+    priority: 2,
+  };
+  const team = (quote: string, chunkId = TEAM) => ({ kind: "kb_chunk", chunkId, quote });
+
+  it("keeps a stored team chunk whose text holds the quote, with the stored wording", () => {
+    const { sources } = validateSources([team("moving the order service to EVENT sourcing")], idx, {
+      kinds: ["kb_chunk"],
+    });
+    expect(sources).toEqual([
+      { kind: "kb_chunk", chunkId: TEAM, quote: "moving the order service to event sourcing" },
+    ]);
+  });
+
+  it("drops an unknown chunk, an invented quote, and a team source where it isn't allowed", () => {
+    expect(
+      validateSources([team("event sourcing", randomUUID())], idx, { kinds: ["kb_chunk"] }).dropped
+        .UNKNOWN_ID,
+    ).toBe(1);
+    expect(
+      validateSources([team("we are rewriting everything in Rust")], idx, { kinds: ["kb_chunk"] })
+        .dropped.QUOTE_NOT_FOUND,
+    ).toBe(1);
+    expect(
+      validateSources([team("event sourcing")], idx, { kinds: ["requirement"] }).sources,
+    ).toEqual([]);
+  });
+
+  it("lets a question cite team context, and adds its target when that is the only source", () => {
+    const { questions } = validateQuestions(
+      [
+        {
+          ...base,
+          question: "How would you approach moving a service to event sourcing?",
+          sources: [team("event sourcing this quarter")],
+        },
+        {
+          ...base,
+          question: "How would you index an event store?",
+          sources: [req(R1), team("event sourcing")],
+        },
+        {
+          ...base,
+          question: "Tell me about a team you joined.",
+          sources: [team("nothing like this")],
+        },
+      ],
+      idx,
+    );
+    expect(questions.map((q) => q.sources)).toEqual([
+      [req(R1), { kind: "kb_chunk", chunkId: TEAM, quote: "event sourcing this quarter" }],
+      [req(R1), { kind: "kb_chunk", chunkId: TEAM, quote: "event sourcing" }],
+    ]);
+  });
+
+  it("never lets team context into key points", () => {
+    const { keyPoints } = validateKeyPoints(
+      Array.from({ length: 3 }, (_, i) => ({
+        text: `Point ${i}`,
+        sources: [team("event sourcing")],
+      })),
+      { type: "requirement", id: R1 },
+      idx,
+    );
+    expect(keyPoints).toEqual([]);
   });
 });
 
@@ -600,6 +676,8 @@ describe("properties", () => {
           return s.planItemId === EARLIER;
         case "previous_report":
           return false;
+        case "kb_chunk":
+          return idx.team.get(s.chunkId)?.includes(s.quote) ?? false;
         case "cv":
           return (
             idx.facts.get(s.factId)?.span !== null &&

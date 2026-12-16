@@ -834,7 +834,8 @@
       "rubric": "Rúbrica: {name}",
       "rubricLevel": "Rúbrica: {name} ({level})",
       "earlierRound": "Ronda anterior",
-      "earlierReport": "Informe anterior"
+      "earlierReport": "Informe anterior",
+      "team": "Contexto del equipo: «{quote}»"
     },
     "anchor": {
       "below": "Por debajo",
@@ -883,6 +884,8 @@
     "notInRubric": "No está en esta versión de la rúbrica.",
     "cited": "citado",
     "earlierReports": "Los informes anteriores aparecerán aquí cuando existan.",
+    "teamContext": "Contexto del equipo",
+    "teamContextFrom": "Del Jira y Confluence del equipo de contratación:",
     "loading": "Cargando…"
   },
   "rolesPage": {

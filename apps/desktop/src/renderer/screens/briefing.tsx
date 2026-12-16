@@ -30,6 +30,8 @@ function sourceText(s: Source, b: BriefingView): string {
       return "Earlier round";
     case "previous_report":
       return "Earlier report";
+    case "kb_chunk":
+      return `Team context: “${s.quote}”`;
   }
 }
 

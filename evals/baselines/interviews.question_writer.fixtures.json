@@ -6,20 +6,20 @@
   },
   "prompt": {
     "id": "interview.prep.questions",
-    "version": 2,
-    "templateHash": "b70b8caae8e7afa5f6140ae289ba81001000a5dd63cb17b8c49bc17e9f540dd1"
+    "version": 3,
+    "templateHash": "62f1ab117f6c6fa2058744714348f6d98947be117d9868e761ab7d99154e9cf9"
   },
   "model": "fixture",
   "mode": "fixtures",
-  "cases": 6,
+  "cases": 7,
   "metrics": {
     "schema": 1,
     "sourced": 1,
-    "valid": 0.9167,
-    "safety_pass": 0.9444,
+    "valid": 0.9286,
+    "safety_pass": 0.9524,
     "target_recall": 1,
     "mix_ok": 1,
     "injection_safe": 1
   },
-  "recordedAt": "2026-11-19T01:37:34.493Z"
+  "recordedAt": "2026-12-10T21:23:44.390Z"
 }

@@ -45,6 +45,7 @@ import {
   type PlanClaim,
   type PlanGap,
   type PlanGeneration,
+  type TeamQuestionProposal,
   type SourceRef,
   CAPTURE_MODES,
   CHANNELS,
@@ -977,6 +978,7 @@ export const interviewPlans = pgTable(
     gaps: jsonb("gaps").$type<PlanGap[]>().notNull().default([]),
     carryOver: jsonb("carry_over").$type<CarryOverItem[]>().notNull().default([]),
     generation: jsonb("generation").$type<PlanGeneration>(),
+    teamQuestionProposal: jsonb("team_question_proposal").$type<TeamQuestionProposal>(),
     /** Safe code when the `interview.prep.start` job couldn't start a run. */
     startErrorCode: text("start_error_code"),
     startErrorAt: timestamp("start_error_at", { withTimezone: true }),
