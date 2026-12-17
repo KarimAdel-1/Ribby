@@ -1,12 +1,15 @@
+import type React from "react";
 import icon from "./assets/ribby-icon.png";
 
-/** The Ribby mark (the aurora R). Replaces the old pixel bat everywhere, including every loader. */
+/** The Ribby mark: the blue frog. */
 export function LogoMark({
   className = "w-5",
   pulse = false,
+  style,
 }: {
   className?: string;
   pulse?: boolean;
+  style?: React.CSSProperties;
 }) {
   return (
     <img
@@ -15,11 +18,12 @@ export function LogoMark({
       aria-hidden
       className={`${pulse ? "ribby-pulse " : ""}${className}`.trim()}
       draggable={false}
+      style={style}
     />
   );
 }
 
-/** The mark, gently pulsing, with a short line, for the moments Ribby is working. */
+/** The frog hopping, with a short line, for the moments Ribby is working. */
 export function LogoLoader({
   label,
   className,
@@ -29,13 +33,19 @@ export function LogoLoader({
   className?: string;
   size?: "sm" | "md" | "lg";
 }) {
-  const w = size === "sm" ? "w-6" : size === "lg" ? "w-14" : "w-9";
+  const px = size === "sm" ? 24 : size === "lg" ? 56 : 36;
   return (
     <span
       role="status"
       className={["inline-flex items-center gap-2.5", className].filter(Boolean).join(" ")}
     >
-      <LogoMark pulse className={`${w} shrink-0`} />
+      <span
+        aria-hidden
+        className="ribby-hop shrink-0"
+        style={{ "--ribby-hop": `${px}px` } as React.CSSProperties}
+      >
+        <LogoMark className="shrink-0" style={{ width: px, height: px }} />
+      </span>
       {label ? (
         <span className="text-[13px] text-muted">{label}</span>
       ) : (

@@ -1,6 +1,6 @@
 # Screenshots and diagrams
 
-Every image here shows Ribby as it is now (16 Dec 2026), on synthetic seed data: the Northwind workspace from `pnpm db:seed` for the web app and the desktop app, and the mock bridge (`forge/ui/dev/mock-bridge.ts`) for the Jira app. Nothing shows a real candidate.
+Every image here shows Ribby as it is now (17 Dec 2026), on synthetic seed data: the Northwind workspace from `pnpm db:seed` for the web app and the desktop app, and the mock bridge (`forge/ui/dev/mock-bridge.ts`) for the Jira app. Nothing shows a real candidate.
 
 To make them again, run each script from `tests/` with the dev stack running (`pnpm dev:e2e:fake`, AI on the fake provider):
 

@@ -5,14 +5,14 @@ import wordmark from "@/assets/ribby-wordmark.png";
 import { site } from "@/lib/site";
 import { cx } from "./ui";
 
-/** Decorative product mark beside the wordmark. */
+/** The Ribby mark: the blue frog with white eyes. Decorative. */
 export function LogoMark({ className }: { className?: string }) {
   return (
     <Image src={brandMark} alt="" className={cx("h-7 w-7 shrink-0 object-contain", className)} />
   );
 }
 
-/** The Ribby wordmark (its R is the brand mark), linked home. */
+/** The Ribby wordmark (the blue frog and "Ribby"), linked home. */
 export function Logo({ href = "/", className }: { href?: string; className?: string }) {
   return (
     <Link href={href} className={cx("flex shrink-0 items-center", className)}>
