@@ -125,11 +125,13 @@ The Ribby service behind it (Next.js, PostgreSQL, a worker and a realtime server
     <td width="50%"><img src="docs/media/spec-06-desktop-sign-in.png" alt="Ribby desktop: Sign in with Atlassian" /></td>
     <td width="50%"><img src="docs/media/spec-06-desktop-briefing.png" alt="Ribby desktop: the candidate's briefing and question plan" /></td>
   </tr>
-  <tr>
-    <td><img src="docs/media/spec-06-desktop-live-fixture.png" alt="Ribby desktop: live transcript, suggestions, coverage" /></td>
-    <td><img src="docs/media/spec-06-desktop-compact.png" alt="Ribby desktop: compact window beside the call" /></td>
-  </tr>
 </table>
+
+<p align="center">
+  <img src="docs/media/spec-06-desktop-live-fixture.png" alt="Ribby desktop: live transcript, suggestions, coverage" height="380" />
+  &nbsp;
+  <img src="docs/media/spec-06-desktop-compact.png" alt="Ribby desktop: compact window beside the call" height="380" />
+</p>
 
 ## Status
 
