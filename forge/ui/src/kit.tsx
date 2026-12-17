@@ -72,7 +72,7 @@ export function Button({
         className,
       )}
     >
-      {busy && <LogoMark pulse className="w-5" />}
+      {busy && <LogoMark pulse className="h-5 w-5" />}
       {children}
     </button>
   );
@@ -293,7 +293,7 @@ export function Loading({ label }: { label: string }) {
 export function Empty({ title, children }: { title: string; children?: ReactNode }) {
   return (
     <Panel className="p-8 text-center">
-      <LogoMark className="mx-auto mb-3 w-12" />
+      <LogoMark className="mx-auto mb-3 h-12 w-12" />
       <p className="m-0 text-[15px] font-medium">{title}</p>
       {children && (
         <p className="mx-auto mt-1 mb-0 max-w-md text-[12.5px] text-subtle">{children}</p>
@@ -525,7 +525,7 @@ export function Tabs({
 export function Footnote({ children }: { children: ReactNode }) {
   return (
     <p className="m-0 flex items-center gap-2 px-1 text-[11.5px] text-subtle">
-      <LogoMark className="w-5 shrink-0" />
+      <LogoMark className="h-5 w-5 shrink-0" />
       {children}
     </p>
   );

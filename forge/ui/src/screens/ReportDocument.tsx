@@ -82,7 +82,7 @@ export function ReportDocument({
     <article className="rounded-[24px] border border-line bg-white p-5 sm:p-8">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <span className="flex items-center gap-2 text-[17px] font-semibold tracking-[-0.035em]">
-          <LogoMark className="w-9" /> Ribby
+          <LogoMark className="h-6 w-6" /> Ribby
         </span>
         <span className="flex flex-wrap items-center gap-2">
           <span

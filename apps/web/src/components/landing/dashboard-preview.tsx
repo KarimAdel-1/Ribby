@@ -107,7 +107,7 @@ export function DashboardPreview() {
       {/* Top bar, as in the app */}
       <div className="flex items-center gap-3 border-b border-black/[0.05] px-4 py-3 sm:px-5">
         <div className="flex items-center gap-2 text-[13px] font-semibold tracking-[-0.03em]">
-          <LogoMark className="h-5 w-8" /> Ribby
+          <LogoMark className="h-5 w-5" /> Ribby
         </div>
         <div className="mx-auto hidden items-center gap-1.5 md:flex">
           {NAV.map((ic, i) =>

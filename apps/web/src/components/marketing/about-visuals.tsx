@@ -63,7 +63,7 @@ export function AboutHeroVisual() {
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 0.8, ease: EASE_OUT, delay: 0.5 }}
       >
-        <LogoMark className="h-14 w-24 sm:h-16 sm:w-28" />
+        <LogoMark className="h-14 w-14 sm:h-16 sm:w-16" />
       </motion.div>
 
       <Float className="top-[9%] left-[6%]" delay={0.8}>

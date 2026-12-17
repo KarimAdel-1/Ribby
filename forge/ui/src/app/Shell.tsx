@@ -149,7 +149,7 @@ export function Shell({ children, name }: { children: ReactNode; name?: string }
             className="flex shrink-0 items-center gap-2 text-ink no-underline"
             title="Ribby"
           >
-            <LogoMark className="h-7 w-10" />
+            <LogoMark className="h-8 w-8" />
             <span className="text-[17px] font-semibold tracking-[-0.035em] md:hidden lg:inline">
               Ribby
             </span>

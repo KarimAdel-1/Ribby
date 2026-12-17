@@ -177,7 +177,7 @@ export function AdminPage({ site }: { site: string }) {
   return (
     <div className="mx-auto grid max-w-3xl gap-7 p-6">
       <header className="grid gap-3">
-        <img src={wordmark} alt="Ribby" className="h-9 w-auto" />
+        <img src={wordmark} alt="Ribby" className="h-9 w-auto object-contain" />
         <h1 className="m-0 text-[30px] font-medium leading-[1.1] tracking-[-0.04em]">
           Fair, evidence-based interviews, inside Jira.
         </h1>

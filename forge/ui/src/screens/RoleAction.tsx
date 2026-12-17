@@ -21,7 +21,7 @@ export function RoleAction({
         <PanelHeader
           title={
             <span className="flex items-center gap-2">
-              <LogoMark className="w-6" />
+              <LogoMark className="h-6 w-6" />
               {done ? "Role created" : "Use as Ribby role"}
             </span>
           }

@@ -16,7 +16,7 @@ export function LogoMark({
       src={icon}
       alt=""
       aria-hidden
-      className={`${pulse ? "ribby-pulse " : ""}${className}`.trim()}
+      className={`object-contain ${pulse ? "ribby-pulse " : ""}${className}`.trim()}
       draggable={false}
       style={style}
     />
