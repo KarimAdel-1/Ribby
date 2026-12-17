@@ -262,7 +262,7 @@ for (const mode of ["in_person", "video_call"] as const) {
     const result: Record<string, unknown> = { mode };
     try {
       // Sign in through the browser and the ribby:// link.
-      await page.getByRole("button", { name: "Sign in with your browser" }).click();
+      await page.getByRole("button", { name: "Sign in with Atlassian" }).click();
       await expect
         .poll(() => readFile(urlFile, "utf8").catch(() => ""), { timeout: 30_000 })
         .toMatch(/\/desktop\/sign-in\?/);

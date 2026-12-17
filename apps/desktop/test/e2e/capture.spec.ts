@@ -70,7 +70,7 @@ async function launch(extra: Record<string, string> = {}) {
     },
   });
   const page = await app.firstWindow();
-  await page.getByRole("button", { name: "Sign in with your browser" }).click();
+  await page.getByRole("button", { name: "Sign in with Atlassian" }).click();
   await page.getByText("Maya Okafor").click();
   await page.getByRole("button", { name: "Set up capture" }).click();
   await page.getByRole("radio", { name: /In person/ }).check();
@@ -128,7 +128,7 @@ test("in person: audio check, consent, live transcript, End", async () => {
       ? page.screenshot({ path: join(process.env.SHOTS_DIR, `desktop-${name}.png`) })
       : Promise.resolve(Buffer.alloc(0));
 
-  await page.getByRole("button", { name: "Sign in with your browser" }).click();
+  await page.getByRole("button", { name: "Sign in with Atlassian" }).click();
   await page.getByText("Maya Okafor").click();
   await page.getByRole("button", { name: "Set up capture" }).click();
   await page.getByRole("radio", { name: /In person/ }).check();

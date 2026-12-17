@@ -56,7 +56,7 @@ test("sign in, Today, briefing, settings and sign-out", async () => {
     ok: false,
   });
 
-  await page.getByRole("button", { name: "Sign in with your browser" }).click();
+  await page.getByRole("button", { name: "Sign in with Atlassian" }).click();
   await expect(page.getByText("Maya Okafor")).toBeVisible();
   await expect(page.getByText("Northwind")).toBeVisible();
   await shot("today");

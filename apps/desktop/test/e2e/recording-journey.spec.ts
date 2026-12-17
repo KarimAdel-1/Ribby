@@ -162,7 +162,7 @@ for (const file of files) {
         w?.show();
         w?.focus();
       });
-      const signIn = page.getByRole("button", { name: "Sign in with your browser" });
+      const signIn = page.getByRole("button", { name: "Sign in with Atlassian" });
       await signIn.click({ timeout: 30_000 }).catch(async () => {
         await page.reload();
         await signIn.click({ timeout: 60_000 });

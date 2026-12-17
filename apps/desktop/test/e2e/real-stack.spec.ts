@@ -151,7 +151,7 @@ test("desktop app on the real stack: sign-in, capture, upload, dashboard", async
 
   try {
     // Sign-in: the app hands over the URL; the interviewer's browser completes it.
-    await page.getByRole("button", { name: "Sign in with your browser" }).click();
+    await page.getByRole("button", { name: "Sign in with Atlassian" }).click();
     await expect
       .poll(() => readFile(urlFile, "utf8").catch(() => ""), { timeout: 30_000 })
       .toMatch(/\/desktop\/sign-in\?/);

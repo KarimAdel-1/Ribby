@@ -4,8 +4,8 @@ import { call } from "../bridge";
 import { Button, LogoMark, Notice } from "../kit";
 
 /**
- * Sign in (spec.md §16.8 screen 1, Req 1): the system browser signs the user in; the app never
- * sees the password. A revoked session lands here with a reason.
+ * Sign in (spec.md §16.8 screen 1, Req 1): the system browser signs the user in with their
+ * Atlassian account (Sign in with Atlassian, OAuth 2.0 3LO); the app never sees the password. A revoked session lands here with a reason.
  */
 export function SignIn({ revoked }: { revoked: boolean }) {
   const [waiting, setWaiting] = useState(false);
@@ -29,8 +29,8 @@ export function SignIn({ revoked }: { revoked: boolean }) {
           Sign in to Ribby
         </h1>
         <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
-          Start from Jira: open the candidate and choose Run it live. Ribby desktop opens, already
-          signed in as you.
+          Use your Atlassian account. Your browser opens Atlassian&apos;s sign-in, and your password
+          never goes through this app. Or start from Jira: open a candidate and choose Run it live.
         </p>
         <div className="mt-6 grid gap-3">
           {revoked ? (
@@ -43,7 +43,7 @@ export function SignIn({ revoked }: { revoked: boolean }) {
             </Notice>
           ) : null}
           <Button onClick={start}>
-            {waiting ? "Open the browser again" : "Sign in with your browser"}
+            {waiting ? "Open the browser again" : "Sign in with Atlassian"}
           </Button>
         </div>
       </Panel>
