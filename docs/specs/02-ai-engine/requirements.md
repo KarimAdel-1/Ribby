@@ -1,5 +1,7 @@
 # Requirements: AI Engine Foundation
 
+> **Ribby for Jira, Confluence and Rovo.** This engine runs the web app and the live copilot that **Run it live** opens from Jira. The Forge app (spec 07) calls Forge LLMs instead, under the same rules: text from CVs, pages and transcripts is data, every quote is checked against its source, and protected traits are never used. Index of all specs: [docs/specs](../README.md).
+
 ## Introduction
 
 This spec builds `packages/ai`: the shared engine every AI feature uses (interview prep, live copilot, post-interview analysis, rubric drafting, CV parsing). It contains no product workflow itself. Those come in later specs and plug into this engine.

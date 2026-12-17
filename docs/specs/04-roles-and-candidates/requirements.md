@@ -1,5 +1,7 @@
 # Requirements: Roles & Candidates (Phase 1)
 
+> **Ribby for Jira, Confluence and Rovo.** In **Ribby for Jira and Confluence** (spec 07) a role is a Confluence page, a candidate is a Jira work item with the CV attached, and the pipeline follows the work item's Jira status (spec 07 Req 2–3). Index of all specs: [docs/specs](../README.md).
+
 ## Introduction
 
 This spec covers modules M2 (roles, requirements, versioned rubrics) and M3 (candidates, CVs, applications, pipeline) and roadmap Phase 1 of `docs/product/spec.md` §12. It replaces the sample data behind the existing **Roles** and **Candidates** screens with real, tenant-isolated data, and adds the actions those screens are missing (create/edit a role, add a candidate, upload a CV, move a stage).

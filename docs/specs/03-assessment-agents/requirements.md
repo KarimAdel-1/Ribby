@@ -1,5 +1,7 @@
 # Requirements: Assessment Agents, Candidate Score and Company Policy
 
+> **Ribby for Jira, Confluence and Rovo.** The Forge app (spec 07) uses this spec's score formula unchanged (`forge/src/shared/scoring.ts`, kept equal by a test), the same human confirmation of every rating, and publishes approved reports to Confluence (spec 07 Req 7–8). Index of all specs: [docs/specs](../README.md).
+
 ## Introduction
 
 After an interview, specialised agents review it and draft everything the interviewer needs to decide quickly: which answers were right or wrong, whether the answers support the CV, a proposed rating per competency (including communication and, when required, language), the company's policy checks, a report and an explainable 0–100 score. **Every output is a draft; the interviewer and hiring team make every decision.**

@@ -1,5 +1,7 @@
 # Requirements — Phase 0: Foundation
 
+> **Ribby for Jira, Confluence and Rovo.** This spec builds the Ribby service's base. In **Ribby for Jira and Confluence** (spec 07), the Atlassian site plays the part of the workspace and Atlassian permissions decide what each person can see. This foundation still runs behind the live interview: each Forge Remote call is checked against the app's Forge Invocation Token, and each Atlassian site gets its own workspace ([forge-bridge-api.md](../../codegeist/forge-bridge-api.md)). Index of all specs: [docs/specs](../README.md).
+
 ## Introduction
 
 This spec sets up the base every later feature builds on: the monorepo, configuration, database, authentication, workspaces, members and invitations, role-based access control, tenant isolation, audit logging, private object storage, health checks, service skeletons and CI.

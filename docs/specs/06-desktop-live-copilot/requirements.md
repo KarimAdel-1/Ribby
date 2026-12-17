@@ -1,5 +1,7 @@
 # Requirements: Desktop App, Live Copilot & Practice Interviews (Phase 3)
 
+> **Ribby for Jira, Confluence and Rovo.** From Jira, **Run it live** on a candidate opens this desktop app through Forge Remote, already signed in, and the transcript comes back to Jira for review (spec 07 Req 11). Index of all specs: [docs/specs](../README.md).
+
 **Revision history:** Rev 2 (15 Nov 2026): review fixes (an internal review) and owner additions FR-521–524, M17. Rev 1 written by a planning run. Rev 2.1 (15 Nov 2026): aligned with spec 05 rev 2 (rows A2–A7 of the spec 05 review).
 
 ## Introduction

@@ -1,5 +1,7 @@
 # Requirements: Interview Prep (Phase 2)
 
+> **Ribby for Jira, Confluence and Rovo.** The Forge app (spec 07) prepares interviews the same way on Forge LLMs, and adds the hiring team's recent Jira work, Confluence pages and Teamwork Graph teams as sources a question can cite (spec 07 Req 4–5). Index of all specs: [docs/specs](../README.md).
+
 **Revision history:** Rev 2 (15 Nov 2026): review fixes (an internal review), aligned with spec 06 rev 2. Rev 1 written by a planning run.
 
 ## Introduction
