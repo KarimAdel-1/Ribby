@@ -49,8 +49,14 @@ export const IPC_INVOKE = {
    * app's own window through the OS capture API, and turns it off again until the live window.
    */
   "capture:protectionCheck": z.strictObject({}),
-  /** Opens the interview in the web dashboard in the system browser (End & sync). */
-  "window:openDashboard": z.strictObject({ interviewId: uuid }),
+  /**
+   * After End & sync: opens the candidate's Jira work item (from the briefing) in the system
+   * browser, or the interview in the web dashboard when it didn't come from Jira.
+   */
+  "window:openDashboard": z.strictObject({
+    interviewId: uuid,
+    jiraUrl: z.url({ protocol: /^https$/ }).optional(),
+  }),
   /** Live actions forwarded to the realtime socket by main (a subset of client messages). */
   "copilot:send": z.strictObject({
     message: ClientMessage.refine((m) =>

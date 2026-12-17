@@ -19,6 +19,7 @@ import {
   listMediaAssets,
   liveMinutesThisMonth,
   listCompetencies,
+  listIssueLinks,
   listRequirements,
   recordAudit,
   recordChunks,
@@ -153,6 +154,17 @@ async function requireAssigned(scope: Scope, role: Role, interviewId: string) {
   return interview;
 }
 
+/** The candidate's Jira work item, if the application came from Ribby in Jira (https only). */
+function jiraUrlOf(links: { url: string }[]): string | null {
+  const url = links[0]?.url;
+  if (!url) return null;
+  try {
+    return new URL(url).protocol === "https:" ? url : null;
+  } catch {
+    return null;
+  }
+}
+
 export async function getBriefing(
   scope: Scope,
   role: Role,
@@ -197,6 +209,9 @@ export async function getBriefing(
       scheduledAt: interview.scheduledAt.toISOString(),
       plannedDurationMin: interview.plannedDurationMin,
       roundLabel: view?.roundLabel ?? interview.roundType,
+      jiraUrl: jiraUrlOf(
+        await listIssueLinks(scope, { applicationIds: [interview.applicationId] }),
+      ),
     },
     candidate: {
       name: view?.candidateName ?? "Candidate",

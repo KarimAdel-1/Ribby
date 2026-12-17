@@ -67,6 +67,7 @@ import * as publishRoute from "@/app/api/atlassian/v1/roles/[pageId]/rubric/publ
 import * as teamRoute from "@/app/api/atlassian/v1/roles/[pageId]/team-context/route";
 import * as roleSyncRoute from "@/app/api/atlassian/v1/roles/sync/route";
 import type { RouteHandler } from "@/server/api/with-api";
+import { getBriefing } from "@/server/services/live-sessions";
 import { call } from "./helpers";
 import { CLAIM_FACT_ID, CV_TEXT, PROFILE_DATA } from "./interview-fixtures";
 
@@ -732,6 +733,11 @@ describe("rubric from Confluence, team context in prep, review in Jira", () => {
     expect(scheduled.status).toBe(200);
     interviewId = scheduled.body.interviewId;
     expect(scheduled.body.desktopUrl).toBe(`ribby://interview/${interviewId}?workspace=${ws}`);
+    // Ribby desktop's briefing links back to the candidate's work item ("Open in Jira").
+    const briefing = await withWorkspace(app.db, { workspaceId: ws, userId: ownerId }, (s) =>
+      getBriefing(s, "owner", interviewId),
+    );
+    expect(briefing.interview.jiraUrl).toBe(`https://${S.host}/browse/HIRE-900`);
 
     const params = { issueId: "900" };
     const available = await bridge(prepareRoute.GET, S, { params });

@@ -189,6 +189,11 @@ export const BriefingView = z.strictObject({
     scheduledAt: z.iso.datetime(),
     plannedDurationMin: z.int(),
     roundLabel: z.string(),
+    /** The candidate's Jira work item, when the interview came from Ribby in Jira. */
+    jiraUrl: z
+      .url({ protocol: /^https$/ })
+      .nullable()
+      .optional(),
   }),
   candidate: z.strictObject({
     name: z.string(),

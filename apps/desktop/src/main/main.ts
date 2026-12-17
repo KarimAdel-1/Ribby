@@ -413,7 +413,12 @@ function registerIpc() {
       win?.setAlwaysOnTop(onTop, "floating");
       return { onTop };
     },
-    "window:openDashboard": async ({ interviewId }) => {
+    "window:openDashboard": async ({ interviewId, jiraUrl }) => {
+      // From Jira: back to the candidate's work item, where the review continues.
+      if (jiraUrl) {
+        await shell.openExternal(jiraUrl);
+        return { opened: true };
+      }
       const state = await controller.state();
       const ws = state.signedIn
         ? state.workspaces.find((w) => w.workspaceId === state.workspaceId)

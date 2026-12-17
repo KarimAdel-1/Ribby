@@ -90,12 +90,13 @@ export function EndSync({
       <div className="mt-6 flex flex-wrap gap-2">
         <Button
           onClick={() =>
-            void call("window:openDashboard", { interviewId: briefing.interview.id }).catch(
-              () => undefined,
-            )
+            void call("window:openDashboard", {
+              interviewId: briefing.interview.id,
+              ...(briefing.interview.jiraUrl ? { jiraUrl: briefing.interview.jiraUrl } : {}),
+            }).catch(() => undefined)
           }
         >
-          Open in dashboard
+          {briefing.interview.jiraUrl ? "Open in Jira" : "Open in dashboard"}
         </Button>
         <Button variant="secondary" onClick={onDone}>
           Back to interviews
