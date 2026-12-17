@@ -96,7 +96,8 @@ async function upload(
     ),
   );
   for (const [idx, p] of parts.entries()) {
-    const body = idx === tamper ? new Uint8Array(p.byteLength).fill(7) : p;
+    // A tampered chunk flips every bit, so it never equals the real bytes (a fixed fill could).
+    const body = idx === tamper ? p.map((byte) => byte ^ 0xff) : p;
     await storage.putObject(
       { workspaceId: W.workspaceId },
       { key: `${prefix}/c${idx}`, body, contentType: "audio/webm" },
