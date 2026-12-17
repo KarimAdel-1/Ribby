@@ -180,8 +180,17 @@ from or adds to the contract above:
     for people to confirm each rating (ADR-030); approving freezes the review.
   - Hiring managers see nothing here until a report is approved, as in the web app.
   - Every success returns the assessment view again.
-- **Web links.** Users created for Atlassian accounts have no Ribby password; `links.ribby` opens
-  the web app, which needs a Ribby sign-in. Ribby has no one-time web sign-in link to reuse: the
-  desktop code exchange (`/api/v1/desktop/auth/exchange`) needs the desktop app's PKCE verifier
-  and returns a bearer token for the app, not a browser session. The steps above can all be done
-  from Jira and Confluence instead.
+- **Web links.** Users created for Atlassian accounts have no Ribby password, and in production
+  (`RIBBY_JIRA_ONLY=true`) the web app redirects to `/jira`, so `links.ribby` isn't shown in Jira.
+  Every step above is done from Jira and Confluence.
+- **Signing in Ribby desktop.** Two ways, both ending in the same desktop code exchange
+  (`/api/v1/desktop/auth/exchange`, PKCE, single use, 60 s):
+  - **Run it live** (`POST /candidates/:issueId/live`) mints the code for the person who clicked
+    and puts it, with its verifier, in the `ribby://` link.
+  - **Sign in with Atlassian** in the app: `/desktop/sign-in` redirects to
+    `/desktop/atlassian/start`, which seals the app's PKCE challenge and state in a 10-minute
+    HMAC cookie and sends the browser to Atlassian's consent screen (OAuth 2.0 3LO, `read:me`).
+    `/desktop/atlassian/callback` exchanges the code on the server, reads `/me`, maps the account
+    to the same Ribby user this bridge creates (`atlassian:<accountId>`), and returns the code
+    through `ribby://auth`. An account that never opened Ribby in Jira is asked to do that first.
+    The Atlassian token is used once and not stored.

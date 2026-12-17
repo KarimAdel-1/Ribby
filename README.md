@@ -114,18 +114,20 @@ flowchart LR
 | Live           | Electron desktop app, WebSocket realtime server, streaming speech-to-text, SeaweedFS (S3 API) for encrypted uploads |
 | Repo & quality | pnpm + Turborepo, TypeScript strict, Vitest (unit, integration on real PostgreSQL, property tests), Playwright      |
 
-## The Ribby web app and desktop app
+## Ribby desktop and the Ribby service
 
-The Ribby service also has its own web app, with the same design as the Jira app: the same flow for teams that don't use Jira, plus practice interviews with a simulated candidate. Ribby desktop runs beside any video call or in the room, with a consent gate, separate mic and system-audio channels, and a window hidden from screen sharing where the system allows it.
+People use Ribby in Jira, Confluence and Rovo; there is no Ribby account to create. The one part that runs outside Atlassian is the live interview. **Run it live** on a candidate opens Ribby desktop beside any video call or in the room, already signed in as the person who clicked. Opened on its own, the app signs in with the person's Atlassian account (**Sign in with Atlassian**, OAuth 2.0 3LO, `read:me` only). It has a consent gate, separate mic and system-audio channels, and a window hidden from screen sharing where the system allows it. When the interview ends, the transcript comes back to the candidate's work item for review.
+
+The Ribby service behind it (Next.js, PostgreSQL, a worker and a realtime server) started as a standalone web app, which is still in this repository. In production (`RIBBY_JIRA_ONLY=true`, the default) its web pages redirect to Jira; only the public site, the Forge Remote API and the desktop app's endpoints stay open.
 
 <table>
   <tr>
-    <td width="50%"><img src="docs/media/app-dashboard.png" alt="Ribby web app: dashboard" /></td>
-    <td width="50%"><img src="docs/media/app-report-review.png" alt="Reports drafted from interviews" /></td>
+    <td width="50%"><img src="docs/media/spec-06-desktop-sign-in.png" alt="Ribby desktop: Sign in with Atlassian" /></td>
+    <td width="50%"><img src="docs/media/spec-06-desktop-briefing.png" alt="Ribby desktop: the candidate's briefing and question plan" /></td>
   </tr>
   <tr>
-    <td><img src="docs/media/app-candidate.png" alt="Candidate profile: stage track, CV against requirements" /></td>
     <td><img src="docs/media/spec-06-desktop-live-fixture.png" alt="Ribby desktop: live transcript, suggestions, coverage" /></td>
+    <td><img src="docs/media/spec-06-desktop-compact.png" alt="Ribby desktop: compact window beside the call" /></td>
   </tr>
 </table>
 
@@ -139,9 +141,9 @@ The Ribby service also has its own web app, with the same design as the Jira app
 | **Ratings & reports**      | Proposed levels with quotes, human confirmation, explainable score, approval, PDF and Confluence publishing | ✅ Built                      |
 | **Comparison**             | 2–5 candidates on the same rubric, differences only, no winner                                              | ✅ Built                      |
 | **Live copilot**           | Live transcript, coverage, cited follow-up suggestions, safety filter on every suggestion                   | ✅ Built · 🔧 final checks    |
-| **Practice interview**     | A voice interview with a simulated candidate, with the same copilot beside it                               | ✅ Built (web app)            |
-| **Desktop app (Electron)** | Consent gate, capture, live copilot, encrypted upload; Windows installer                                    | ✅ Built · 🔧 publishing next |
-| **Workspaces & access**    | Multi-tenant workspaces, roles and permissions, invitations, audit log (web app)                            | ✅ Built                      |
+| **Practice interview**     | A voice interview with a simulated candidate, with the same copilot beside it                               | ✅ Built (standalone web app) |
+| **Desktop app (Electron)** | Run it live from Jira, Sign in with Atlassian, consent gate, capture, live copilot, encrypted upload        | ✅ Built · 🔧 publishing next |
+| **Workspaces & access**    | One workspace per Atlassian site, roles from the Jira bridge, row-level security, audit log                 | ✅ Built                      |
 
 ## Getting started
 

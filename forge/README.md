@@ -62,7 +62,8 @@ Everything except the live interview runs on Atlassian:
 - **The one exception, the live interview:** "Run it live" calls the Ribby service through Forge
   Remote (`remotes: ribby`, a signed Forge Invocation Token, `src/backend/live.ts`). The service
   opens Ribby desktop through a `ribby://` link, already signed in as the person who clicked.
-  Audio is captured and transcribed beside the call, and the transcript comes back to the Review
+  Opened on its own, the app signs in with the person's Atlassian account (**Sign in with
+  Atlassian**, OAuth 2.0 3LO with `read:me` only); there are no Ribby passwords. Audio is captured and transcribed beside the call, and the transcript comes back to the Review
   step. See [`docs/codegeist/forge-bridge-api.md`](../docs/codegeist/forge-bridge-api.md).
 
 ![The live interview](../docs/media/live-interview.png)

@@ -78,6 +78,7 @@ For Codegeist 2026 it was rebuilt on Forge as an Atlassian app (spec 07, Decembe
 - data moved to Forge SQL, and the AI steps to Forge LLMs on async events;
 - the Rovo agent and the MCP tools were added;
 - Jira, Confluence and Teamwork Graph context now grounds the questions;
-- **Run it live** reaches the desktop app through Forge Remote.
+- **Run it live** reaches the desktop app through Forge Remote, and the desktop app signs in with the person's Atlassian account;
+- the Ribby service's own web app redirects to Jira in production: people use Ribby in Jira, Confluence and Rovo.
 
 The commit history shows both stages.
