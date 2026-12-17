@@ -128,6 +128,17 @@ export const atlassianEnv = z.object({
   ATLASSIAN_FORGE_APP_ID: z.string().min(1).optional(),
   /** Local and test only: lets `x-ribby-dev-*` headers stand in for the Forge token. */
   ATLASSIAN_BRIDGE_DEV_SECRET: z.string().min(16, "must be at least 16 characters").optional(),
+  /**
+   * "Sign in with Atlassian" for Ribby desktop: an OAuth 2.0 (3LO) app from the developer console
+   * with the User identity API (`read:me`) and the callback `<APP_URL>/desktop/atlassian/callback`.
+   * Unset: the desktop's sign-in button explains that Run it live in Jira signs it in instead.
+   */
+  ATLASSIAN_OAUTH_CLIENT_ID: z.string().min(1).optional(),
+  ATLASSIAN_OAUTH_CLIENT_SECRET: z.string().min(1).optional(),
+  /** Where Atlassian's authorize and token endpoints live; tests point it at a stub. */
+  ATLASSIAN_AUTH_URL: url.default("https://auth.atlassian.com"),
+  /** Where the identity API (`/me`) lives; tests point it at a stub. */
+  ATLASSIAN_API_URL: url.default("https://api.atlassian.com"),
 });
 
 export const webEnv = baseEnv

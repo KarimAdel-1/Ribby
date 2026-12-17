@@ -12,10 +12,18 @@ afterEach(() => vi.unstubAllEnvs());
 describe("proxy", () => {
   it("sends the web app and account pages to /jira when Ribby is Jira only", () => {
     vi.stubEnv("RIBBY_JIRA_ONLY", "true");
-    for (const path of ["/app", "/app/northwind", "/sign-in", "/sign-up", "/desktop/sign-in"]) {
+    for (const path of ["/app", "/app/northwind", "/sign-in", "/sign-up"]) {
       const res = proxy(req(path, "ii.session_token=x"));
       expect(res.headers.get("location")).toBe("https://ribby.test/jira");
     }
+  });
+
+  it("sends Ribby desktop's sign-in to Sign in with Atlassian, keeping its PKCE parameters", () => {
+    vi.stubEnv("RIBBY_JIRA_ONLY", "true");
+    const res = proxy(req("/desktop/sign-in?challenge=c&state=s"));
+    expect(res.headers.get("location")).toBe(
+      "https://ribby.test/desktop/atlassian/start?challenge=c&state=s",
+    );
   });
 
   it("otherwise sends signed-out visitors of /app to sign-in, and lets the rest through", () => {

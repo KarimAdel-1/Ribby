@@ -1537,7 +1537,8 @@
     "assistant": "Demander à Copilot",
     "interviewReview": "Bilan de l’entretien",
     "practiceReview": "Bilan de l’entraînement",
-    "desktopSignIn": "Se connecter à l’application de bureau"
+    "desktopSignIn": "Se connecter à l’application de bureau",
+    "desktopAtlassian": "Se connecter avec Atlassian"
   },
   "a11y": {
     "breadcrumb": "Fil d’Ariane",
@@ -1549,6 +1550,24 @@
     "opening": "Ouverture de l’application Ribby…",
     "body": "Connecté en tant que {email}. Si rien ne se passe, ouvrez l’application avec le bouton ci-dessous. Le lien fonctionne une fois, pendant une minute.",
     "open": "Ouvrir Ribby"
+  },
+  "desktopAtlassian": {
+    "notConfiguredTitle": "Connectez-vous depuis Jira",
+    "notConfiguredBody": "La connexion avec Atlassian n’est pas encore configurée sur ce serveur. Dans Jira, ouvrez un candidat et choisissez Run it live : Ribby Desktop s’ouvre, déjà connecté.",
+    "invalidTitle": "Ce lien de connexion n’est pas valide",
+    "invalidBody": "Recommencez la connexion depuis Ribby Desktop.",
+    "expiredTitle": "La connexion a pris trop de temps",
+    "expiredBody": "Recommencez depuis Ribby Desktop. Les liens de connexion sont valables dix minutes.",
+    "deniedTitle": "Connexion annulée",
+    "deniedBody": "Atlassian n’a pas confirmé la connexion. Recommencez depuis Ribby Desktop quand vous le souhaitez.",
+    "failedTitle": "Atlassian ne répond pas",
+    "failedBody": "Nous n’avons pas pu confirmer votre compte Atlassian. Réessayez dans un instant.",
+    "noWorkspaceTitle": "Ouvrez d’abord Ribby dans Jira",
+    "noWorkspaceBody": "Votre compte Atlassian n’est pas encore relié à Ribby. Ouvrez une fois Apps → Ribby dans Jira, puis reconnectez-vous.",
+    "opening": "Ouverture de Ribby Desktop…",
+    "body": "Connecté en tant que {name} avec votre compte Atlassian. Si rien ne se passe, ouvrez l’app avec le bouton ci-dessous. Le lien fonctionne une fois, pendant une minute.",
+    "open": "Ouvrir Ribby",
+    "someone": "votre compte Atlassian"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "Connectez-vous pour continuer.",

@@ -1537,7 +1537,8 @@
     "assistant": "Ask Copilot",
     "interviewReview": "Interview review",
     "practiceReview": "Practice review",
-    "desktopSignIn": "Sign in to the desktop app"
+    "desktopSignIn": "Sign in to the desktop app",
+    "desktopAtlassian": "Sign in with Atlassian"
   },
   "a11y": {
     "breadcrumb": "Breadcrumb",
@@ -1549,6 +1550,24 @@
     "opening": "Opening the Ribby app…",
     "body": "Signed in as {email}. If nothing happens, open the app with the button below. The link works once, for one minute.",
     "open": "Open Ribby"
+  },
+  "desktopAtlassian": {
+    "notConfiguredTitle": "Sign in from Jira",
+    "notConfiguredBody": "Sign in with Atlassian isn’t set up on this server yet. In Jira, open a candidate and choose Run it live: Ribby desktop opens, already signed in.",
+    "invalidTitle": "This sign-in link isn’t valid",
+    "invalidBody": "Start signing in again from Ribby desktop.",
+    "expiredTitle": "This sign-in took too long",
+    "expiredBody": "Start again from Ribby desktop. Sign-in links work for ten minutes.",
+    "deniedTitle": "Sign-in was cancelled",
+    "deniedBody": "Atlassian didn’t confirm the sign-in. Start again from Ribby desktop when you’re ready.",
+    "failedTitle": "Atlassian didn’t answer",
+    "failedBody": "We couldn’t confirm your Atlassian account. Try again in a moment.",
+    "noWorkspaceTitle": "Open Ribby in Jira first",
+    "noWorkspaceBody": "Your Atlassian account isn’t connected to Ribby yet. Open Apps → Ribby in Jira once, then sign in again.",
+    "opening": "Opening Ribby desktop…",
+    "body": "Signed in as {name} with your Atlassian account. If nothing happens, open the app with the button below. The link works once, for one minute.",
+    "open": "Open Ribby",
+    "someone": "your Atlassian account"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "Sign in to continue.",

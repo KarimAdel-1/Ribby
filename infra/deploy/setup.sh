@@ -22,6 +22,10 @@ ACME_EMAIL=$ACME_EMAIL
 CONTACT_EMAIL=$ACME_EMAIL
 # The Forge app's installation link (developer console -> Distribution), for "Install in Jira".
 JIRA_INSTALL_URL=
+# Sign in with Atlassian for Ribby desktop: an OAuth 2.0 (3LO) app in the developer console with
+# the User identity API (read:me) and the callback https://$DOMAIN/desktop/atlassian/callback.
+ATLASSIAN_OAUTH_CLIENT_ID=
+ATLASSIAN_OAUTH_CLIENT_SECRET=
 
 # Generated secrets (change only before the first start).
 POSTGRES_PASSWORD=$(secret)

@@ -28,6 +28,9 @@ x-app: &app
     NEXT_PUBLIC_JIRA_INSTALL_URL: ${JIRA_INSTALL_URL:-}
     # Ribby is used in Jira: the web app and its account pages redirect to /jira (src/proxy.ts).
     RIBBY_JIRA_ONLY: ${RIBBY_JIRA_ONLY:-true}
+    # Sign in with Atlassian for Ribby desktop (an OAuth 2.0 3LO app; see .env.example).
+    ATLASSIAN_OAUTH_CLIENT_ID: ${ATLASSIAN_OAUTH_CLIENT_ID:-}
+    ATLASSIAN_OAUTH_CLIENT_SECRET: ${ATLASSIAN_OAUTH_CLIENT_SECRET:-}
     DATABASE_URL: postgres://app_user:${APP_USER_PASSWORD}@postgres:5432/interview_intelligence
     DATABASE_MIGRATION_URL: postgres://app_migrator:${APP_MIGRATOR_PASSWORD}@postgres:5432/interview_intelligence
     OBJECT_STORAGE_ENDPOINT: http://seaweedfs:8333

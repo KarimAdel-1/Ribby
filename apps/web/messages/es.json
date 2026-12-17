@@ -1537,7 +1537,8 @@
     "assistant": "Preguntar a Copilot",
     "interviewReview": "Revisión de la entrevista",
     "practiceReview": "Revisión de la práctica",
-    "desktopSignIn": "Iniciar sesión en la aplicación de escritorio"
+    "desktopSignIn": "Iniciar sesión en la aplicación de escritorio",
+    "desktopAtlassian": "Iniciar sesión con Atlassian"
   },
   "a11y": {
     "breadcrumb": "Ruta de navegación",
@@ -1549,6 +1550,24 @@
     "opening": "Abriendo la aplicación Ribby…",
     "body": "Sesión iniciada como {email}. Si no pasa nada, abre la aplicación con el botón de abajo. El enlace funciona una vez, durante un minuto.",
     "open": "Abrir Ribby"
+  },
+  "desktopAtlassian": {
+    "notConfiguredTitle": "Inicia sesión desde Jira",
+    "notConfiguredBody": "El inicio de sesión con Atlassian aún no está configurado en este servidor. En Jira, abre un candidato y elige Run it live: Ribby Desktop se abre con la sesión ya iniciada.",
+    "invalidTitle": "Este enlace de inicio de sesión no es válido",
+    "invalidBody": "Vuelve a iniciar sesión desde Ribby Desktop.",
+    "expiredTitle": "El inicio de sesión tardó demasiado",
+    "expiredBody": "Empieza de nuevo desde Ribby Desktop. Los enlaces funcionan durante diez minutos.",
+    "deniedTitle": "Inicio de sesión cancelado",
+    "deniedBody": "Atlassian no confirmó el inicio de sesión. Empieza de nuevo desde Ribby Desktop cuando quieras.",
+    "failedTitle": "Atlassian no respondió",
+    "failedBody": "No pudimos confirmar tu cuenta de Atlassian. Inténtalo de nuevo en un momento.",
+    "noWorkspaceTitle": "Abre Ribby en Jira primero",
+    "noWorkspaceBody": "Tu cuenta de Atlassian aún no está conectada a Ribby. Abre Apps → Ribby en Jira una vez y vuelve a iniciar sesión.",
+    "opening": "Abriendo Ribby Desktop…",
+    "body": "Sesión iniciada como {name} con tu cuenta de Atlassian. Si no pasa nada, abre la app con el botón de abajo. El enlace funciona una vez, durante un minuto.",
+    "open": "Abrir Ribby",
+    "someone": "tu cuenta de Atlassian"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "Inicia sesión para continuar.",

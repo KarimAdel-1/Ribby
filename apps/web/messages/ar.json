@@ -1537,7 +1537,8 @@
     "assistant": "اسأل Copilot",
     "interviewReview": "مراجعة المقابلة",
     "practiceReview": "مراجعة التدريب",
-    "desktopSignIn": "تسجيل الدخول إلى تطبيق سطح المكتب"
+    "desktopSignIn": "تسجيل الدخول إلى تطبيق سطح المكتب",
+    "desktopAtlassian": "تسجيل الدخول باستخدام Atlassian"
   },
   "a11y": {
     "breadcrumb": "مسار التنقل",
@@ -1549,6 +1550,24 @@
     "opening": "جارٍ فتح تطبيق Ribby…",
     "body": "تم تسجيل الدخول باسم {email}. إن لم يحدث شيء، افتح التطبيق بالزر أدناه. يعمل الرابط مرة واحدة لمدة دقيقة.",
     "open": "افتح Ribby"
+  },
+  "desktopAtlassian": {
+    "notConfiguredTitle": "سجّل الدخول من Jira",
+    "notConfiguredBody": "لم يتم إعداد تسجيل الدخول باستخدام Atlassian على هذا الخادم بعد. في Jira، افتح مرشحًا واختر Run it live: سيفتح Ribby Desktop وأنت مسجّل الدخول.",
+    "invalidTitle": "رابط تسجيل الدخول هذا غير صالح",
+    "invalidBody": "ابدأ تسجيل الدخول مجددًا من Ribby Desktop.",
+    "expiredTitle": "استغرق تسجيل الدخول وقتًا طويلًا",
+    "expiredBody": "ابدأ مجددًا من Ribby Desktop. روابط تسجيل الدخول صالحة لمدة عشر دقائق.",
+    "deniedTitle": "تم إلغاء تسجيل الدخول",
+    "deniedBody": "لم يؤكد Atlassian تسجيل الدخول. ابدأ مجددًا من Ribby Desktop عندما تكون جاهزًا.",
+    "failedTitle": "لم يستجب Atlassian",
+    "failedBody": "تعذّر تأكيد حسابك في Atlassian. حاول مرة أخرى بعد قليل.",
+    "noWorkspaceTitle": "افتح Ribby في Jira أولًا",
+    "noWorkspaceBody": "حسابك في Atlassian غير مرتبط بـ Ribby بعد. افتح Apps ← Ribby في Jira مرة واحدة، ثم سجّل الدخول مجددًا.",
+    "opening": "جارٍ فتح Ribby Desktop…",
+    "body": "تم تسجيل الدخول باسم {name} بحساب Atlassian. إذا لم يحدث شيء، افتح التطبيق بالزر أدناه. يعمل الرابط مرة واحدة لمدة دقيقة.",
+    "open": "فتح Ribby",
+    "someone": "حسابك في Atlassian"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "سجّل الدخول للمتابعة.",

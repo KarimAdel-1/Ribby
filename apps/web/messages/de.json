@@ -1537,7 +1537,8 @@
     "assistant": "Copilot fragen",
     "interviewReview": "Interview-Auswertung",
     "practiceReview": "Übungs-Auswertung",
-    "desktopSignIn": "Bei der Desktop-App anmelden"
+    "desktopSignIn": "Bei der Desktop-App anmelden",
+    "desktopAtlassian": "Mit Atlassian anmelden"
   },
   "a11y": {
     "breadcrumb": "Brotkrumen-Navigation",
@@ -1549,6 +1550,24 @@
     "opening": "Die Ribby-App wird geöffnet …",
     "body": "Angemeldet als {email}. Wenn nichts passiert, öffne die App mit der Schaltfläche unten. Der Link funktioniert einmal, eine Minute lang.",
     "open": "Ribby öffnen"
+  },
+  "desktopAtlassian": {
+    "notConfiguredTitle": "Über Jira anmelden",
+    "notConfiguredBody": "Die Anmeldung mit Atlassian ist auf diesem Server noch nicht eingerichtet. Öffne in Jira einen Kandidaten und wähle „Run it live“: Ribby Desktop öffnet sich bereits angemeldet.",
+    "invalidTitle": "Dieser Anmeldelink ist ungültig",
+    "invalidBody": "Starte die Anmeldung erneut in Ribby Desktop.",
+    "expiredTitle": "Die Anmeldung hat zu lange gedauert",
+    "expiredBody": "Starte erneut in Ribby Desktop. Anmeldelinks gelten zehn Minuten.",
+    "deniedTitle": "Anmeldung abgebrochen",
+    "deniedBody": "Atlassian hat die Anmeldung nicht bestätigt. Starte erneut in Ribby Desktop, wenn du bereit bist.",
+    "failedTitle": "Atlassian antwortet nicht",
+    "failedBody": "Wir konnten dein Atlassian-Konto nicht bestätigen. Versuche es gleich noch einmal.",
+    "noWorkspaceTitle": "Öffne Ribby zuerst in Jira",
+    "noWorkspaceBody": "Dein Atlassian-Konto ist noch nicht mit Ribby verbunden. Öffne einmal Apps → Ribby in Jira und melde dich dann erneut an.",
+    "opening": "Ribby Desktop wird geöffnet…",
+    "body": "Angemeldet als {name} mit deinem Atlassian-Konto. Falls nichts passiert, öffne die App mit der Schaltfläche unten. Der Link funktioniert einmal, für eine Minute.",
+    "open": "Ribby öffnen",
+    "someone": "dein Atlassian-Konto"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "Melde dich an, um fortzufahren.",

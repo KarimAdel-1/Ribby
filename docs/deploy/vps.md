@@ -46,6 +46,9 @@ The script writes `infra/deploy/.env.production` with fresh random passwords and
 - `RESEND_API_KEY`, and `EMAIL_FROM` with a sender on your verified domain.
 - `OPENAI_API_KEY` and every `LLM_*`, `STT_*` and `TTS_*` value, copied from your local `.env`.
 - If this server handles Ribby's Forge Remote requests, set `ATLASSIAN_FORGE_APP_ID` to the full `app.id` from `forge/manifest.yml`. The web container uses it to verify the Forge Invocation Token.
+- `JIRA_INSTALL_URL`: the Forge installation link (developer console → Distribution), used by every **Install in Jira** button on the public site.
+- **Sign in with Atlassian** for Ribby desktop: in the [developer console](https://developer.atlassian.com/console/myapps/), create an OAuth 2.0 integration, add the **User identity API** (`read:me`), and set its callback URL to `https://<your domain>/desktop/atlassian/callback`. Put its client ID and secret in `ATLASSIAN_OAUTH_CLIENT_ID` and `ATLASSIAN_OAUTH_CLIENT_SECRET`. Without them, Run it live in Jira still signs the desktop app in; its own sign-in button then explains that.
+- `RIBBY_JIRA_ONLY` defaults to `true`: the web app and its account pages redirect to `/jira`, because Ribby is used in Jira. Set it to `false` only to use the standalone web app.
 - `SEED_DEMO=1` keeps the demo workspace and the judge account. `DEMO_PASSWORD` is their password; the script generated one, so change it to whatever you'll give the judges (12 characters or more).
 - `DEMO_EVALUATORS` (optional) gives named people their own login and demo workspace: `DEMO_EVALUATORS="First Last,First Last"`. Each signs in as `<first name>@ribby.demo` with `DEMO_PASSWORD`. Keep the names on the server, not in the repository.
 
