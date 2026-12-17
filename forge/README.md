@@ -12,6 +12,9 @@ publishes back to Confluence.
 > the CV, the role or the team's work, or says there isn't enough evidence. The score is computed in
 > code from ratings a person confirmed, and "not assessed" is never a zero.
 
+Spec (requirements, design, tasks): [docs/specs/07-forge-atlassian-app](../docs/specs/07-forge-atlassian-app/requirements.md).
+Every Atlassian feature used, with links to the code: [docs/codegeist/README.md](../docs/codegeist/README.md).
+
 ## Why it belongs in Atlassian
 
 Generic recruiting tools see a CV and a job ad. They don't know the team. Ribby reads the hiring
@@ -28,7 +31,7 @@ team's real context — its recent Jira work, its Confluence pages, the people a
 | Where           | Module                                            | What it does                                                                                                                             |
 | --------------- | ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
 | Jira            | `jira:globalPage` **Ribby**                       | The whole app under Apps → Ribby: dashboard, candidates, roles, interviews and reports, with the same design as the web app              |
-| Jira work item  | `jira:issuePanel` **Ribby interview copilot**     | The candidate's five steps: Role → Prepare (CV vs requirements, claims to verify, cited questions) → Interview → Review → Report         |
+| Jira work item  | `jira:issuePanel` **Ribby interview copilot**     | Link the role, see the step, score and report status, then open the five steps: Role → Prepare → Interview → Review → Report             |
 | Jira automation | `trigger` on created/updated work items           | New candidate or new CV → synced; status change → stage move (a person moved it; the AI never does)                                      |
 | Jira settings   | `jira:adminPage` **Ribby** (Get started)          | Connect the site (no separate sign-up), choose the hiring project, optional Teamwork Graph query, a fictional demo scenario              |
 | Confluence page | `confluence:contentAction` **Use as Ribby role**  | The job description becomes the rubric; choose the team's Jira project and space for context                                             |
@@ -50,7 +53,7 @@ Everything except the live interview runs on Atlassian:
 - **UI:** one Custom UI build (`ui/`, React 19, Vite, Tailwind 4) serves every module; the module
   type picks the screen.
 - **Data:** Forge SQL (`sql`, migrations run on install and upgrade through a queue). Forge KVS keeps
-  only the app settings. Candidates stay Jira work items; roles stay Confluence pages.
+  the app settings and small markers (demo and live interview). Candidates stay Jira work items; roles stay Confluence pages.
 - **AI:** Forge LLMs (`llm`), run as async jobs (`consumer` queue `ribby-jobs`), so long steps don't
   hit the resolver time limit. The prompts ask for citations, and code checks every quote against
   its source before it is shown.
@@ -114,18 +117,16 @@ It runs on the mock bridge in `ui/dev/mock-bridge.ts` with fictional data.
 1. In Jira administration, open **Ribby → Get started** and connect the site. Choose a dedicated
    Jira project and enter a Confluence parent page you can edit under **Try a fictional hiring
    scenario**. Confirm the project is for fictional data and create the demo.
-2. Review and publish the drafted rubric. Open the first fictional candidate, then open **Ribby
-   interview copilot**. Prepare an interview and inspect the CV and team source excerpts behind
+2. Review and publish the drafted rubric. Open the first fictional candidate's work item and choose
+   **Open in Ribby** in the **Ribby interview copilot** panel. Prepare an interview and inspect the CV and team source excerpts behind
    its questions.
-3. In the sample Confluence decision, change one constraint used by the question, refresh the role
-   context, and request a question revision from Jira. Review the old and proposed excerpts.
-   Apply or dismiss the proposal while the round is still scheduled.
-4. Expand the browser sample interview for the seeded Jira candidate. Run the assessment, review
+3. In the sample Confluence decision, change one constraint a question cites and choose **Refresh
+   team context** on the Ribby role card. The candidate's plan now says the team's work changed since it was
+   written; choose **Regenerate** to use the current context.
+4. On the Interview step, open the **Fictional sample interview** for the seeded candidate. Run the assessment, review
    transcript evidence, confirm or revise the ratings, and approve before publishing to the role
    in Confluence. Editing and assessing the sample again creates a separate interview.
-5. To explore a gap in the assessment, schedule another round and use **Prepare follow-up
-   questions** on an unassessed competency in the prior scorecard.
-6. If Rovo is available on your site, ask **Ribby Hiring Copilot** which candidate claim you should
+5. If Rovo is available on your site, ask **Ribby Hiring Copilot** which candidate claim you should
    verify and why it matters for the role. Inspect the linked evidence.
 
 For a larger CLI fixture, see `scripts/seed-demo-site.ts`. It creates the fictional Northwind role,
