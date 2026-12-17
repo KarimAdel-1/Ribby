@@ -3,9 +3,16 @@ export const site = {
   name: "Ribby",
   tagline: "Interview for the work your team actually does.",
   description:
-    "Ribby prepares every interview from the CV, the role, and the team's work, suggests the next best question while you talk, and turns the conversation into an evidence-backed scorecard, with people making every decision.",
-  /** Set NEXT_PUBLIC_CONTACT_EMAIL to show a contact address. Unset: the contact page offers sign-up instead. */
+    "Ribby is an interview copilot for Jira, Confluence and Rovo. It prepares every interview from the CV, the Confluence role page and the team's real Jira work, and turns the conversation into an evidence-backed scorecard, with people making every decision.",
+  /** Set NEXT_PUBLIC_CONTACT_EMAIL to show a contact address. Unset: the contact page points to the repository instead. */
   contactEmail: process.env.NEXT_PUBLIC_CONTACT_EMAIL || null,
+  /**
+   * Where "Install in Jira" goes: the Forge app's installation link (developer console →
+   * Distribution). Unset: the /jira page, which explains how to get Ribby in Jira.
+   */
+  installUrl: process.env.NEXT_PUBLIC_JIRA_INSTALL_URL || "/jira",
+  /** Public source code. */
+  repoUrl: "https://github.com/KarimAdel-1/Ribby",
 };
 
 export const marketingNav = [

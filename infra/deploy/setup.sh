@@ -20,6 +20,8 @@ if [ ! -f "$ENV_FILE" ]; then
 DOMAIN=$DOMAIN
 ACME_EMAIL=$ACME_EMAIL
 CONTACT_EMAIL=$ACME_EMAIL
+# The Forge app's installation link (developer console -> Distribution), for "Install in Jira".
+JIRA_INSTALL_URL=
 
 # Generated secrets (change only before the first start).
 POSTGRES_PASSWORD=$(secret)

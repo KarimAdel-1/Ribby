@@ -34,6 +34,8 @@ RUN pnpm install --frozen-lockfile --prod=false
 COPY . .
 ARG NEXT_PUBLIC_CONTACT_EMAIL=""
 ENV NEXT_PUBLIC_CONTACT_EMAIL=$NEXT_PUBLIC_CONTACT_EMAIL
+ARG NEXT_PUBLIC_JIRA_INSTALL_URL=""
+ENV NEXT_PUBLIC_JIRA_INSTALL_URL=$NEXT_PUBLIC_JIRA_INSTALL_URL
 # The build cache is only for rebuilds on this machine; leaving it out keeps the image small.
 RUN pnpm --filter @ii/web build && rm -rf /app/apps/web/.next/cache /root/.cache \n && chown -R node:node /app/apps/web/.next
 

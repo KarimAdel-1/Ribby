@@ -12,6 +12,7 @@ x-app: &app
     dockerfile: infra/docker/Dockerfile
     args:
       NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+      NEXT_PUBLIC_JIRA_INSTALL_URL: ${JIRA_INSTALL_URL:-}
   image: ribby-app:latest
   restart: unless-stopped
   stop_grace_period: 30s
@@ -24,6 +25,9 @@ x-app: &app
     BETTER_AUTH_URL: https://${DOMAIN}
     BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
     NEXT_PUBLIC_CONTACT_EMAIL: ${CONTACT_EMAIL:-}
+    NEXT_PUBLIC_JIRA_INSTALL_URL: ${JIRA_INSTALL_URL:-}
+    # Ribby is used in Jira: the web app and its account pages redirect to /jira (src/proxy.ts).
+    RIBBY_JIRA_ONLY: ${RIBBY_JIRA_ONLY:-true}
     DATABASE_URL: postgres://app_user:${APP_USER_PASSWORD}@postgres:5432/interview_intelligence
     DATABASE_MIGRATION_URL: postgres://app_migrator:${APP_MIGRATOR_PASSWORD}@postgres:5432/interview_intelligence
     OBJECT_STORAGE_ENDPOINT: http://seaweedfs:8333
