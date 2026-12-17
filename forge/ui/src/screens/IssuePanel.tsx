@@ -618,9 +618,22 @@ function Prep({ brief, issueKey, reload }: { brief: Brief; issueKey: string; rel
         {plan.contextChangedSincePrep && (
           <Notice title="Team context changed">
             <span>
-              The team's work changed since this plan was written. Regenerate to use the current
-              context.
+              The team's work changed since this plan was written.{" "}
+              {featured?.id && plan.status === "ready" && !plan.proposal
+                ? "Ribby can propose an update to the question built on it, or regenerate the whole plan."
+                : "Regenerate to use the current context."}
             </span>
+            {featured?.id && plan.status === "ready" && !plan.proposal && (
+              <div className="mt-2">
+                <Button
+                  small
+                  disabled={busy}
+                  onClick={() => submit("prepare", { proposeForItemId: featured.id })}
+                >
+                  Propose an update
+                </Button>
+              </div>
+            )}
           </Notice>
         )}
         {plan.proposal && previous && (
@@ -1109,14 +1122,17 @@ function RatingCard({
   opened,
   onOpen,
   onChoose,
+  onFollowUp,
 }: {
   r: Assessment["ratings"][number];
   busy: boolean;
   opened: boolean;
   onOpen: () => void;
   onChoose: (points: number | null, reason?: string) => Promise<unknown>;
+  onFollowUp?: () => Promise<unknown>;
 }) {
   const [open, setOpen] = useState(false);
+  const unassessed = (r.confirmed ? r.level : r.proposed) === "not_assessed";
   const [pending, setPending] = useState<number | null | undefined>();
   const [reason, setReason] = useState("");
   const value = r.confirmed ? r.rating : undefined;
@@ -1164,6 +1180,13 @@ function RatingCard({
             ))
           ) : (
             <p className="m-0 text-subtle">No evidence in the interview.</p>
+          )}
+          {unassessed && onFollowUp && (
+            <div>
+              <Button small disabled={busy} onClick={() => void onFollowUp()}>
+                Prepare follow-up questions
+              </Button>
+            </div>
           )}
         </div>
       )}
@@ -1391,6 +1414,13 @@ function Review({
                   act("confirmRating", {
                     ratingId: r.id,
                     change: reason ? { rating: points, reason } : undefined,
+                  })
+                }
+                onFollowUp={() =>
+                  run(async () => {
+                    await call("prepare", { issueKey, followUpRatingId: r.id });
+                    onChanged();
+                    onGo("prepare");
                   })
                 }
               />

@@ -316,3 +316,146 @@ describe("proposeLevel", () => {
     }
   });
 });
+
+describe("team-question proposals and follow-up questions", () => {
+  const analysis = JSON.stringify({
+    matches: [{ index: 0, level: "met", evidence: "Designed PostgreSQL tables and indexes" }],
+    claims: [],
+  });
+  const plan = JSON.stringify({
+    questions: [
+      {
+        question: "How did you keep Kafka consumers idempotent during replay?",
+        reason: "Matches PAY-412.",
+        competency: "Kafka replay",
+        cites: [{ ref: "T0" }],
+      },
+    ],
+  });
+  const readable = async () => (await engine.prepSources("1")).sources.map((x) => x.id);
+  const prepared = async () => {
+    await seed();
+    replies = [analysis, plan];
+    await engine.prepare("1", await readable());
+    await drain();
+    return (await engine.brief("1")).plan.items[0]!;
+  };
+
+  it("proposes an update to one question without changing the plan, and a person applies it", async () => {
+    const before = await prepared();
+    await engine.setTeamContext("100", [
+      {
+        kind: "page",
+        title: "Refunds: outbox pattern decision",
+        url: "https://x/wiki/p/7",
+        excerpt: "Refund events now go through a transactional outbox.",
+      },
+    ]);
+    expect((await engine.brief("1")).plan.contextChangedSincePrep).toBe(true);
+    replies = [
+      JSON.stringify({
+        question: "How would you publish refund events through a transactional outbox?",
+        reason: "The team moved refunds to an outbox.",
+        cites: [{ ref: "T0" }],
+      }),
+    ];
+    await engine.prepare("1", await readable(), { proposeForItemId: before.id });
+    await drain();
+    const b = await engine.brief("1");
+    expect(b.plan.status).toBe("ready");
+    expect(b.plan.items.map((i) => i.question)).toEqual([before.question]);
+    expect(b.plan.proposal).toMatchObject({ itemId: before.id, revision: 1 });
+    expect(b.plan.proposal!.sources.map((s) => s.kind)).toEqual(["team"]);
+
+    await engine.reviewTeamQuestion("1", [], {
+      runId: b.plan.proposal!.runId,
+      revision: 1,
+      decision: "apply",
+    });
+    const after = await engine.brief("1");
+    expect(after.plan.items[0]!.question).toMatch(/transactional outbox/);
+    expect(after.plan.proposal).toBeUndefined();
+    expect(after.plan.contextChangedSincePrep).toBe(false);
+  });
+
+  it("drops a proposed update that cites nothing it can verify, and keeps the plan ready", async () => {
+    const before = await prepared();
+    replies = [
+      JSON.stringify({
+        question: "Tell me about outboxes in general please.",
+        cites: [{ ref: "T9" }],
+      }),
+    ];
+    await engine.prepare("1", await readable(), { proposeForItemId: before.id });
+    await drain();
+    const b = await engine.brief("1");
+    expect(b.plan.status).toBe("ready");
+    expect(b.plan.proposal).toBeUndefined();
+    expect(b.plan.items[0]!.question).toBe(before.question);
+  });
+
+  it("adds cited follow-up questions for a competency the interview didn't assess", async () => {
+    await prepared();
+    replies = [JSON.stringify({ topics: [], summary: "" })];
+    await engine.sampleInterview("1", "Interviewer: Hello.\nCandidate: Hi, thanks for having me.");
+    await drain();
+    const rating = (await engine.assessment("1")).ratings.find(
+      (r) => r.competency === "Leadership of a team",
+    )!;
+    expect(rating.level).toBe("not_assessed");
+    replies = [
+      JSON.stringify({
+        questions: [
+          {
+            question: "Tell me about a time you led a team through a risky release.",
+            reason: "Leadership had no evidence.",
+            cites: [{ ref: "R2" }],
+          },
+          { question: "Are you planning to have children soon?", cites: [{ ref: "R2" }] },
+          { question: "Describe your leadership philosophy in detail.", cites: [] },
+        ],
+      }),
+    ];
+    await engine.prepare("1", await readable(), { followUpRatingId: rating.id });
+    await drain();
+    const items = (await engine.brief("1")).plan.items;
+    expect(items).toHaveLength(2);
+    expect(items[1]).toMatchObject({ competency: "Leadership of a team" });
+    expect(items[1]!.sources.map((s) => s.kind)).toEqual(["requirement"]);
+  });
+
+  it("refuses follow-ups for a competency that was assessed", async () => {
+    await prepared();
+    replies = [
+      JSON.stringify({
+        topics: [
+          {
+            topic: "PostgreSQL schema design",
+            passages: [
+              {
+                quote: "Designed PostgreSQL tables and indexes for the migration last year",
+                example: true,
+                action: true,
+                result: true,
+                limits: false,
+              },
+            ],
+          },
+        ],
+        summary: "",
+      }),
+    ];
+    await engine.sampleInterview(
+      "1",
+      "Interviewer: Tell me.\nCandidate: Designed PostgreSQL tables and indexes for the migration last year.",
+    );
+    await drain();
+    const rating = (await engine.assessment("1")).ratings.find(
+      (r) => r.competency === "PostgreSQL schema design",
+    )!;
+    expect(rating.level).toBe("meets");
+    await expect(
+      engine.prepare("1", await readable(), { followUpRatingId: rating.id }),
+    ).rejects.toThrow(/didn't assess/);
+  });
+});

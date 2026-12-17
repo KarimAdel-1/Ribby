@@ -1,6 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { askJson } from "./llm";
-import { db, now } from "./db";
+import { db, json, now } from "./db";
 import { engine } from "./engine";
 import type { Job } from "./jobs";
 import { isGrounded, soundsLikeAVerdict, touchesProtectedTrait } from "../shared/grounding";
@@ -18,7 +18,9 @@ import type { Brief, Source } from "../shared/types";
 export async function runJob(job: Job) {
   try {
     await db().exec("UPDATE jobs SET status = 'running' WHERE id = ?", [job.jobId]);
-    if (job.kind === "prep") await runPrep(job);
+    if (job.kind === "prep" && job.proposeForItemId) await runTeamQuestionProposal(job);
+    else if (job.kind === "prep" && job.followUpRatingId) await runFollowUp(job);
+    else if (job.kind === "prep") await runPrep(job);
     else if (job.kind === "assessment") await runAssessment(job);
     else throw new Error("Rubrics are drafted from the page text; there is nothing to run.");
     await db().exec("UPDATE jobs SET status = 'done', finished_at = ? WHERE id = ?", [
@@ -33,7 +35,10 @@ export async function runJob(job: Job) {
       now(),
       job.jobId,
     ]);
-    if (job.kind === "prep") await engine.setPlanStatus(job.issueId, "failed").catch(() => {});
+    // A proposal or follow-up only adds to a plan that already exists, so a failure leaves it ready.
+    const partial = job.kind === "prep" && (job.proposeForItemId || job.followUpRatingId);
+    if (job.kind === "prep")
+      await engine.setPlanStatus(job.issueId, partial ? "ready" : "failed").catch(() => {});
     if (job.kind === "assessment")
       await engine.failAssessment(job.issueId, message).catch(() => {});
   }
@@ -154,8 +159,30 @@ export async function runPrep(job: Extract<Job, { kind: "prep" }>) {
     },
   );
 
+  const items = citedItems(plan, ev);
+  if (!items.length)
+    throw new Error("None of the drafted questions could be tied to a source. Try again.");
+  await engine.savePlan(job.issueId, { items }, "ready");
+}
+
+type DraftQuestion = {
+  question?: string;
+  reason?: string;
+  competency?: string;
+  cites?: { ref?: string; quote?: string }[];
+};
+
+const QUESTION_SCHEMA =
+  '{"question":"...","reason":"...","competency":"short name","cites":[{"ref":"R0"},{"ref":"CV","quote":"..."},{"ref":"T1"}]}';
+
+/**
+ * The model's questions, kept only when they cite a source we can verify: a requirement (R0…), a
+ * team item (T0…) or a quote that is really in the CV. Questions touching protected traits are dropped.
+ */
+export function citedItems(questions: DraftQuestion[], ev: Evidence): Brief["plan"]["items"] {
+  const reqs = ev.role.role.requirements;
   const items: Brief["plan"]["items"] = [];
-  for (const q of plan) {
+  for (const q of questions) {
     const text = (q.question ?? "").trim();
     if (text.length < 15 || touchesProtectedTrait(`${text} ${q.reason ?? ""}`)) continue;
     const sources: Source[] = [];
@@ -185,9 +212,77 @@ export async function runPrep(job: Extract<Job, { kind: "prep" }>) {
       sources,
     });
   }
-  if (!items.length)
-    throw new Error("None of the drafted questions could be tied to a source. Try again.");
-  await engine.savePlan(job.issueId, { items }, "ready");
+  return items;
+}
+
+const sourcesPrompt = (ev: Evidence) =>
+  `<role>\n${ev.role.role.requirements.map((r, i) => `R${i}. [${r.priority}] ${r.text}`).join("\n")}\n</role>\n` +
+  `<team>\n${ev.team.map((t, i) => `T${i}. (${t.kind}) ${t.title}: ${t.excerpt}`).join("\n") || "(no team context)"}\n</team>\n` +
+  `<cv>\n${ev.cv}\n</cv>`;
+
+// ── Update one question after the team's work changed (a person applies or dismisses it) ────
+
+export async function runTeamQuestionProposal(job: Extract<Job, { kind: "prep" }>) {
+  const c = await engine.candidate(job.issueId);
+  const plan = json<Partial<Brief["plan"]>>(c.plan, {});
+  const current = (plan.items ?? []).find((i) => i.id === job.proposeForItemId);
+  if (!current) throw new Error("That question is no longer in the plan.");
+  const ev = await loadEvidence(job.issueId, job.readableTeamChunkIds);
+  const draft = await askJson(
+    {
+      tier: "smart",
+      maxTokens: 1500,
+      system:
+        `You update ONE interview question because the hiring team's work changed. ${DATA_RULES}\n` +
+        `Keep what the question tests (its competency), but ground it in the team's CURRENT work below. Cite at least one source: a CV quote (verbatim), a requirement (R0, R1…) or a team item (T0, T1…). ` +
+        `Say in one sentence what changed and why the update is worth asking. Never invent a source. Schema: ${QUESTION_SCHEMA}`,
+      user: `${sourcesPrompt(ev)}\nCurrent question (${current.competency}): ${current.question}`,
+    },
+    (raw) => {
+      const q = raw as DraftQuestion;
+      if (typeof q?.question !== "string") throw new Error("question must be a string");
+      return q;
+    },
+  );
+  const [item] = citedItems([{ ...draft, competency: draft.competency || current.competency }], ev);
+  if (!item) throw new Error("The updated question couldn't be tied to a source.");
+  await engine.saveProposal(job.issueId, {
+    runId: job.jobId,
+    itemId: current.id!,
+    revision: (plan.proposal?.revision ?? 0) + 1,
+    question: item.question,
+    reason: item.reason,
+    sources: item.sources,
+  });
+}
+
+// ── Follow-up questions for a competency the interview didn't cover ─────────────────────────
+
+export async function runFollowUp(job: Extract<Job, { kind: "prep" }>) {
+  const comp = await engine.unassessedCompetency(job.issueId, job.followUpRatingId!);
+  const ev = await loadEvidence(job.issueId, job.readableTeamChunkIds);
+  const drafted = await askJson(
+    {
+      tier: "smart",
+      maxTokens: 2500,
+      system:
+        `The last interview found no evidence for one competency. Write 2 or 3 questions for the next round that would give the candidate a fair chance to show it. ${DATA_RULES}\n` +
+        `Each question must cite at least one source: a CV quote (verbatim), a requirement (R0, R1…) or a team item (T0, T1…). Ask for a specific example, what they did, and the result. ` +
+        `Never invent a source. Schema: {"questions":[${QUESTION_SCHEMA}]}`,
+      user: `${sourcesPrompt(ev)}\nCompetency: ${comp.name}${comp.description ? ` (${comp.description})` : ""}`,
+    },
+    (raw) => {
+      const q = (raw as { questions?: unknown }).questions;
+      if (!Array.isArray(q) || !q.length) throw new Error("questions must be a non-empty array");
+      return q as DraftQuestion[];
+    },
+  );
+  const items = citedItems(
+    drafted.slice(0, 3).map((q) => ({ ...q, competency: comp.name })),
+    ev,
+  ).map((i) => ({ ...i, reason: i.reason || `Follow-up: ${comp.name} wasn't covered last time.` }));
+  if (!items.length) throw new Error("None of the follow-up questions could be tied to a source.");
+  await engine.addPlanItems(job.issueId, items);
 }
 
 // ── Assessment: label the evidence in a transcript, then propose levels in code ─────────────

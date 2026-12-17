@@ -589,6 +589,15 @@ export const engine = {
       return { status: c.plan_status, target: "interview_plan" as const };
     if (c.cv_status !== "ready")
       throw new EngineError(409, "Attach a CV (text PDF or DOCX) to the work item first.");
+    if (options?.followUpRatingId)
+      await engine.unassessedCompetency(issueId, options.followUpRatingId);
+    if (
+      options?.proposeForItemId &&
+      !json<Partial<Brief["plan"]>>(c.plan, {}).items?.some(
+        (i) => i.id === options.proposeForItemId,
+      )
+    )
+      throw notFound("Question");
     const jobId = randomUUID();
     await db().exec(
       "INSERT INTO jobs (id, kind, subject, status, created_at) VALUES (?, 'prep', ?, 'queued', ?)",
@@ -618,11 +627,13 @@ export const engine = {
         : it,
     );
     const next = { ...plan, items, proposal: undefined };
-    await db().exec("UPDATE candidates SET plan = ?, updated_at = ? WHERE issue_id = ?", [
-      JSON.stringify(next),
-      now(),
-      issueId,
-    ]);
+    // An applied update was written from the current team context, so the plan is current again.
+    const hash =
+      input.decision === "apply" ? await contextHash(c.role_page_id) : c.plan_context_hash;
+    await db().exec(
+      "UPDATE candidates SET plan = ?, plan_context_hash = ?, updated_at = ? WHERE issue_id = ?",
+      [JSON.stringify(next), hash, now(), issueId],
+    );
     return { decision: input.decision };
   },
 
@@ -873,6 +884,45 @@ export const engine = {
     const a = await latestAssessment(issueId);
     if (a && (a.status === "queued" || a.status === "running"))
       await db().exec("UPDATE assessments SET status = 'failed' WHERE id = ?", [a.id]);
+  },
+  /** A proposed update to one question, for a person to apply or dismiss. The plan itself is unchanged. */
+  async saveProposal(issueId: string, proposal: NonNullable<Brief["plan"]["proposal"]>) {
+    const c = await candidate(issueId);
+    const plan = json<Partial<Brief["plan"]>>(c.plan, {});
+    await db().exec(
+      "UPDATE candidates SET plan = ?, plan_status = 'ready', updated_at = ? WHERE issue_id = ?",
+      [JSON.stringify({ ...plan, proposal }), now(), issueId],
+    );
+  },
+  /** Follow-up questions join the plan; questions already in it are not repeated. */
+  async addPlanItems(issueId: string, items: Brief["plan"]["items"]) {
+    const c = await candidate(issueId);
+    const plan = json<Partial<Brief["plan"]>>(c.plan, {});
+    const have = new Set((plan.items ?? []).map((i) => i.question.trim().toLowerCase()));
+    const fresh = items.filter((i) => !have.has(i.question.trim().toLowerCase()));
+    await db().exec(
+      "UPDATE candidates SET plan = ?, plan_status = 'ready', updated_at = ? WHERE issue_id = ?",
+      [JSON.stringify({ ...plan, items: [...(plan.items ?? []), ...fresh] }), now(), issueId],
+    );
+  },
+  /** The competency behind a rating of this candidate that the interview didn't assess. */
+  async unassessedCompetency(issueId: string, ratingId: string) {
+    const c = await candidate(issueId);
+    const [r] = await db().query<{ competency: string; level: string | null; issue_id: string }>(
+      "SELECT r.competency, r.level, a.issue_id FROM ratings r JOIN assessments a ON a.id = r.assessment_id WHERE r.id = ?",
+      [ratingId],
+    );
+    if (!r || r.issue_id !== issueId) throw notFound("Rating");
+    if (r.level !== "not_assessed")
+      throw new EngineError(
+        409,
+        "Follow-up questions are for competencies the interview didn't assess.",
+      );
+    const [comp] = await db().query<{ description: string }>(
+      "SELECT description FROM competencies WHERE role_page_id = ? AND name = ?",
+      [c.role_page_id, r.competency],
+    );
+    return { name: r.competency, description: comp?.description ?? "" };
   },
   async setPlanStatus(issueId: string, status: Status) {
     await db().exec("UPDATE candidates SET plan_status = ?, updated_at = ? WHERE issue_id = ?", [
