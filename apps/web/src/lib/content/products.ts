@@ -323,8 +323,8 @@ export const PRODUCTS: ProductModule[] = [
       },
       {
         icon: "lock",
-        title: "No password in the app",
-        body: "Jira signs it in with a one-time link, valid for 60 seconds.",
+        title: "Sign in with Atlassian",
+        body: "Your Atlassian account, on Atlassian's own sign-in page. No Ribby password.",
       },
       {
         icon: "bolt",
@@ -358,7 +358,7 @@ export const PRODUCTS: ProductModule[] = [
       { q: "Which operating systems?", a: "Windows first. macOS is planned." },
       {
         q: "How do I sign in?",
-        a: "You don't. Choose Run it live on a candidate in Jira, and the app opens signed in as you.",
+        a: "With your Atlassian account: choose Sign in with Atlassian in the app. Or choose Run it live on a candidate in Jira, and the app opens already signed in as you.",
       },
       {
         q: "What if the laptop crashes?",

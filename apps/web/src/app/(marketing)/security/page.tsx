@@ -180,7 +180,7 @@ export default function SecurityPage() {
         items={[
           "Ribby runs on Atlassian's Forge platform: Forge SQL, KVS, queues and Forge LLMs",
           "Calls to Ribby's service are signed with a Forge Invocation Token; identity is never taken from the request body",
-          "Ribby desktop has no password: Jira signs it in with a one-time link, valid for 60 seconds",
+          "Ribby desktop has no password of its own: it signs in with Atlassian, or Jira signs it in with a one-time link valid for 60 seconds",
           "Found a vulnerability? Report it privately through the contact page",
         ]}
       />
