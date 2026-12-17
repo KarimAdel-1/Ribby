@@ -29,7 +29,8 @@ export function SignIn({ revoked }: { revoked: boolean }) {
           Sign in to Ribby
         </h1>
         <p className="mt-2 text-[13.5px] leading-relaxed text-muted">
-          Your browser opens to sign you in. Your password never goes through this app.
+          Start from Jira: open the candidate and choose Run it live. Ribby desktop opens, already
+          signed in as you.
         </p>
         <div className="mt-6 grid gap-3">
           {revoked ? (
