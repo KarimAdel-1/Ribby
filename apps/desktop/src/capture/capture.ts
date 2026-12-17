@@ -254,8 +254,7 @@ async function restart() {
 }
 
 window.ribbyCapture.onCommand((cmd) => {
-  if (cmd.type === "start")
-    void start(cmd).catch(() => window.ribbyCapture.failed("audio_failed"));
+  if (cmd.type === "start") void start(cmd).catch(() => window.ribbyCapture.failed("audio_failed"));
   else if (cmd.type === "stop") void stop().then(() => window.ribbyCapture.stopped());
   else if (cmd.type === "restart")
     void restart().catch(() => window.ribbyCapture.failed("audio_failed"));

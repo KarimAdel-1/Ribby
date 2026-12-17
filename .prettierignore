@@ -9,3 +9,5 @@ packages/database/drizzle/meta
 *.docx
 .outbox
 # Written by infra/dev/setup-mcp.mjs (plain JSON.stringify); edited by people or that script only.
+# Exported seed data (finished AI reports from scripted test dialogue), read by seed-reports.ts.
+apps/web/scripts/seed-data/finished-reports.json
