@@ -10,6 +10,15 @@ app:
   id: ari:cloud:ecosystem::app/9a136006-4553-4248-886b-3ed7cce1aef4
   runtime:
     name: nodejs24.x
+  # Required for apps with rovo:mcp or rovo:skill modules: how Rovo lists Ribby's tools.
+  rovo:
+    tag: ribby
+    description: Interview prep and evidence-based scorecards from the CV, the role and your team's Jira work
+    keywords:
+      - hiring
+      - interviews
+      - recruiting
+      - scorecards
   compatibility:
     jira:
       required: true
