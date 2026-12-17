@@ -14,7 +14,7 @@ Ribby prepares every interview from the CV, the role and the hiring team's real 
 
 Codegeist 2026 · Apps for Business Teams
 
-[Forge app](forge/README.md) · [Product spec](docs/product/spec.md) · [Architecture decisions](docs/architecture/decisions.md) · [Specs](docs/specs/) · [Screenshots](docs/media/README.md)
+[Codegeist guide](docs/codegeist/README.md) · [Forge app](forge/README.md) · [Forge app spec](docs/specs/07-forge-atlassian-app/requirements.md) · [All specs](docs/specs/README.md) · [Architecture decisions](docs/architecture/decisions.md) · [Screenshots](docs/media/README.md)
 
 </div>
 
@@ -61,6 +61,8 @@ Ribby lives where the team already works. Candidates are **Jira work items**, ro
 | Rovo           | **Ribby Hiring Copilot** with 5 actions ("Prepare my interview for this candidate", "Compare the candidates"…)  |
 | MCP            | **Ribby hiring** tools for any MCP client, enabled by a site admin                                              |
 | JQL            | `issue.property[ribby-score].value` on every scored candidate                                                   |
+
+Every Jira, Confluence, Rovo, Teamwork Graph and Forge feature Ribby uses, with links to the code: [docs/codegeist/README.md](docs/codegeist/README.md). Requirements, design and tasks: [spec 07](docs/specs/07-forge-atlassian-app/requirements.md).
 
 It works at phone width too:
 
