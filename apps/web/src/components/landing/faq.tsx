@@ -12,24 +12,24 @@ export type FaqItem = { q: string; a: string };
 
 export const LANDING_FAQS: FaqItem[] = [
   {
-    q: "Do candidates know they're being recorded?",
-    a: "Yes. Recording and transcription only start after the interviewer confirms the candidate was informed and consented. The consent is recorded with the interview.",
+    q: "What do I need to use Ribby?",
+    a: "An Atlassian Cloud site with Jira and Confluence, and Rovo for the agent. A site admin installs the app; everyone signs in with their Atlassian account.",
   },
   {
     q: "Does the AI decide who gets hired?",
-    a: "No. It prepares, suggests questions and proposes ratings with quoted evidence. Your interviewers confirm or change every rating, and people make every decision.",
-  },
-  {
-    q: "Does it join our video calls?",
-    a: "No meeting bot joins. The desktop app runs beside Teams, Zoom, Meet or any other call, or in the room for in-person interviews.",
-  },
-  {
-    q: "What stops it from suggesting unfair questions?",
-    a: "Every suggestion passes a screen for protected topics and questions that aren't job-related. If the check fails or can't run, the suggestion is blocked.",
+    a: "No. The model quotes the candidate and labels the evidence; tested code proposes a level; your interviewers confirm or change every rating. Ribby never ranks, shortlists or rejects anyone, and the Rovo agent refuses to.",
   },
   {
     q: "Where is our data, and who can see it?",
-    a: "Each workspace is isolated at the database level, files are private and shared only through short-lived links, and candidate data is never used to train models.",
+    a: "Candidates, plans, ratings and reports are stored on Atlassian, in Forge SQL, Jira and Confluence. Every read runs as the person, so they only see what they can open. Only Run it live uses Ribby's own service.",
+  },
+  {
+    q: "Do candidates know they're being recorded?",
+    a: "Yes. In Ribby desktop, recording only starts after the interviewer confirms the candidate was informed and consented. You can also skip recording and upload the meeting's transcript instead.",
+  },
+  {
+    q: "What stops it from suggesting unfair questions?",
+    a: "Every question must cite a verifiable source, and every suggestion passes a screen for protected topics and questions that aren't job-related. If a check fails, the question is dropped.",
   },
 ];
 

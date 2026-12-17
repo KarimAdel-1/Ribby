@@ -9,6 +9,7 @@ import {
 } from "@/components/marketing/page-blocks";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { ButtonLink } from "@/components/ui";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -17,28 +18,28 @@ export const metadata: Metadata = {
 
 const ROADMAP = [
   {
-    title: "Foundations",
-    body: "Workspaces, roles and permissions, sign-in, invitations, audit log, and tenant isolation tested on every endpoint.",
+    title: "Ribby on Forge",
+    body: "Candidates as Jira work items, roles from Confluence pages, cited preparation, evidence-based review and reports published to Confluence, all on Forge SQL and Forge LLMs.",
     status: "done" as const,
   },
   {
-    title: "Candidates & roles",
-    body: "CV upload with checkable extraction, roles with rubrics, pipelines and stages.",
+    title: "Rovo, MCP and the Teamwork Graph",
+    body: "The Ribby Hiring Copilot with five actions, four Atlassian MCP tools, and the Atlassian team behind the team's work as a cited source.",
+    status: "done" as const,
+  },
+  {
+    title: "Run it live",
+    body: "Ribby desktop opened from Jira through Forge Remote: consent-first capture, live suggestions and coverage, with the transcript back in Jira.",
+    status: "done" as const,
+  },
+  {
+    title: "Atlassian Marketplace",
+    body: "A Marketplace listing, so any Atlassian site can install Ribby in a few clicks.",
     status: "now" as const,
   },
   {
-    title: "Interview preparation",
-    body: "Briefings that map the CV to the role, and question plans for every competency.",
-    status: "next" as const,
-  },
-  {
-    title: "Live copilot & desktop app",
-    body: "Consent-first capture, live suggestions and coverage tracking, on any call or in the room.",
-    status: "next" as const,
-  },
-  {
-    title: "Ratings, reports & selection",
-    body: "Evidence-based ratings, approved reports and side-by-side comparison.",
+    title: "Panels and more context",
+    body: "Interview panels with several interviewers, more Teamwork Graph signals such as goals and projects, and scanned CVs.",
     status: "next" as const,
   },
 ];
@@ -53,12 +54,12 @@ export default function AboutPage() {
       <SplitHero
         label="About Ribby"
         title="The interview copilot we wished we had"
-        description="Interviews are where hiring decisions are made, yet most are run from memory and judged by gut feeling. Ribby prepares, listens and gathers evidence, while people stay in charge."
+        description="Interviews are where hiring decisions are made, yet most are run from memory and judged by gut feeling. The context that makes questions specific already lives in Jira, Confluence and the Teamwork Graph, so that is where Ribby runs."
         actions={
           <>
-            <ButtonLink href="/sign-up">Try it free</ButtonLink>
-            <ButtonLink href="/contact" variant="secondary">
-              Talk to us
+            <ButtonLink href={site.installUrl}>Install in Jira</ButtonLink>
+            <ButtonLink href={site.repoUrl} variant="secondary">
+              Source code
             </ButtonLink>
           </>
         }
@@ -90,7 +91,7 @@ export default function AboutPage() {
             <SectionHeading
               align="left"
               title={["Where we", "are today"]}
-              description="We're in early access, building in the open with agencies and hiring teams. Foundations first, then each module."
+              description="Ribby was built for Atlassian Codegeist 2026 and is in early access. The source code is open."
             />
             <Timeline items={ROADMAP} />
           </div>

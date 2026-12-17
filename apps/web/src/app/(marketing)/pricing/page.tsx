@@ -6,31 +6,33 @@ import { CenteredHero, SectionShell } from "@/components/marketing/page-blocks";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { FadeIn, FadeItem, Stagger } from "@/components/motion/reveal";
 import { ButtonLink, cx } from "@/components/ui";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Pricing",
-  description: "Ribby is free during early access. Plans for teams and agencies follow.",
+  description:
+    "Ribby is free during early access. A paid listing on the Atlassian Marketplace comes later.",
 };
 
 const PLANS = [
   {
     name: "Early access",
     price: "Free",
-    note: "Every feature, while we're in early access",
-    cta: { href: "/sign-up", label: "Start free" },
+    note: "Every feature, installed with a link from Atlassian's developer console",
+    cta: { href: site.installUrl, label: "Install in Jira" },
     featured: true,
   },
   {
-    name: "Team",
+    name: "Marketplace",
     price: "Coming soon",
-    note: "For in-house HR and hiring teams",
-    cta: { href: "/contact", label: "Join the waitlist" },
+    note: "Install and billing through the Atlassian Marketplace",
+    cta: { href: "/contact", label: "Get notified" },
     featured: false,
   },
   {
-    name: "Agency",
+    name: "Large sites",
     price: "Let's talk",
-    note: "For agencies interviewing for many clients",
+    note: "For organisations hiring across many teams",
     cta: { href: "/contact", label: "Contact us" },
     featured: false,
   },
@@ -39,30 +41,30 @@ const PLANS = [
 type Cell = boolean | string;
 const ROWS: { group: string; rows: { label: string; values: [Cell, Cell, Cell] }[] }[] = [
   {
-    group: "Hiring workflow",
+    group: "In Jira and Confluence",
     rows: [
-      { label: "Candidates, roles and pipelines", values: [true, true, true] },
-      { label: "Interview preparation", values: [true, true, true] },
-      { label: "Live copilot and desktop app", values: [true, true, true] },
+      { label: "Candidates as Jira work items", values: [true, true, true] },
+      { label: "Roles and rubrics from Confluence pages", values: [true, true, true] },
+      { label: "Cited interview preparation", values: [true, true, true] },
       { label: "Evidence-based ratings and reports", values: [true, true, true] },
     ],
   },
   {
-    group: "Teams",
+    group: "Agents and live interviews",
     rows: [
-      { label: "Workspace members", values: ["Unlimited", "Unlimited", "Unlimited"] },
-      { label: "Custom rubrics and question banks", values: [true, true, true] },
-      { label: "Client separation", values: [false, false, true] },
-      { label: "Client-ready report sharing", values: [false, false, true] },
+      { label: "Ribby Hiring Copilot in Rovo", values: [true, true, true] },
+      { label: "Atlassian MCP tools", values: [true, true, true] },
+      { label: "Teamwork Graph team context", values: [true, true, true] },
+      { label: "Ribby desktop and the live copilot", values: [true, true, true] },
     ],
   },
   {
     group: "Security & support",
     rows: [
-      { label: "Workspace isolation and audit log", values: [true, true, true] },
-      { label: "Retention controls", values: [true, true, true] },
+      { label: "Atlassian permissions on every read", values: [true, true, true] },
+      { label: "Data stored in Forge SQL", values: [true, true, true] },
       { label: "Priority support", values: [false, true, true] },
-      { label: "Onboarding help", values: ["Email", "Email", "Dedicated"] },
+      { label: "Onboarding help", values: ["Docs", "Docs", "Dedicated"] },
     ],
   },
 ];
@@ -70,15 +72,15 @@ const ROWS: { group: string; rows: { label: string; values: [Cell, Cell, Cell] }
 const FAQS = [
   {
     q: "Is it really free?",
-    a: "Yes. During early access every feature is free. We'll give plenty of notice before paid plans start.",
+    a: "Yes. During early access every feature is free.",
   },
   {
-    q: "Will we keep our data when plans launch?",
-    a: "Yes. Your workspace, data and history carry over, and early users keep favourable terms.",
+    q: "Will we keep our data when Ribby moves to the Marketplace?",
+    a: "Yes. Your data lives in your Atlassian site, in Jira, Confluence and the app's Forge storage, so it stays when the app is upgraded.",
   },
   {
     q: "Is there a limit on interviews?",
-    a: "Not during early access. Paid plans will size usage to your hiring volume.",
+    a: "Not during early access.",
   },
 ];
 
@@ -101,7 +103,7 @@ export default function PricingPage() {
       <CenteredHero
         label="Pricing"
         title="Free while we build it with you"
-        description="Early-access workspaces get every feature at no cost. Paid plans come later, with plenty of notice."
+        description="Every feature is free during early access. A paid Marketplace listing comes later, with plenty of notice."
       />
 
       <SectionShell className="pt-4">

@@ -33,28 +33,28 @@ const STEPS: Step[] = [
     id: "prepare",
     icon: "doc",
     title: "Prepare in minutes",
-    body: "A briefing maps the CV against the role's must-haves, flags claims worth probing, and plans questions for every competency.",
+    body: "A briefing maps the CV against the role's requirements and plans questions for every competency, citing the CV and your team's Jira and Confluence work.",
     visual: () => <PrepareVisual />,
   },
   {
     id: "interview",
     icon: "mic",
     title: "Listen, then suggest",
-    body: "After consent, the desktop app transcribes the conversation and suggests the next best follow-up, grounded in what was just said.",
+    body: "Choose Run it live in Jira. After consent, Ribby desktop transcribes the conversation and suggests the next best follow-up, grounded in what was just said.",
     visual: () => <InterviewVisual />,
   },
   {
     id: "assess",
     icon: "scale",
     title: "Rate with evidence",
-    body: "Each competency gets a proposed level with quotes as evidence. Missing evidence is labelled, never guessed. You confirm every rating.",
+    body: 'Each competency gets quotes as evidence and a level proposed by code, not by a model. Missing evidence is "not assessed", never zero. You confirm every rating.',
     visual: () => <AssessVisual />,
   },
   {
     id: "decide",
     icon: "team",
     title: "Decide together",
-    body: "Compare candidates on the same rubric, share an approved report, and record the decision with its reasons.",
+    body: "Publish the approved report to Confluence, compare candidates in Rovo on the same rubric, and move the work item in Jira.",
     visual: () => <DecideVisual />,
   },
 ];
@@ -421,7 +421,7 @@ export function DecideVisual() {
     <MockPanel
       title="Compare candidates"
       subtitle="Senior Backend Engineer · same rubric for everyone"
-      right={<MockButton>Record decision</MockButton>}
+      right={<MockButton>Ask Rovo</MockButton>}
     >
       <div className="rounded-[16px] bg-white/90 p-2">
         <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2 px-2 pb-1.5 text-[10px] text-subtle sm:grid-cols-[1.5fr_0.7fr_repeat(3,1fr)]">
@@ -461,9 +461,9 @@ export function DecideVisual() {
         {...enter(0, 0.9)}
         className="mt-3 flex items-center gap-2 rounded-[14px] bg-white/90 px-3 py-2.5 text-[11.5px]"
       >
-        <Pill tone="pink">Offer</Pill>
+        <Pill tone="pink">Jira</Pill>
         <span className="min-w-0 flex-1 truncate">
-          Arjun Mehta · decided by Hana Sato, reasons recorded
+          HIRE-14 Arjun Mehta · moved to Offer by Hana Sato
         </span>
         <Icon name="check" className="h-3.5 w-3.5 text-success" />
       </motion.div>

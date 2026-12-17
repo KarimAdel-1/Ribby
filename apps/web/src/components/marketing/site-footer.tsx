@@ -25,6 +25,7 @@ const columns = [
     links: [
       ...resourcesNav.map((n) => ({ href: n.href, label: n.title })),
       { href: "/pricing", label: "Pricing" },
+      { href: site.repoUrl, label: "Source code" },
     ],
   },
   {
@@ -64,7 +65,7 @@ export function SiteFooter() {
       </Container>
       <Container className="flex flex-wrap items-center justify-between gap-3 pb-4 text-xs text-subtle">
         <p>© 2026 {site.name}</p>
-        <p>People make every hiring decision. The software supports them.</p>
+        <p>A Forge app for Jira, Confluence and Rovo. People make every hiring decision.</p>
       </Container>
       <FadeIn y={40} className="pointer-events-none select-none" as="div">
         <p

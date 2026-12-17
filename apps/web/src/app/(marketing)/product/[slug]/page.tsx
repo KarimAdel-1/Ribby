@@ -16,6 +16,7 @@ import { ProductVisual } from "@/components/marketing/product-visuals";
 import { SectionHeading } from "@/components/marketing/section-heading";
 import { FadeIn, RevealWords } from "@/components/motion/reveal";
 import { ButtonLink, Container, cx } from "@/components/ui";
+import { site } from "@/lib/site";
 import { PRODUCTS, getProduct } from "@/lib/content/products";
 
 export function generateStaticParams() {
@@ -85,8 +86,8 @@ export default async function ProductModulePage({ params }: { params: Promise<{ 
                 </p>
               </FadeIn>
               <FadeIn trigger="mount" delay={1.05} y={8} className="mt-8 flex flex-wrap gap-2">
-                <ButtonLink href="/sign-up">
-                  Start free <Icon name="arrowRight" className="h-4 w-4" />
+                <ButtonLink href={site.installUrl}>
+                  Install in Jira <Icon name="arrowRight" className="h-4 w-4" />
                 </ButtonLink>
                 <ButtonLink href="/product" variant="secondary">
                   All modules

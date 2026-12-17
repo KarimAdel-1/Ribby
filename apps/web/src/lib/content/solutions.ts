@@ -21,67 +21,69 @@ export type Solution = {
 
 export const SOLUTIONS: Solution[] = [
   {
-    slug: "agencies",
+    slug: "team-leads",
     icon: "team",
-    audience: "Recruitment agencies",
-    title: "One consistent interview process across every client",
+    audience: "Team leads",
+    title: "Interview for the work your team actually does",
     description:
-      "Run structured interviews for many clients at once, keep each client's knowledge separate, and send reports clients can trust.",
+      "Your team's Jira work items, Confluence decisions and Atlassian team become cited interview questions, so candidates are asked about the problems they would really work on.",
     visual: "chips",
     tint: "warm",
     challenges: [
       {
-        problem: "Every consultant interviews differently",
-        answer: "Shared rubrics and question plans make interviews comparable across your team.",
-      },
-      {
-        problem: "Client requirements get lost between calls",
+        problem: "Interview questions come from a generic job ad",
         answer:
-          "Each role carries the client's requirements and knowledge, kept separate from other clients.",
+          "Questions cite the team's recent work items and pages, and the Teamwork Graph team behind them.",
       },
       {
-        problem: "Write-ups take hours after every interview",
-        answer: "Structured reports are drafted from confirmed evidence, ready to edit and send.",
-      },
-      {
-        problem: 'Clients ask "why this candidate?"',
+        problem: "The plan goes stale as the team's work moves on",
         answer:
-          "Every rating cites what the candidate said, so recommendations are easy to explain.",
+          "When a cited page or work item changes, Ribby proposes an updated question for you to apply or dismiss.",
+      },
+      {
+        problem: "Writing a rubric takes a meeting",
+        answer:
+          "Ribby drafts it from the Confluence job description you already have; you publish it.",
+      },
+      {
+        problem: "Hiring lives in a separate tool nobody opens",
+        answer:
+          "Candidates are Jira work items and roles are Confluence pages, where the team works.",
       },
     ],
     workflow: [
       {
-        title: "Brief",
-        body: "Capture the client's role, must-haves and interview guidelines.",
+        title: "Define the role",
+        body: "Use the Confluence job description as the role and publish the rubric.",
         scene: { slug: "candidates", step: 0 },
       },
       {
-        title: "Interview",
-        body: "Consultants run structured interviews with the copilot.",
-        scene: { slug: "copilot", step: 1 },
+        title: "Prepare",
+        body: "Plans cite the CV, the role and your team's Jira and Confluence work.",
+        scene: { slug: "preparation", step: 1 },
       },
       {
-        title: "Report",
-        body: "Approve evidence-backed reports and share them with the client.",
+        title: "Review",
+        body: "Read the approved report under the role page in Confluence.",
         scene: { slug: "reports", step: 1 },
       },
     ],
-    modules: ["candidates", "copilot", "reports"],
-    outcome: "Faster shortlists your clients trust",
+    modules: ["candidates", "preparation", "reports"],
+    outcome: "Interviews about the real work",
   },
   {
     slug: "hr-teams",
     icon: "roles",
     audience: "In-house HR teams",
-    title: "Structured hiring across the whole company",
+    title: "One fair, structured process, on Atlassian",
     description:
-      "Give every hiring team the same fair, structured process, without adding admin for HR.",
+      "Give every hiring team the same structured process inside the Jira and Confluence they already use, without another tool to administer.",
     visual: "plan",
     tint: "lilac",
     challenges: [
       {
         problem: "Each department hires its own way",
-        answer: "Company-wide rubrics and plans keep interviews consistent and fair.",
+        answer: "Published rubrics and cited plans keep interviews consistent and fair.",
       },
       {
         problem: "Interviewers aren't trained to probe",
@@ -89,27 +91,29 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         problem: "Decisions are hard to audit",
-        answer: "Evidence, approvals and decisions are recorded in one place.",
+        answer:
+          "Confirmed ratings, approved reports and the score are kept in Jira and Confluence, with history.",
       },
       {
-        problem: "Candidate data is scattered",
-        answer: "One secure workspace with role-based access and retention rules.",
+        problem: "Another tool, another set of permissions",
+        answer:
+          "Ribby uses Atlassian permissions: people see a candidate only if they can open the work item.",
       },
     ],
     workflow: [
       {
         title: "Set the standard",
-        body: "Define rubrics and question banks once.",
+        body: "Turn job descriptions into rubrics a person publishes.",
         scene: { slug: "preparation", step: 1 },
       },
       {
         title: "Support interviewers",
-        body: "Preparation and the copilot for every interview.",
+        body: "Preparation and the live copilot for every interview.",
         scene: { slug: "copilot", step: 2 },
       },
       {
         title: "Decide fairly",
-        body: "Compare on the same rubric and record decisions.",
+        body: "Compare on the same rubric; people decide.",
         scene: { slug: "reports", step: 2 },
       },
     ],
@@ -122,7 +126,7 @@ export const SOLUTIONS: Solution[] = [
     audience: "Hiring managers",
     title: "Clear evidence for every hiring decision",
     description:
-      "See what each candidate actually said against the requirements you care about, and decide with confidence.",
+      "See what each candidate actually said against the requirements you care about, and ask Rovo about any candidate or role.",
     visual: "decide",
     tint: "mint",
     challenges: [
@@ -132,21 +136,23 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         problem: "Comparing candidates is apples to oranges",
-        answer: "Side-by-side comparison on the same rubric, with gaps shown.",
+        answer:
+          "The Ribby Hiring Copilot compares candidates on the same rubric and shows the gaps, never a winner.",
       },
       {
         problem: "Too many debrief meetings",
-        answer: "Approved reports give everyone the same picture before you meet.",
+        answer: "Approved reports in Confluence give everyone the same picture before you meet.",
       },
       {
-        problem: "Hard to explain a decision later",
-        answer: "Decisions are recorded with their reasons.",
+        problem: "Hard to explain a score later",
+        answer:
+          "The score is a weighted formula on confirmed ratings, and withheld when coverage is too low.",
       },
     ],
     workflow: [
       {
         title: "Define the role",
-        body: "Agree the must-haves and the rubric with HR.",
+        body: "Agree the requirements and the rubric on the Confluence page.",
         scene: { slug: "candidates", step: 0 },
       },
       {
@@ -156,7 +162,7 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         title: "Decide",
-        body: "Compare, decide and record why.",
+        body: "Compare in Rovo, then move the work item in Jira.",
         scene: { slug: "reports", step: 2 },
       },
     ],
@@ -169,7 +175,7 @@ export const SOLUTIONS: Solution[] = [
     audience: "Interviewers",
     title: "Be present in the interview; we take the notes",
     description:
-      "Prepare in minutes, get the next best question while you talk, and finish your assessment with the evidence already gathered.",
+      "Prepare from the work item in minutes, run the interview live with Ribby desktop, and finish your review in Jira with the evidence already gathered.",
     visual: "interview",
     tint: "blue",
     challenges: [
@@ -187,18 +193,18 @@ export const SOLUTIONS: Solution[] = [
       },
       {
         problem: "Assessments take ages",
-        answer: "Proposed ratings with quotes are ready for you to confirm.",
+        answer: "Proposed levels with quotes are ready for you to confirm in Jira.",
       },
     ],
     workflow: [
       {
         title: "Prepare",
-        body: "Read the briefing and plan in minutes.",
+        body: "Read the briefing and plan on the work item.",
         scene: { slug: "preparation", step: 0 },
       },
       {
         title: "Interview",
-        body: "Talk; the copilot listens and suggests.",
+        body: "Run it live; the copilot listens and suggests.",
         scene: { slug: "desktop-app", step: 1 },
       },
       {

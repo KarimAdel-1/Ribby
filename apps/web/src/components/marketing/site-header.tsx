@@ -9,11 +9,12 @@ import { Icon } from "../icons";
 import { Logo } from "../logo";
 import { EASE_OUT } from "../motion/reveal";
 import { ButtonLink, Container, cx } from "../ui";
+import { site } from "@/lib/site";
 
 type Menu = Extract<TopNav, { kind: "menu" }>;
 
 /**
- * Public-site header (designs/landing): logo left, navigation centred, "Sign in" / "Sign up"
+ * Public-site header (designs/landing): logo left, navigation centred, "How it works" / "Install in Jira"
  * right. Product, Solutions and Resources open a mega-menu (hover or click; Escape closes);
  * on small screens everything collapses into an accordion menu.
  * Hides while scrolling down and slides back as soon as you scroll up (frosted once scrolled).
@@ -132,12 +133,12 @@ export function SiteHeader() {
           </nav>
           <div className="flex items-center justify-end gap-2">
             <span className="hidden sm:contents">
-              <ButtonLink href="/sign-in" variant="secondary" size="sm">
-                Sign in
+              <ButtonLink href="/jira" variant="secondary" size="sm">
+                How it works
               </ButtonLink>
             </span>
-            <ButtonLink href="/sign-up" size="sm">
-              Sign up
+            <ButtonLink href={site.installUrl} size="sm">
+              Install in Jira
             </ButtonLink>
             <button
               type="button"
@@ -210,10 +211,10 @@ export function SiteHeader() {
                 ),
               )}
               <Link
-                href="/sign-in"
+                href={site.installUrl}
                 className="block rounded-2xl px-4 py-3 text-[15px] font-medium text-ink hover:bg-ink/5"
               >
-                Sign in
+                Install in Jira
               </Link>
             </motion.nav>
           ) : null}
@@ -281,16 +282,16 @@ const FEATURES = {
     tone: "bg-[radial-gradient(80%_80%_at_0%_100%,rgb(143_184_246/0.9),transparent_60%),radial-gradient(80%_80%_at_100%_0%,rgb(123_167_244/0.85),transparent_60%),linear-gradient(135deg,#eaf4ff,#d8e8fe)]",
   },
   solutions: {
-    href: "/sign-up",
-    eyebrow: "Early access",
-    title: "Free for teams who interview every week",
-    cta: "Create a workspace",
+    href: "/jira",
+    eyebrow: "Built on Forge",
+    title: "Runs in your Jira, Confluence and Rovo",
+    cta: "Get Ribby",
     tone: "bg-[radial-gradient(80%_80%_at_100%_100%,rgb(83_150_248/0.75),transparent_60%),radial-gradient(70%_70%_at_0%_0%,rgb(138_193_252/0.8),transparent_60%),linear-gradient(135deg,#e9f2fe,#cfe1fd)]",
   },
   resources: {
     href: "/security",
     eyebrow: "Security first",
-    title: "Consent, isolation and people-in-the-loop by design",
+    title: "Atlassian permissions, consent and people-in-the-loop by design",
     cta: "Read more",
     tone: "bg-[radial-gradient(80%_80%_at_100%_0%,rgb(142_188_249/0.8),transparent_60%),radial-gradient(70%_70%_at_0%_100%,rgb(123_167_244/0.6),transparent_60%),linear-gradient(135deg,#e7f2ff,#dae9fe)]",
   },

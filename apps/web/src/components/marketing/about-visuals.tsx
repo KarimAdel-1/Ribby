@@ -245,7 +245,7 @@ const BELIEFS = [
   },
   {
     title: "People stay accountable",
-    body: "AI drafts; people decide. Every rating, report and decision is made by someone on your team, and the audit log shows who.",
+    body: "AI drafts; people decide. Every rating, report and decision is made by someone on your team, and Jira and Confluence show who.",
     tint: TINT.rose,
     mock: <AccountableMock />,
   },

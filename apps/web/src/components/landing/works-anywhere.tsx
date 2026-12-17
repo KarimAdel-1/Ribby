@@ -24,7 +24,7 @@ export function WorksAnywhere() {
       <Container>
         <FadeIn>
           <p id="works-anywhere" className="text-center text-[13px] text-muted">
-            Works wherever you interview. No meeting bot joins your call.
+            Run it live from Jira, wherever you interview. No meeting bot joins your call.
           </p>
         </FadeIn>
       </Container>

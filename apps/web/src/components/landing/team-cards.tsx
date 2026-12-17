@@ -8,6 +8,7 @@ import { ButtonLink, Container, cx } from "../ui";
 import { Avatar, enter, MockPanel, Pill, ScoreRing } from "../marketing/animated/app-mock";
 import { Bar } from "../marketing/animated/kit";
 import { SectionHeading } from "../marketing/section-heading";
+import { site } from "@/lib/site";
 
 /**
  * "Build your team with clarity" (designs/landing, 9–12 s): three cards enter one after another;
@@ -19,32 +20,32 @@ export function TeamCards() {
       <Container>
         <SectionHeading
           title={["Build your team", "with clarity"]}
-          description="From the first CV to the signed offer, every step is structured, explainable and shared with the people who decide."
+          description="From the Confluence job description to the approved report, every step is structured, explainable and shared with the people who decide."
           action={
-            <ButtonLink href="/sign-up" size="sm">
-              Start building your team
+            <ButtonLink href={site.installUrl} size="sm">
+              Install in Jira
             </ButtonLink>
           }
         />
         <Stagger className="mt-12 grid gap-5 md:grid-cols-3" stagger={0.18}>
           <TeamCard
             backdrop="warm"
-            title="Add the right candidates faster"
-            body="Upload a CV and the key facts are pulled out for you to check, matched against the role's must-haves."
+            title="Candidates as Jira work items"
+            body="Attach a CV to a work item and Ribby matches it against the role's requirements, quoting the CV for you to check."
           >
             <AddCandidateWidget />
           </TeamCard>
           <TeamCard
             backdrop="green"
-            title="Filter out noise, focus on evidence"
-            body="See who's moving forward and why, with every rating backed by what the candidate actually said."
+            title="Focus on evidence, not impressions"
+            body="See where every candidate is in your Jira workflow, with every rating backed by what the candidate actually said."
           >
             <ChipCarousel />
           </TeamCard>
           <TeamCard
             backdrop="lilac"
-            title="Turn interviews into hires"
-            body="Approve reports, compare candidates on the same rubric, and record the decision with its reasons."
+            title="Reports in Confluence"
+            body="Approve the report and Ribby publishes it under the role page, with a score you can query in JQL."
           >
             <DecisionWidget />
           </TeamCard>
@@ -201,8 +202,8 @@ const CHIPS: { icon: IconName; label: string; sub: string; value: number; dot: s
   },
   {
     icon: "check",
-    label: "Shortlisted",
-    sub: "Moving forward",
+    label: "In interview",
+    sub: "Moving forward in Jira",
     value: 36,
     dot: "bg-aurora-700",
   },

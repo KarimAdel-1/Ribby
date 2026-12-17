@@ -15,14 +15,14 @@ import { Avatar, Bar, Chip, Frame, rowIn, Stat, Tabs } from "./kit";
  */
 export function SolutionDashboard({ slug }: { slug: string }) {
   const body: Record<string, ReactNode> = {
-    agencies: <AgencyBoard />,
+    "team-leads": <TeamLeadBoard />,
     "hr-teams": <HrBoard />,
     "hiring-managers": <ManagerBoard />,
     interviewers: <InterviewerBoard />,
   };
   const action: Record<string, string> = {
-    agencies: "New role",
-    "hr-teams": "Invite team",
+    "team-leads": "Use as role",
+    "hr-teams": "New role",
     "hiring-managers": "Review",
     interviewers: "Start session",
   };
@@ -96,59 +96,59 @@ function Greeting({ title, sub, stats }: { title: string; sub: string; stats: Re
   );
 }
 
-/* Agencies ---------------------------------------------------------------------------------- */
+/* Team leads -------------------------------------------------------------------------------- */
 
-const CLIENTS = [
+const TEAMS = [
   {
-    name: "Halcyon Bank",
+    name: "Payments",
     roles: [
-      { r: "Senior Backend Engineer", c: 34, s: 62, st: ["green", "Shortlist sent"] },
-      { r: "Risk Analyst", c: 21, s: 40, st: ["amber", "Interviewing"] },
+      { r: "Senior Backend Engineer", c: 6, s: 62, st: ["green", "Report published"] },
+      { r: "Site Reliability Engineer", c: 4, s: 40, st: ["amber", "Interviewing"] },
     ],
   },
   {
-    name: "Brightline Retail",
+    name: "Mobile",
     roles: [
-      { r: "Store Operations Lead", c: 48, s: 75, st: ["green", "Shortlist sent"] },
-      { r: "Product Designer", c: 19, s: 28, st: ["violet", "Briefing"] },
+      { r: "iOS Engineer", c: 5, s: 75, st: ["green", "Report published"] },
+      { r: "Product Designer", c: 3, s: 28, st: ["violet", "Preparing"] },
     ],
   },
   {
-    name: "Meridian Health",
+    name: "Platform",
     roles: [
-      { r: "Data Engineer", c: 27, s: 55, st: ["amber", "Interviewing"] },
-      { r: "Clinical Lead", c: 12, s: 18, st: ["violet", "Briefing"] },
+      { r: "Data Engineer", c: 4, s: 55, st: ["amber", "Interviewing"] },
+      { r: "Engineering Manager", c: 2, s: 18, st: ["violet", "Preparing"] },
     ],
   },
 ] as const;
 
-function AgencyBoard() {
-  const [client, setClient] = useState(0);
+function TeamLeadBoard() {
+  const [team, setTeam] = useState(0);
   useEffect(() => {
-    const t = window.setInterval(() => setClient((c) => (c + 1) % CLIENTS.length), 2800);
+    const t = window.setInterval(() => setTeam((c) => (c + 1) % TEAMS.length), 2800);
     return () => window.clearInterval(t);
   }, []);
-  const c = CLIENTS[client]!;
+  const c = TEAMS[team]!;
   return (
     <>
       <Greeting
         title="Good morning, Priya"
-        sub="3 clients are waiting on shortlists this week."
+        sub="Your team's recent Jira work is in 14 interview plans."
         stats={
           <>
             <Stat value={12} label="Open roles" icon="roles" />
-            <Stat value={48} label="In interview" icon="candidates" delay={0.1} />
-            <Stat value={9} label="Reports sent" icon="reports" delay={0.2} />
+            <Stat value={19} label="In interview" icon="candidates" delay={0.1} />
+            <Stat value={9} label="Reports published" icon="reports" delay={0.2} />
           </>
         }
       />
       <div className="grid gap-3 lg:grid-cols-[1fr_230px]">
         <div className="rounded-[20px] bg-white/85 p-4">
-          <Tabs items={CLIENTS.map((x) => x.name)} active={client} />
+          <Tabs items={TEAMS.map((x) => x.name)} active={team} />
           <div className="mt-3 grid grid-cols-[1.6fr_0.6fr_1fr_0.9fr] gap-2 px-2 text-[10.5px] text-subtle">
             <span>Role</span>
             <span>Candidates</span>
-            <span>Shortlist</span>
+            <span>Coverage</span>
             <span>Status</span>
           </div>
           <AnimatePresence mode="wait">
@@ -183,16 +183,16 @@ function AgencyBoard() {
             </motion.ul>
           </AnimatePresence>
         </div>
-        <Frame title="Reports to clients" subtitle="This week" className="lg:block">
+        <Frame title="Team context" subtitle="Cited in plans" className="lg:block">
           {[
-            ["Halcyon Bank", "Sent"],
-            ["Brightline Retail", "Sent"],
-            ["Meridian Health", "Draft"],
+            ["PAY-482 Idempotent retries", "Jira"],
+            ["Billing redesign decision", "Page"],
+            ["Payments Core team", "Team"],
           ].map(([n, st], i) => (
             <motion.div key={n} {...rowIn(i)} className="flex items-center gap-2.5 py-1.5">
               <Avatar name={n!} size={26} tone={i + 1} />
               <span className="flex-1 truncate text-[12px]">{n}</span>
-              <Chip tone={st === "Sent" ? "green" : "grey"}>{st}</Chip>
+              <Chip tone={st === "Jira" ? "green" : "grey"}>{st}</Chip>
             </motion.div>
           ))}
         </Frame>

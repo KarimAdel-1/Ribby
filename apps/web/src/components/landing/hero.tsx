@@ -59,8 +59,8 @@ export function Hero() {
           className="col-span-2 row-start-1 sm:col-span-1 sm:row-auto"
         >
           <p className="max-w-[320px] text-[12px] leading-relaxed text-muted">
-            Turn your team’s real work into better interview questions, then review the evidence
-            behind each answer.
+            An interview copilot for Jira, Confluence and Rovo. Your team’s real work becomes better
+            interview questions, and every answer comes with its evidence.
           </p>
         </FadeIn>
         <FadeIn trigger="mount" delay={2.5} y={6} className="justify-self-end">

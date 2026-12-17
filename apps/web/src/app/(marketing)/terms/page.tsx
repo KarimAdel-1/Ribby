@@ -10,7 +10,7 @@ export default function TermsPage() {
   return (
     <LegalDoc
       title="Terms of service"
-      updated="10 November 2026"
+      updated="17 December 2026"
       notice="Draft for early access. Final terms will be reviewed by legal counsel before general availability."
       sections={[
         {
@@ -18,8 +18,10 @@ export default function TermsPage() {
           title: "Early access",
           body: (
             <p>
-              The service is provided free during early access, may change as we build it, and is
-              offered without a service-level commitment.
+              Ribby is a Forge app for Jira, Confluence and Rovo, installed on your Atlassian site
+              with an installation link. It is free during early access, may change as we build it,
+              and is offered without a service-level commitment. Your use of Atlassian products
+              remains subject to Atlassian&apos;s own terms.
             </p>
           ),
         },
@@ -40,7 +42,8 @@ export default function TermsPage() {
                 decisions.
               </li>
               <li>
-                Keep your sign-in credentials secure and invite only people who should have access.
+                Control who can open candidate work items and role pages with your Jira and
+                Confluence permissions; Ribby follows them.
               </li>
             </ul>
           ),
@@ -61,7 +64,7 @@ export default function TermsPage() {
           body: (
             <p>
               Don&apos;t use the service to infer protected characteristics, monitor people without
-              their knowledge, or attempt to access other customers&apos; data.
+              their knowledge, or attempt to access other sites&apos; data.
             </p>
           ),
         },

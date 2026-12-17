@@ -9,7 +9,7 @@ import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: "Get in touch about early access, agency plans, security or partnerships.",
+  description: "Get in touch about Ribby for Jira: installing it, security, or feedback.",
 };
 
 /** Contact: big statement left, action rows right; a short FAQ below. */
@@ -17,18 +17,18 @@ export default function ContactPage() {
   const mail = site.contactEmail;
   const rows = [
     {
-      icon: "spark" as const,
-      title: "Join early access",
-      body: "Create a free workspace and start running structured interviews today.",
-      href: "/sign-up",
-      cta: "Create workspace",
+      icon: "upload" as const,
+      title: "Install Ribby",
+      body: "Add it to your Atlassian site and prepare your first interview in minutes.",
+      href: site.installUrl,
+      cta: "Install in Jira",
     },
     {
       icon: "team" as const,
-      title: "Agencies and larger teams",
-      body: "Client separation, onboarding help and the agency plan waitlist.",
-      href: mail ? `mailto:${mail}?subject=Agency%20plan` : "/sign-up",
-      cta: mail ? "Email us" : "Get started",
+      title: "Larger sites and feedback",
+      body: "Onboarding help, the Marketplace listing, or ideas for what to build next.",
+      href: mail ? `mailto:${mail}?subject=Ribby%20for%20Jira` : site.repoUrl,
+      cta: mail ? "Email us" : "Open an issue",
     },
     {
       icon: "shield" as const,
@@ -95,12 +95,12 @@ export default function ContactPage() {
             <FaqList
               items={[
                 {
-                  q: "Is there a demo?",
-                  a: "Create a free workspace; early-access workspaces get a direct line to the team for a walkthrough.",
+                  q: "Can I try it without real candidates?",
+                  a: "Yes. Get started in Jira creates a fictional scenario: a role page, a team page and two candidates with CVs.",
                 },
                 {
                   q: "Can we try it on real interviews?",
-                  a: "Yes, with candidate consent. The consent step is built into the desktop app.",
+                  a: "Yes, with candidate consent. The consent step is built into Ribby desktop, or upload a transcript you already have.",
                 },
                 {
                   q: "Which languages do you support?",

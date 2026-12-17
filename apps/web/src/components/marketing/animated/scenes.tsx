@@ -683,11 +683,11 @@ function CompareDecide() {
         transition={{ duration: 0.5, ease: EASE_OUT, delay: 1.2 }}
         className="flex items-center gap-2.5 rounded-[18px] border border-white/90 bg-white/85 px-3.5 py-3 text-[12px]"
       >
-        <Pill tone="pink">Offer</Pill>
+        <Pill tone="pink">Jira</Pill>
         <span className="min-w-0 flex-1">
-          <span className="block font-medium">Decision recorded: Arjun Mehta</span>
+          <span className="block font-medium">HIRE-14 Arjun Mehta moved to Offer</span>
           <span className="block text-[11px] text-subtle">
-            Strongest system design evidence; testing covered.
+            By the hiring team, from the approved report.
           </span>
         </span>
       </motion.div>

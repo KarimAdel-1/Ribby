@@ -9,11 +9,12 @@ import { SectionHeading } from "@/components/marketing/section-heading";
 import { FadeItem, Stagger } from "@/components/motion/reveal";
 import { ButtonLink, cx } from "@/components/ui";
 import { SOLUTIONS } from "@/lib/content/solutions";
+import { site } from "@/lib/site";
 
 export const metadata: Metadata = {
   title: "Solutions",
   description:
-    "Ribby for recruitment agencies, in-house HR teams, hiring managers and interviewers.",
+    "Ribby in Jira and Confluence for team leads, in-house HR teams, hiring managers and interviewers.",
 };
 
 const TILE: Record<string, string> = {
@@ -34,10 +35,10 @@ export default function SolutionsPage() {
       <SplitHero
         label="Solutions"
         title="Built for everyone in the hiring loop"
-        description="Recruiters, HR, hiring managers and interviewers each get what they need from the same evidence."
+        description="Team leads, HR, hiring managers and interviewers each get what they need from the same evidence, in the Jira and Confluence they already use."
         actions={
           <>
-            <ButtonLink href="/sign-up">Start free</ButtonLink>
+            <ButtonLink href={site.installUrl}>Install in Jira</ButtonLink>
             <ButtonLink href="/product" variant="secondary">
               See the product
             </ButtonLink>

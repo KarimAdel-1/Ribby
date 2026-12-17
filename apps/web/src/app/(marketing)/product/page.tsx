@@ -14,7 +14,7 @@ import { PRODUCTS } from "@/lib/content/products";
 export const metadata: Metadata = {
   title: "Product",
   description:
-    "Candidate management, interview preparation, a live interview copilot, evidence-based ratings and reports in one workspace.",
+    "Ribby in Jira, Confluence and Rovo: candidates as work items, roles from Confluence, cited interview preparation, a live copilot, evidence-based ratings and reports.",
 };
 
 /** Product overview: centred hero, alternating module rows (each links to its page), flow. */
@@ -23,8 +23,8 @@ export default function ProductPage() {
     <>
       <CenteredHero
         label="Product"
-        title="Everything around the interview, in one place"
-        description="Six modules that work as one: from the first CV to the recorded decision, every step is structured, explainable and shared."
+        title="Everything around the interview, inside Atlassian"
+        description="Six parts that work as one across Jira, Confluence and Rovo: from the Confluence job description to the approved report, every step is structured, explainable and shared."
       >
         <ChipLinks
           items={PRODUCTS.map((p) => ({ href: `/product/${p.slug}`, label: p.name, icon: p.icon }))}
@@ -50,11 +50,14 @@ export default function ProductPage() {
         <SectionHeading
           align="center"
           title={["One flow,", "from CV to decision"]}
-          description="Each module hands its work to the next, so nothing is retyped and every decision traces back to evidence."
+          description="Each step hands its work to the next inside Jira and Confluence, so nothing is retyped and every decision traces back to evidence."
         />
         <div className="mt-16">
           <FlowDiagram
-            steps={PRODUCTS.map((p) => ({ icon: p.icon, label: p.name.split(" ")[0] ?? p.name }))}
+            steps={PRODUCTS.map((p) => ({
+              icon: p.icon,
+              label: p.slug === "desktop-app" ? "Desktop" : (p.name.split(" ")[0] ?? p.name),
+            }))}
           />
         </div>
       </SectionShell>

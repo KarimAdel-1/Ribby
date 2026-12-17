@@ -37,85 +37,85 @@ export const PRODUCTS: ProductModule[] = [
     slug: "candidates",
     icon: "candidates",
     name: "Candidates & roles",
-    tagline: "One pipeline for every role and every client",
+    tagline: "Candidates in Jira, roles in Confluence",
     description:
-      "Bring CVs, roles and stages together for your whole team. Key facts are extracted from each CV for you to check, and every role carries the requirements and rubric your interviewers assess against.",
+      "Every candidate is a Jira work item with the CV attached, and every role is the Confluence job description your team already wrote. Ribby reads the page, drafts the rubric for a person to publish, and keeps the pipeline in step with your Jira workflow.",
     heroVisual: "add-candidate",
     tint: "warm",
     steps: [
       {
-        title: "Create the role",
-        body: "Must-have and nice-to-have requirements, the hiring team and a rubric of competencies.",
+        title: "Use a Confluence page as the role",
+        body: "On the job description, choose Use as Ribby role. Ribby drafts competencies and weights; a person publishes the rubric.",
       },
       {
-        title: "Add candidates",
-        body: "Upload CVs; names, experience and skills are extracted and linked to their source in the CV.",
+        title: "Add candidates as work items",
+        body: "Create a work item with the CV attached, or add one from Ribby. The CV is read inside Forge.",
       },
       {
-        title: "Move the pipeline",
-        body: "Stages, owners and history for every candidate, with every change recorded.",
+        title: "Move them through your workflow",
+        body: "A status change in Jira becomes the candidate's stage in Ribby, with no second board to update.",
       },
     ],
     capabilities: [
       {
-        icon: "upload",
-        title: "CV parsing you can check",
-        body: "Every extracted fact points to where it came from. Nothing is silently trusted.",
+        icon: "doc",
+        title: "Roles from Confluence",
+        body: "The requirements are read from the page in code, so the rubric matches what the team wrote.",
       },
       {
         icon: "roles",
-        title: "Roles with rubrics",
-        body: "Competencies with clear level descriptions, versioned once they're in use.",
+        title: "The Ribby role macro",
+        body: "The rubric, the team context and the live candidate pipeline, right on the role page.",
+      },
+      {
+        icon: "upload",
+        title: "CVs you can check",
+        body: "Text PDFs, Word and plain-text CVs. Every quote Ribby uses is checked against the CV.",
       },
       {
         icon: "filter",
-        title: "Stages and owners",
-        body: "See who owns each candidate and what's waiting on whom.",
-      },
-      {
-        icon: "team",
-        title: "Client separation",
-        body: "Agencies keep each client's roles, notes and knowledge apart.",
+        title: "Your Jira workflow",
+        body: "Stages follow the work item's status. Ribby never moves a candidate on its own.",
       },
       {
         icon: "search",
-        title: "Search and filters",
-        body: "Find candidates by role, stage, tag or latest activity.",
+        title: "JQL for the score",
+        body: "The approved score is stored on the work item, so you can filter with JQL.",
       },
       {
         icon: "lock",
-        title: "Role-based access",
-        body: "Interviewers see what they need for their interviews, nothing more.",
+        title: "Atlassian permissions",
+        body: "People see a candidate only if they can open the work item in Jira.",
       },
     ],
     spotlight: {
-      title: "See the whole pipeline at a glance",
-      body: "Counts by stage update as your team works, so you always know who's moving forward and what needs attention.",
+      title: "The pipeline on the role page",
+      body: "The Ribby role macro shows every candidate for the role and where each one is, so the hiring team sees the same picture in Confluence and Jira.",
       points: [
-        "Shortlists backed by evidence",
-        "Stalled candidates surfaced",
-        "History of every move",
+        "Counts by stage from Jira",
+        "The published rubric beside it",
+        "Team context with its sources",
       ],
       visual: "chips",
       tint: "mint",
     },
     safeguards: [
-      "Extracted CV facts are suggestions until a person confirms them",
+      "Rubrics are drafts until a person publishes them",
       "Protected characteristics are never extracted or used",
-      "Each workspace's candidates are isolated at the database level",
+      "Every read runs as the person, with their Atlassian permissions",
     ],
     faqs: [
       {
         q: "Which CV formats are supported?",
-        a: "PDF and Word documents. Scanned images are on the roadmap.",
+        a: "Text PDFs, Word (.docx) and plain text. Scanned CVs need a vision model, which is on the roadmap.",
       },
       {
-        q: "Can we import candidates in bulk?",
-        a: "Bulk import is planned; during early access we help you move existing pipelines.",
+        q: "Do we need a special Jira project?",
+        a: "Any project you choose in Ribby's settings. A separate project for hiring keeps candidate data apart.",
       },
       {
         q: "Who can see a candidate?",
-        a: "Members of the workspace with access to that role. Interviewers only see candidates they interview.",
+        a: "Anyone who can open the work item in Jira. Ribby adds no access of its own.",
       },
     ],
   },
@@ -123,81 +123,85 @@ export const PRODUCTS: ProductModule[] = [
     slug: "preparation",
     icon: "doc",
     name: "Interview preparation",
-    tagline: "Walk into every interview knowing what to ask and why",
+    tagline: "Questions built from the CV, the role and your team's real work",
     description:
-      "A briefing maps the CV against the role's requirements, flags claims worth probing, and plans questions for every competency, so each interviewer covers what matters.",
+      "Ribby compares the CV with every requirement, flags claims worth verifying and writes a question plan. Every question cites its source: a CV quote, a requirement, or the hiring team's recent Jira work, Confluence pages and the Atlassian team the Teamwork Graph links to that work.",
     heroVisual: "prepare",
     tint: "peach",
     steps: [
       {
         title: "Read the briefing",
-        body: "Strengths, gaps and claims to probe, each linked back to the CV.",
+        body: "Strengths, gaps and claims to verify, each linked to the CV quote behind it.",
       },
       {
         title: "Review the plan",
-        body: "Questions grouped by competency, drawn from your question bank and the role.",
+        body: "Questions per competency, citing the CV, the role or the team's Jira and Confluence work.",
       },
       {
-        title: "Adjust and share",
-        body: "Edit the plan, assign competencies to interviewers, and share it with the panel.",
+        title: "Share it with the panel",
+        body: "The plan lives on the work item, for everyone who can open it. When the team's work changes, Ribby proposes an update.",
       },
     ],
     capabilities: [
       {
         icon: "doc",
-        title: "CV-to-role briefing",
-        body: "What the CV shows against each must-have, with sources.",
+        title: "CV against the role",
+        body: "What the CV shows for each requirement, with the quote that shows it.",
       },
       {
         icon: "quote",
-        title: "Claims to probe",
+        title: "Claims to verify",
         body: "Neutral prompts for statements that need more detail.",
       },
       {
-        icon: "roles",
-        title: "Competency plans",
-        body: "Every competency in the rubric gets questions.",
+        icon: "layers",
+        title: "Team context",
+        body: "Recent Jira work items, Confluence pages and the Teamwork Graph team behind them.",
       },
       {
-        icon: "reports",
-        title: "Your question bank",
-        body: "Plans use your workspace's own questions first.",
+        icon: "check",
+        title: "Cited or dropped",
+        body: "A question without a verifiable source never reaches the plan.",
       },
       {
-        icon: "team",
-        title: "Panel split",
-        body: "Assign competencies across interviewers to avoid repetition.",
+        icon: "bolt",
+        title: "Runs on Forge",
+        body: "Forge LLMs on a Forge queue, so long steps never block Jira.",
       },
       {
         icon: "clock",
-        title: "Ready in minutes",
-        body: "Prep that used to take an hour, done before your coffee.",
+        title: "Ready in about a minute",
+        body: "Prep that used to take an hour, done before the interview.",
       },
     ],
     spotlight: {
-      title: "A plan that covers the whole rubric",
-      body: "Coverage is visible before the interview starts, so no competency is left untested.",
-      points: ["Questions per competency", "Time estimates", "Follow-up prompts ready"],
+      title: "Questions about the work the hire will do",
+      body: "A plan that asks about the incident the team fixed last month beats one written from a job ad. Every team citation opens the work item or page it came from.",
+      points: [
+        "Sources you can open",
+        "Only what the person can see",
+        "Updates proposed, never applied silently",
+      ],
       visual: "plan",
       tint: "lilac",
     },
     safeguards: [
       "Questions are screened for protected topics before you see them",
-      "Briefings never infer personality or characteristics",
+      "Team context is filtered to what the person can open, right before each AI step",
       "Plans are drafts until an interviewer accepts them",
     ],
     faqs: [
       {
         q: "Where do questions come from?",
-        a: "Your question bank first, then suggestions grounded in the role's requirements and the CV.",
+        a: "From the role's requirements, the CV and the hiring team's recent Jira and Confluence work. Each one cites its source.",
       },
       {
-        q: "Can we edit the plan?",
-        a: "Yes. The plan is yours to change; the copilot follows it during the interview.",
+        q: "What does the Teamwork Graph add?",
+        a: "The Atlassian team assigned to the team's recent work items, so questions can cite who the new hire would work with.",
       },
       {
         q: "Is the briefing shared with the candidate?",
-        a: "No. Briefings are internal to your workspace.",
+        a: "No. It stays on the work item, for the people who can open it.",
       },
     ],
   },
@@ -207,7 +211,7 @@ export const PRODUCTS: ProductModule[] = [
     name: "Live copilot",
     tagline: "The next best question, while you talk",
     description:
-      "After consent, the copilot listens to the interview and suggests follow-up questions grounded in the CV, the job requirements and what the candidate just said, while tracking which competencies are covered.",
+      "Choose Run it live on a candidate and Ribby desktop opens beside the video call. After consent, it suggests follow-up questions grounded in the plan, the CV and what the candidate just said, and tracks which competencies are covered. When you finish, the transcript comes back into Jira.",
     heroVisual: "interview",
     tint: "lilac",
     steps: [
@@ -228,7 +232,7 @@ export const PRODUCTS: ProductModule[] = [
       {
         icon: "spark",
         title: "Grounded follow-ups",
-        body: "Suggestions reference the CV and what was just said.",
+        body: "Suggestions reference the plan, the CV and what was just said.",
       },
       {
         icon: "check",
@@ -247,13 +251,13 @@ export const PRODUCTS: ProductModule[] = [
       },
       {
         icon: "eye",
-        title: "Glanceable UI",
+        title: "Glanceable",
         body: "One suggestion at a time, so you stay in the conversation.",
       },
       {
-        icon: "bolt",
-        title: "Low latency",
-        body: "Suggestions arrive while the topic is still live.",
+        icon: "upload",
+        title: "Back into Jira",
+        body: "The transcript returns to the work item, and the review starts there.",
       },
     ],
     spotlight: {
@@ -271,11 +275,11 @@ export const PRODUCTS: ProductModule[] = [
     faqs: [
       {
         q: "Does a bot join the call?",
-        a: "No. The desktop app runs on the interviewer's computer beside any video call, or in the room.",
+        a: "No. Ribby desktop runs on the interviewer's computer beside any video call, or in the room.",
       },
       {
-        q: "What languages are supported?",
-        a: "English first during early access; more languages will follow.",
+        q: "Do I need the live copilot?",
+        a: "No. You can upload the meeting's transcript (.vtt, .srt, .docx or .txt) on the work item instead, and the review works the same way.",
       },
       {
         q: "Can the candidate see the suggestions?",
@@ -286,21 +290,24 @@ export const PRODUCTS: ProductModule[] = [
   {
     slug: "desktop-app",
     icon: "desktop",
-    name: "Desktop app",
-    tagline: "Your interview companion, in the room or on any call",
+    name: "Ribby desktop",
+    tagline: "Opened from Jira, beside any call or in the room",
     description:
-      "A lightweight app for Windows that shows the candidate briefing, runs the consent check, records interviewer and candidate on separate channels, and syncs the session securely when you finish.",
+      "A lightweight Windows app for the live interview. Run it live in Jira opens it already signed in as you, with the candidate's briefing and plan. It runs the consent check, records interviewer and candidate on separate channels, and sends the transcript back to Jira when you finish.",
     heroVisual: "desktop",
     tint: "blue",
     steps: [
-      { title: "Open the interview", body: "Briefing, plan and candidate details in one window." },
+      {
+        title: "Run it live from Jira",
+        body: "One click on the candidate opens the app, signed in, with the briefing and plan.",
+      },
       {
         title: "Check consent, start",
         body: "A clear consent step, then capture begins on separate channels.",
       },
       {
         title: "Finish and sync",
-        body: "The recording and session details upload securely to your workspace.",
+        body: "The session syncs, and the transcript appears on the work item for review.",
       },
     ],
     capabilities: [
@@ -316,8 +323,8 @@ export const PRODUCTS: ProductModule[] = [
       },
       {
         icon: "lock",
-        title: "Encrypted on disk",
-        body: "Local recordings are encrypted until they're safely uploaded.",
+        title: "No password in the app",
+        body: "Jira signs it in with a one-time link, valid for 60 seconds.",
       },
       {
         icon: "bolt",
@@ -325,9 +332,9 @@ export const PRODUCTS: ProductModule[] = [
         body: "Network gaps are filled from the recording afterwards.",
       },
       {
-        icon: "clock",
-        title: "Accurate timings",
-        body: "Start, end and duration come from the recording itself.",
+        icon: "shield",
+        title: "Signed by Forge",
+        body: "Jira reaches Ribby's service through Forge Remote, with a Forge Invocation Token.",
       },
       {
         icon: "upload",
@@ -345,13 +352,13 @@ export const PRODUCTS: ProductModule[] = [
     safeguards: [
       "Capture cannot start before the consent step is completed",
       "Local audio is deleted only after the server confirms the upload",
-      "Sign-in uses your workspace account; nothing is stored in plain text",
+      "Ratings and the report are made in Jira, never in the app",
     ],
     faqs: [
       { q: "Which operating systems?", a: "Windows first. macOS is planned." },
       {
-        q: "Do we need headphones?",
-        a: "Recommended for video calls; the app also removes echo between channels.",
+        q: "How do I sign in?",
+        a: "You don't. Choose Run it live on a candidate in Jira, and the app opens signed in as you.",
       },
       {
         q: "What if the laptop crashes?",
@@ -363,19 +370,19 @@ export const PRODUCTS: ProductModule[] = [
     slug: "ratings",
     icon: "scale",
     name: "Evidence-based ratings",
-    tagline: "Proposed with quotes, decided by people",
+    tagline: "Quoted by AI, proposed by code, decided by people",
     description:
-      "After the interview, each competency gets a proposed level with the quotes that support it. Weak or missing evidence is labelled, never filled in, and an interviewer confirms or changes every rating.",
+      'After the interview, Ribby quotes what the candidate said for each competency. A small, tested function turns that evidence into a proposed level; the model never judges a person. Missing evidence is "not assessed", never zero, and an interviewer confirms or changes every rating.',
     heroVisual: "assess",
     tint: "rose",
     steps: [
       {
         title: "Review the proposal",
-        body: "A level for each competency, with timestamped quotes as evidence.",
+        body: "A level for each competency, with the quotes that support it.",
       },
       {
         title: "Check the evidence",
-        body: "Jump to the moment in the recording behind every quote.",
+        body: "Every quote is checked against the transcript before you see it.",
       },
       { title: "Confirm or change", body: "Nothing counts until an interviewer confirms it." },
     ],
@@ -388,27 +395,35 @@ export const PRODUCTS: ProductModule[] = [
       {
         icon: "scale",
         title: "Your rubric",
-        body: "Levels follow the anchors your team agreed for the role.",
+        body: "Levels follow the competencies and weights published for the role.",
       },
-      { icon: "eye", title: "Gaps labelled", body: '"Not enough evidence" instead of a guess.' },
+      {
+        icon: "eye",
+        title: "Gaps labelled",
+        body: '"Not assessed" instead of a guess, and never counted as zero.',
+      },
       {
         icon: "check",
         title: "Human confirmation",
         body: "Interviewers confirm or edit each rating.",
       },
       {
-        icon: "clock",
-        title: "Jump to the moment",
-        body: "Quotes link to the exact time in the recording.",
+        icon: "spark",
+        title: "Follow-ups for the gaps",
+        body: "Cited questions for the next round on competencies the interview missed.",
       },
-      { icon: "reports", title: "Versioned", body: "Changes after approval create a new version." },
+      {
+        icon: "layers",
+        title: "Transparent code",
+        body: "The level comes from a tested function you can read, not from a model.",
+      },
     ],
     spotlight: {
       title: "Evidence you can stand behind",
       body: "Quotes are checked against the transcript, so every rating traces back to something real.",
       points: [
         "Quotes verified against the source",
-        "Timestamps for every quote",
+        "Levels proposed by code",
         "No invented evidence",
       ],
       visual: "evidence",
@@ -416,45 +431,45 @@ export const PRODUCTS: ProductModule[] = [
     },
     safeguards: [
       "Ratings are proposals until a person confirms them",
-      "Quotes must match the transcript exactly, or they're rejected",
+      "Quotes must match the transcript exactly, or they're dropped",
       "No scores from voice, face, tone or personality",
     ],
     faqs: [
       {
-        q: "Can we use our own rubric?",
-        a: "Yes. Ratings use the competencies and level anchors defined on the role.",
+        q: "Why doesn't the AI rate the candidate?",
+        a: "Asking a model to judge a person is unreliable and unfair. The model only quotes and labels; code proposes the level; a person decides.",
       },
       {
         q: "What if the evidence is thin?",
-        a: 'The competency is labelled "not enough evidence" and suggested for a follow-up.',
+        a: 'The competency is "not assessed", and Ribby can prepare cited follow-up questions for the next round.',
       },
       {
-        q: "Who can change a confirmed rating?",
-        a: "The interviewer, before the report is approved. After that, changes create a new version.",
+        q: "Can we use our own rubric?",
+        a: "Yes. The rubric is drafted from your Confluence role page and published by a person.",
       },
     ],
   },
   {
     slug: "reports",
     icon: "reports",
-    name: "Reports & selection",
-    tagline: "Share clear reports and compare candidates fairly",
+    name: "Reports & Rovo",
+    tagline: "Approved reports in Confluence, answers in Rovo",
     description:
-      "Turn confirmed ratings into a structured report, share it with hiring managers or clients, compare candidates side by side on the same rubric, and record the decision with its reasons.",
+      "Confirmed ratings become a structured report with an explainable score. Once a person approves it, the score is stored on the work item for JQL and the report is published to Confluence under the role page. The Ribby Hiring Copilot in Rovo answers questions about candidates and the team.",
     heroVisual: "decide",
     tint: "mint",
     steps: [
       {
         title: "Draft the report",
-        body: "A structured write-up from confirmed ratings and evidence.",
+        body: "A structured write-up from confirmed ratings and their evidence.",
       },
       {
-        title: "Approve and share",
-        body: "Edit, approve, and share with the hiring manager or client.",
+        title: "Approve and publish",
+        body: "A person approves it, and Ribby publishes it to Confluence under the role page.",
       },
       {
-        title: "Compare and decide",
-        body: "Same rubric for everyone; record the decision and why.",
+        title: "Compare in Rovo",
+        body: "Ask the Ribby Hiring Copilot to compare candidates on the same rubric.",
       },
     ],
     capabilities: [
@@ -464,45 +479,60 @@ export const PRODUCTS: ProductModule[] = [
         body: "Summary, competencies, evidence and open questions.",
       },
       {
-        icon: "team",
-        title: "Side-by-side comparison",
-        body: "Every candidate on the same rubric, gaps visible.",
-      },
-      { icon: "check", title: "Decision records", body: "Who decided, when, and the reasons." },
-      { icon: "lock", title: "Approval workflow", body: "Reports are drafts until approved." },
-      {
-        icon: "upload",
-        title: "Client-ready sharing",
-        body: "Share approved reports outside the workspace securely.",
+        icon: "scale",
+        title: "Explainable score",
+        body: "A weighted formula, withheld below 60% coverage.",
       },
       {
-        icon: "clock",
-        title: "Full history",
-        body: "Versions and approvals are kept in the audit log.",
+        icon: "search",
+        title: "Score in JQL",
+        body: "issue.property[ribby-score].value on every candidate work item.",
+      },
+      {
+        icon: "spark",
+        title: "Ribby Hiring Copilot",
+        body: "A Rovo agent with five actions: brief, prepare, pipeline, compare and team context.",
+      },
+      {
+        icon: "layers",
+        title: "Atlassian MCP",
+        body: "Four of the actions are MCP tools, so other agents can use them too.",
+      },
+      {
+        icon: "doc",
+        title: "Published to Confluence",
+        body: "The approved report lives under the role page, with page history.",
       },
     ],
     spotlight: {
-      title: "From interview to offer, recorded",
-      body: "When the decision is made, it's recorded with its reasons, so every hire is explainable later.",
-      points: ["Decision with reasons", "Offer status tracked", "Audit trail for every step"],
+      title: "From interview to decision, on Atlassian",
+      body: "The report, the score and the answers in Rovo all come from the same confirmed evidence, so the hiring team works from one picture.",
+      points: [
+        "Approved by a person",
+        "Differences shown, never a winner",
+        "History in Confluence and Jira",
+      ],
       visual: "decision",
       tint: "lilac",
     },
     safeguards: [
-      'No AI-only rankings or "top candidate" picks',
+      "No AI rankings, shortlists or recommendations; the agent refuses to",
       "Approved reports never change silently",
       "Comparisons show missing evidence instead of hiding it",
     ],
     faqs: [
       {
-        q: "Can clients see reports?",
-        a: "Approved reports can be shared with people outside the workspace through secure links.",
+        q: "Does the AI pick the best candidate?",
+        a: "No. Comparisons show differences on the same rubric; people make the decision.",
       },
       {
-        q: "Does the AI pick the best candidate?",
-        a: "No. Comparisons show evidence side by side; people make the decision.",
+        q: "What can I ask the Ribby Hiring Copilot?",
+        a: '"What should I verify in this CV?", "Prepare my interview for HIRE-12", "Compare the candidates for this role" or "What is this team working on?"',
       },
-      { q: "Can we export reports?", a: "PDF export is planned during early access." },
+      {
+        q: "Can other agents use Ribby?",
+        a: "Yes. A site admin can enable the Ribby hiring tools for the Atlassian MCP server.",
+      },
     ],
   },
 ];

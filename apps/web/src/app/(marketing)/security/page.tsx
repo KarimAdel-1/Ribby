@@ -15,77 +15,77 @@ import { ButtonLink } from "@/components/ui";
 export const metadata: Metadata = {
   title: "Security & privacy",
   description:
-    "How Ribby protects candidate data: consent, tenant isolation, encryption, short-lived access and people-in-the-loop decisions.",
+    "How Ribby protects candidate data in Jira and Confluence: Atlassian permissions, data on Forge, consent, citations checked in code and people-in-the-loop decisions.",
 };
 
 const COMMITMENTS = [
   {
-    title: "Consent before anything is captured",
-    body: "Recording and transcription start only after the interviewer confirms the candidate was informed and agreed. The consent is stored with the interview.",
+    title: "Atlassian permissions on every read",
+    body: "Ribby reads Jira and Confluence as the person using it, so it only shows, and only sends to the model, what they can open. Team context is filtered again right before each AI step.",
   },
   {
-    title: "Job-related questions only",
-    body: "Suggestions and report text are screened for protected characteristics (age, health, family, religion, nationality and more) and for questions that aren't job-related.",
+    title: "Consent before anything is captured",
+    body: "In Ribby desktop, recording and transcription start only after the interviewer confirms the candidate was informed and agreed. The consent is stored with the interview.",
+  },
+  {
+    title: "Cited, job-related questions only",
+    body: "A question without a verifiable source is dropped, a quote that isn't in its source is dropped, and protected characteristics and verdict language are filtered out.",
   },
   {
     title: "People make the decisions",
-    body: "Ratings are proposals with quoted evidence. A person confirms every one, and approved reports are versioned, never silently changed.",
+    body: "The model quotes and labels; tested code proposes a level; a person confirms every rating and approves every report. Ribby never ranks, shortlists or rejects anyone.",
   },
   {
     title: "No inferences about people",
-    body: "No personality, emotion or protected-trait inference from voice, face or writing. Ever.",
-  },
-  {
-    title: "Your data stays yours",
-    body: "Candidate data is never used to train AI models. Recordings follow your retention period and are deleted automatically.",
+    body: "No personality, emotion or protected-trait inference from voice, face or writing. Candidate data is never used to train AI models.",
   },
 ];
 
 const FLOW = [
   {
     icon: "spark" as const,
-    title: "Suggestion drafted",
-    body: "From the CV, role and conversation",
+    title: "Question drafted",
+    body: "From the CV, the role and the team's work",
   },
   {
     icon: "filter" as const,
-    title: "Safety checks",
-    body: "Protected topics, job relevance, injection",
+    title: "Checked in code",
+    body: "Citations, protected topics, verdicts",
   },
-  { icon: "check" as const, title: "Shown to interviewer", body: "Only if every check passes" },
-  { icon: "close" as const, title: "Blocked", body: "If a check fails or can't run" },
+  { icon: "check" as const, title: "Shown to the interviewer", body: "Only if every check passes" },
+  { icon: "close" as const, title: "Dropped", body: "If a check fails or can't run" },
 ];
 
 const DATA = [
   {
-    what: "Interview recordings",
-    where: "Private storage, encrypted",
-    access: "Interview team",
-    kept: "Your retention period",
+    what: "Candidates and CVs",
+    where: "Jira work items and attachments",
+    access: "Who can open the work item",
+    kept: "Your Jira settings",
   },
   {
-    what: "Transcripts",
-    where: "Workspace database",
-    access: "Interview team",
-    kept: "Your retention period",
-  },
-  {
-    what: "CVs and profiles",
-    where: "Private storage + database",
-    access: "Role's hiring team",
+    what: "Roles and rubrics",
+    where: "Confluence pages, Forge SQL",
+    access: "Who can open the page",
     kept: "Until deleted",
   },
   {
-    what: "Reports",
-    where: "Workspace database, versioned",
-    access: "Hiring team, shared links",
+    what: "Plans, ratings and transcripts",
+    where: "Forge SQL, on Atlassian",
+    access: "Who can open the work item",
     kept: "Until deleted",
   },
   {
-    what: "Application logs",
-    where: "Our servers",
-    access: "Operators only",
-    kept: "No content, ever",
+    what: "Approved reports",
+    where: "Confluence, under the role page",
+    access: "Confluence page permissions",
+    kept: "Until deleted",
+  },
+  {
+    what: "Run it live recordings",
+    where: "Ribby's service, private storage",
+    access: "The interviewer, through Jira",
+    kept: "90 days (transcripts 1 year)",
   },
 ];
 
@@ -96,7 +96,7 @@ export default function SecurityPage() {
       <SplitHero
         label="Security & privacy"
         title="Designed for the most sensitive part of hiring"
-        description="Interviews hold personal information about people who haven't chosen to be your customers. These safeguards come first; the features come second."
+        description="Interviews hold personal information about people who haven't chosen to be your customers. Ribby keeps it on Atlassian, behind Atlassian permissions, and puts the safeguards first."
         actions={
           <>
             <ButtonLink href="/contact">Ask a security question</ButtonLink>
@@ -121,7 +121,7 @@ export default function SecurityPage() {
       <SectionShell>
         <SectionHeading
           title={["We fail", "closed"]}
-          description="If a safety check errors or times out, the suggestion is dropped. Your planned questions stay available."
+          description="If a check errors or times out, the question or suggestion is dropped. Long AI steps always end as done or failed, never stuck."
         />
         <Stagger className="mt-12 grid gap-3 md:grid-cols-4" stagger={0.12}>
           {FLOW.map((f, i) => (
@@ -146,7 +146,7 @@ export default function SecurityPage() {
       <SectionShell>
         <SectionHeading
           title={["Where your", "data lives"]}
-          description="Files are private and reachable only through short-lived links issued after a permission check."
+          description="Almost everything stays in your Atlassian site. Only Run it live uses Ribby's own service, through Forge Remote."
         />
         <FadeIn className="mt-12 overflow-x-auto rounded-[22px] border border-line">
           <table className="w-full min-w-[640px] text-left text-[14px]">
@@ -176,11 +176,11 @@ export default function SecurityPage() {
       </SectionShell>
 
       <SafeguardBand
-        title="Isolation you can test"
+        title="Built on Forge"
         items={[
-          "Every workspace is isolated by API checks, workspace-scoped data access and database row-level security",
-          "Automated tests try to read and change other workspaces' data on every endpoint, and must fail",
-          "Sensitive actions are recorded in an append-only audit log",
+          "Ribby runs on Atlassian's Forge platform: Forge SQL, KVS, queues and Forge LLMs",
+          "Calls to Ribby's service are signed with a Forge Invocation Token; identity is never taken from the request body",
+          "Ribby desktop has no password: Jira signs it in with a one-time link, valid for 60 seconds",
           "Found a vulnerability? Report it privately through the contact page",
         ]}
       />

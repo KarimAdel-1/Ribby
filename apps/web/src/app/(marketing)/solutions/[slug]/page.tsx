@@ -10,6 +10,7 @@ import { SectionHeading } from "@/components/marketing/section-heading";
 import { DiagonalGlow } from "@/components/motion/gradient-field";
 import { FadeIn, FadeItem, RevealWords, Stagger } from "@/components/motion/reveal";
 import { ButtonLink, Container } from "@/components/ui";
+import { site } from "@/lib/site";
 import { getProduct } from "@/lib/content/products";
 import { SOLUTIONS, getSolution } from "@/lib/content/solutions";
 
@@ -63,8 +64,8 @@ export default async function SolutionPage({ params }: { params: Promise<{ slug:
             y={8}
             className="mt-8 flex flex-wrap justify-center gap-2"
           >
-            <ButtonLink href="/sign-up">
-              Start free <Icon name="arrowRight" className="h-4 w-4" />
+            <ButtonLink href={site.installUrl}>
+              Install in Jira <Icon name="arrowRight" className="h-4 w-4" />
             </ButtonLink>
             <ButtonLink href="/contact" variant="secondary">
               Talk to us

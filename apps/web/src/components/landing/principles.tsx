@@ -17,12 +17,12 @@ const PRINCIPLES: { icon: IconName; title: string; body: string }[] = [
   {
     icon: "check",
     title: "People decide",
-    body: "The AI proposes; your interviewers decide. Nothing is approved or sent without a person.",
+    body: "The AI quotes; code proposes; your interviewers decide. Ribby never ranks, shortlists or rejects anyone.",
   },
   {
     icon: "lock",
-    title: "Your data stays yours",
-    body: "Each workspace is isolated at the database level. Candidate data is never used to train models.",
+    title: "Your Atlassian permissions",
+    body: "Every read runs as the person, so Ribby only shows, and only sends to the model, what they can open.",
   },
 ];
 

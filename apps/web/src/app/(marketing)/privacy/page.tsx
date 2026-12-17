@@ -10,7 +10,7 @@ export default function PrivacyPage() {
   return (
     <LegalDoc
       title="Privacy policy"
-      updated="10 November 2026"
+      updated="17 December 2026"
       notice="Draft for early access. This summary will be replaced by a full policy reviewed by legal counsel before general availability."
       sections={[
         {
@@ -18,9 +18,9 @@ export default function PrivacyPage() {
           title: "Who this covers",
           body: (
             <p>
-              <strong>Customers and their team members</strong> who use Ribby, and{" "}
-              <strong>candidates</strong> whose information our customers process with it. For
-              candidate data, our customer is the controller and we act as their processor.
+              <strong>Atlassian sites and their users</strong> who use Ribby in Jira, Confluence and
+              Rovo, and <strong>candidates</strong> whose information our customers process with it.
+              For candidate data, our customer is the controller and we act as their processor.
             </p>
           ),
         },
@@ -29,11 +29,22 @@ export default function PrivacyPage() {
           title: "What we process",
           body: (
             <ul>
-              <li>Account data: name, email address and sign-in information.</li>
-              <li>Workspace data: roles, rubrics, team membership and audit records.</li>
               <li>
-                Candidate data uploaded or created by customers: CVs, interview recordings,
-                transcripts, ratings and reports.
+                Atlassian account IDs and display names of the people who use Ribby. Ribby does not
+                receive their email addresses.
+              </li>
+              <li>
+                Data the app stores in Forge, on Atlassian: roles, rubrics, interview plans,
+                transcripts, ratings and reports, and settings.
+              </li>
+              <li>
+                Content Ribby reads with the user&apos;s permissions: candidate work items and CVs
+                in Jira, role and team pages in Confluence, and team assignments from the Teamwork
+                Graph.
+              </li>
+              <li>
+                For Run it live only: the role, the candidate and their CV, and the interview
+                recording and transcript, processed on Ribby&apos;s service.
               </li>
               <li>
                 Technical data needed to run the service securely, such as request logs without
@@ -52,8 +63,9 @@ export default function PrivacyPage() {
                 We never sell personal data, and we never use candidate data to train AI models.
               </li>
               <li>
-                AI processing is done by sub-processors under agreements that prohibit training on
-                the data.
+                AI steps in Jira and Confluence run on Forge LLMs, on Atlassian. Live transcription
+                and suggestions in Ribby desktop use an AI sub-processor under terms that prohibit
+                training on the data.
               </li>
             </ul>
           ),
@@ -63,8 +75,10 @@ export default function PrivacyPage() {
           title: "Retention and deletion",
           body: (
             <p>
-              Customers set retention periods for recordings and candidate data. Deleted data is
-              removed from active systems promptly and from backups on their regular cycle.
+              Data in Jira and Confluence follows your site&apos;s own settings. On Ribby&apos;s
+              service, Run it live recordings are deleted after 90 days and transcripts after a year
+              by default. Deleted data is removed from active systems promptly and from backups on
+              their regular cycle.
             </p>
           ),
         },

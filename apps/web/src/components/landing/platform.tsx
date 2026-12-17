@@ -5,11 +5,12 @@ import { useRef } from "react";
 import { DiagonalGlow } from "../motion/gradient-field";
 import { EASE_OUT, FadeIn, RevealLines } from "../motion/reveal";
 import { ButtonLink, Container } from "../ui";
+import { site } from "@/lib/site";
 import { DashboardPreview } from "./dashboard-preview";
 
 /**
  * Section 2, as designs/landing (3–8 s): a two-line title rising out of its mask, a one-line
- * description, small "Get started" / "View demo" pills, then the product panel rising while its
+ * description, small "Install in Jira" / "How it works" pills, then the product panel rising while its
  * numbers count up and the chart grows. Behind the buttons and the dashboard, a diagonal gradient
  * line runs from the top-left (level with the buttons) to the bottom-right of the section.
  */
@@ -23,28 +24,28 @@ export function Platform() {
     <section id="platform" ref={ref} className="relative scroll-mt-6 pt-16 sm:pt-20">
       <Container>
         <RevealLines
-          lines={["Everything you need to run your", "interview process in one system"]}
+          lines={["Your whole interview process,", "inside Jira and Confluence"]}
           className="text-title text-ink"
         />
         <FadeIn delay={0.25} y={10}>
           <p className="mt-3 text-[13px] text-muted">
-            Prepare interviews, track candidates, and make confident, evidence-backed decisions, all
-            in one place.
+            Candidates are Jira work items, roles are Confluence pages, and the copilot is a Rovo
+            agent. Nothing new to sign up for.
           </p>
         </FadeIn>
       </Container>
 
       {/* Full-width block from the buttons down: the gradient line spans exactly this block, so it
-          starts at the "Get started" / "View demo" row and touches both section edges. */}
+          starts at the "Install in Jira" / "How it works" row and touches both section edges. */}
       <div className="relative mt-5 pb-20 sm:pb-24">
         <DiagonalGlow />
         <Container>
           <FadeIn delay={0.35} y={10} className="flex flex-wrap gap-2">
-            <ButtonLink href="/sign-up" size="sm">
-              Get started
+            <ButtonLink href={site.installUrl} size="sm">
+              Install in Jira
             </ButtonLink>
             <ButtonLink href="#how-it-works" variant="secondary" size="sm">
-              View demo
+              How it works
             </ButtonLink>
           </FadeIn>
 

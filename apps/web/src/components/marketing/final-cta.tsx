@@ -1,6 +1,7 @@
 import { DotsField } from "../motion/dots-field";
 import { FadeIn, RevealLines } from "../motion/reveal";
 import { ButtonLink, Container } from "../ui";
+import { site } from "@/lib/site";
 
 /**
  * Closing call to action, shared by every public page: a frosted card filled with an interactive
@@ -9,7 +10,7 @@ import { ButtonLink, Container } from "../ui";
  */
 export function FinalCta({
   title = ["Run your next interview", "with a copilot"],
-  description = "Create a workspace, invite your team and set up your first role. Free during early access.",
+  description = "Install Ribby on your Atlassian site, turn a Confluence job description into a role, and prepare your first interview in minutes.",
 }: {
   title?: string[];
   description?: string;
@@ -26,9 +27,9 @@ export function FinalCta({
             <p className="mt-4 max-w-md text-[14px] leading-relaxed text-muted">{description}</p>
           </FadeIn>
           <FadeIn delay={0.35} y={10} className="mt-7 flex flex-wrap justify-center gap-2">
-            <ButtonLink href="/sign-up">Create your workspace</ButtonLink>
-            <ButtonLink href="/contact" variant="secondary">
-              Talk to us
+            <ButtonLink href={site.installUrl}>Install in Jira</ButtonLink>
+            <ButtonLink href="/product" variant="secondary">
+              See how it works
             </ButtonLink>
           </FadeIn>
         </DotsField>

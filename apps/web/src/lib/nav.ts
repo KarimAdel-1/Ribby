@@ -8,13 +8,13 @@ export const productNav: NavItem[] = [
   {
     href: "/product/candidates",
     title: "Candidates & roles",
-    description: "One pipeline for every role and client",
+    description: "Work items in Jira, roles in Confluence",
     icon: "candidates",
   },
   {
     href: "/product/preparation",
     title: "Interview preparation",
-    description: "Briefings and question plans from the CV",
+    description: "Questions from the CV and the team's work",
     icon: "doc",
   },
   {
@@ -25,8 +25,8 @@ export const productNav: NavItem[] = [
   },
   {
     href: "/product/desktop-app",
-    title: "Desktop app",
-    description: "In the room or beside any video call",
+    title: "Ribby desktop",
+    description: "Opened from Jira, beside any call",
     icon: "desktop",
   },
   {
@@ -37,23 +37,23 @@ export const productNav: NavItem[] = [
   },
   {
     href: "/product/reports",
-    title: "Reports & selection",
-    description: "Share, compare and record decisions",
+    title: "Reports & Rovo",
+    description: "Confluence reports and a Rovo agent",
     icon: "reports",
   },
 ];
 
 export const solutionsNav: NavItem[] = [
   {
-    href: "/solutions/agencies",
-    title: "Recruitment agencies",
-    description: "Many clients, one consistent process",
+    href: "/solutions/team-leads",
+    title: "Team leads",
+    description: "Interviews about your team's real work",
     icon: "team",
   },
   {
     href: "/solutions/hr-teams",
     title: "In-house HR teams",
-    description: "Structured hiring across the company",
+    description: "One fair process on Atlassian",
     icon: "roles",
   },
   {
@@ -78,8 +78,14 @@ export const resourcesNav: NavItem[] = [
     icon: "shield",
   },
   { href: "/faq", title: "FAQ", description: "Answers to common questions", icon: "quote" },
-  { href: "/about", title: "About us", description: "Why we're building this", icon: "globe" },
-  { href: "/contact", title: "Contact", description: "Talk to the team", icon: "interviews" },
+  {
+    href: "/jira",
+    title: "Get Ribby",
+    description: "Install it in Jira and Confluence",
+    icon: "upload",
+  },
+  { href: "/about", title: "About", description: "Why we built Ribby", icon: "globe" },
+  { href: "/contact", title: "Contact", description: "Questions and feedback", icon: "interviews" },
 ];
 
 export type TopNav =
@@ -102,7 +108,7 @@ export const topNav: TopNav[] = [
     overview: {
       href: "/product",
       title: "Product overview",
-      description: "All six modules and how they work together",
+      description: "How Ribby works across Jira, Confluence and Rovo",
     },
   },
   {

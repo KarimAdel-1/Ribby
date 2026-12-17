@@ -8,30 +8,52 @@ import { Container } from "@/components/ui";
 
 export const metadata: Metadata = {
   title: "FAQ",
-  description: "Answers about the product, privacy and security, and early access.",
+  description: "Answers about Ribby in Jira, Confluence and Rovo, interviews, privacy and pricing.",
 };
 
 const GROUPS: { id: string; title: string; items: FaqItem[] }[] = [
   { id: "general", title: "General", items: LANDING_FAQS },
   {
-    id: "product",
-    title: "Product",
+    id: "atlassian",
+    title: "Jira, Confluence & Rovo",
     items: [
       {
-        q: "Does it work for in-person interviews?",
-        a: "Yes. The desktop app records with the laptop's microphone in the room, with the same consent step.",
+        q: "How do I install Ribby?",
+        a: "A site admin opens the installation link, chooses the site and accepts the scopes. Then open Settings → Apps → Ribby → Get started to choose the Jira project for candidates.",
       },
       {
-        q: "Can we use our own rubrics and questions?",
-        a: "Yes. Roles carry your competencies and level descriptions, and plans draw on your question bank first.",
+        q: "Which Atlassian features does Ribby use?",
+        a: "A Jira page, an issue panel and admin pages; a Confluence page action and macro; a Rovo agent with five actions; four Atlassian MCP tools; the Teamwork Graph; and Forge SQL, KVS, queues and Forge LLMs.",
+      },
+      {
+        q: "What can the Ribby Hiring Copilot do in Rovo?",
+        a: "Brief you on a candidate, prepare an interview, show a role's pipeline, compare candidates on the same rubric and summarise what the team is working on. It cites its sources and never ranks anyone.",
+      },
+      {
+        q: "Do we need the Teamwork Graph?",
+        a: "No. When an Atlassian team is assigned to the team's recent work, questions can cite it. Without one, questions cite Jira and Confluence directly.",
+      },
+    ],
+  },
+  {
+    id: "product",
+    title: "Interviews",
+    items: [
+      {
+        q: "Do I need Ribby desktop?",
+        a: "Only for live interviews. Otherwise, upload the meeting's transcript (.vtt, .srt, .docx or .txt) on the work item and review it in Jira.",
+      },
+      {
+        q: "Does it work for in-person interviews?",
+        a: "Yes. Ribby desktop records with the laptop's microphone in the room, with the same consent step.",
       },
       {
         q: "How long does preparation take?",
-        a: "Minutes. The briefing and plan are ready as soon as the CV and role are in place.",
+        a: "About a minute. The briefing and plan are ready once the CV and the published rubric are in place.",
       },
       {
         q: "Which video tools does it work with?",
-        a: "Any: Teams, Zoom, Meet, Webex and others. It captures audio on the interviewer's computer; no bot joins.",
+        a: "Any: Teams, Zoom, Meet, Webex and others. Ribby desktop captures audio on the interviewer's computer; no bot joins.",
       },
     ],
   },
@@ -41,37 +63,33 @@ const GROUPS: { id: string; title: string; items: FaqItem[] }[] = [
     items: [
       {
         q: "Is candidate data used to train AI?",
-        a: "No. Candidate data is never used to train models, ours or anyone else's.",
+        a: "No. Candidate data is never used to train models.",
+      },
+      {
+        q: "What leaves Atlassian?",
+        a: "Only Run it live: the role, the candidate and their CV go to Ribby's service, which records and transcribes the interview after consent. The transcript comes back into Jira, and the review and the report happen there.",
       },
       {
         q: "How long are recordings kept?",
-        a: "As long as your workspace's retention setting says; then they're deleted automatically.",
-      },
-      {
-        q: "Can other customers see our data?",
-        a: "No. Every workspace is isolated in three layers, and automated tests try to break that on every endpoint.",
+        a: "On Ribby's service, recordings are deleted after 90 days and transcripts after a year by default.",
       },
       {
         q: "Who can see an interview?",
-        a: "Members of your workspace with access to that role. Interviewers only see their own interviews.",
+        a: "Anyone who can open the candidate's work item in Jira. Ribby adds no access of its own.",
       },
     ],
   },
   {
     id: "pricing",
-    title: "Pricing & early access",
+    title: "Pricing",
     items: [
       {
-        q: "Is it really free?",
-        a: "Yes, during early access every feature is free. We'll give plenty of notice before paid plans start.",
+        q: "Is it free?",
+        a: "Yes. Ribby is free during early access.",
       },
       {
-        q: "What happens to early-access workspaces later?",
-        a: "You keep your data and favourable terms when plans launch.",
-      },
-      {
-        q: "Do you offer agency plans?",
-        a: "Yes, agency plans with client separation are coming. Talk to us to join the waitlist.",
+        q: "Is Ribby on the Atlassian Marketplace?",
+        a: "Not yet. It installs through an installation link today; a Marketplace listing is next.",
       },
     ],
   },
@@ -84,7 +102,7 @@ export default function FaqPage() {
       <CenteredHero
         label="Resources"
         title="Frequently asked questions"
-        description="Everything about the product, privacy and early access. Can't find an answer? Talk to us."
+        description="Everything about Ribby in Jira, Confluence and Rovo, interviews and privacy. Can't find an answer? Talk to us."
       />
       <Container className="grid gap-10 pb-10 lg:grid-cols-[220px_1fr]">
         <nav aria-label="FAQ topics" className="lg:sticky lg:top-24 lg:self-start">

@@ -574,26 +574,26 @@ export function LinkTiles({
 
 const LAYERS: { title: string; body: string; icon: IconName; tone: string }[] = [
   {
-    title: "API checks",
-    body: "Sign-in, membership and role on every request",
+    title: "Atlassian sign-in",
+    body: "Every call carries the person's Atlassian identity",
     icon: "lock",
     tone: "bg-[linear-gradient(135deg,#eff6ff,#deecff)]",
   },
   {
-    title: "Workspace-scoped data",
-    body: "Every query is bound to one workspace",
+    title: "Reads as the person",
+    body: "Jira and Confluence are read asUser(), with their permissions",
     icon: "layers",
     tone: "-mt-3 w-[94%] bg-[linear-gradient(135deg,#e8f2ff,#e7f2ff)]",
   },
   {
-    title: "Row-level security",
-    body: "The database itself refuses other workspaces' rows",
+    title: "Per-site storage",
+    body: "Forge SQL keeps each installation's data apart",
     icon: "shield",
     tone: "-mt-3 w-[88%] bg-[linear-gradient(135deg,#eaf7ff,#eef3ff)]",
   },
 ];
 
-/** Security hero visual: three isolation layers; requests pass, cross-tenant ones are stopped. */
+/** Security hero visual: three isolation layers; requests pass, cross-site ones are stopped. */
 export function IsolationLayers() {
   return (
     <div aria-hidden="true" className="relative mx-auto max-w-[460px] py-6 [perspective:1200px]">
@@ -628,7 +628,7 @@ export function IsolationLayers() {
         animate={{ y: [0, 26, 26], opacity: [0, 1, 0] }}
         transition={{ duration: 2.4, repeat: Infinity, ease: "easeInOut", delay: 2.2 }}
       >
-        <Icon name="close" className="h-3 w-3" strokeWidth={2.4} /> Other workspace
+        <Icon name="close" className="h-3 w-3" strokeWidth={2.4} /> Other site
       </motion.span>
     </div>
   );
