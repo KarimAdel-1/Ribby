@@ -119,5 +119,10 @@ describe("loadEnv", () => {
         /EMAIL_PROVIDER: outbox is for development only/,
       );
     });
+
+    it("allows no email in production, for a Jira-only server", () => {
+      const env = loadEnv(webEnv, { ...base, NODE_ENV: "production", EMAIL_PROVIDER: "none" });
+      expect(env.EMAIL_PROVIDER).toBe("none");
+    });
   });
 });

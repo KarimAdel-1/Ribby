@@ -10,13 +10,22 @@ export function outboxDir(): string {
   return resolve(getEnv().OUTBOX_DIR ?? ".outbox");
 }
 
+/** EMAIL_PROVIDER=none: nothing is sent; the template name is logged, never the content. */
+class NoMailer implements Mailer {
+  async send(message: EmailMessage): Promise<void> {
+    getLogger().warn({ template: message.template }, "email not sent (EMAIL_PROVIDER=none)");
+  }
+}
+
 export function getMailer(): Mailer {
   if (!globalForMail.__iiMailer) {
     const env = getEnv();
     globalForMail.__iiMailer =
       env.EMAIL_PROVIDER === "resend"
         ? new ResendMailer(env.RESEND_API_KEY!, env.EMAIL_FROM!)
-        : new OutboxMailer(outboxDir());
+        : env.EMAIL_PROVIDER === "none"
+          ? new NoMailer()
+          : new OutboxMailer(outboxDir());
   }
   return globalForMail.__iiMailer;
 }

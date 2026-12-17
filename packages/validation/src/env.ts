@@ -113,7 +113,11 @@ export const observabilityEnv = z.object({
  * development, never allowed in production.
  */
 export const emailEnv = z.object({
-  EMAIL_PROVIDER: z.enum(["outbox", "resend"]).default("outbox"),
+  /**
+   * "outbox" (development) writes emails to files; "resend" sends them; "none" sends nothing, for
+   * a Jira-only server (RIBBY_JIRA_ONLY), where no page that sends email is reachable.
+   */
+  EMAIL_PROVIDER: z.enum(["outbox", "resend", "none"]).default("outbox"),
   EMAIL_FROM: z.string().min(3).optional(),
   RESEND_API_KEY: z.string().optional(),
   OUTBOX_DIR: z.string().optional(),

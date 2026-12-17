@@ -35,8 +35,9 @@ BETTER_AUTH_SECRET=$(secret 32)
 S3_ACCESS_KEY=ribby$(secret 6)
 S3_SECRET_KEY=$(secret)
 
-# Email (verification, password reset, invitations): a Resend API key and a sender on a
-# domain verified in Resend. Required in production.
+# Email is off for a Jira-only server (nothing sends it). Only for the standalone web app
+# (RIBBY_JIRA_ONLY=false): EMAIL_PROVIDER=resend, a Resend API key and a sender on a verified domain.
+EMAIL_PROVIDER=none
 RESEND_API_KEY=
 EMAIL_FROM="Ribby <no-reply@$DOMAIN>"
 
@@ -69,7 +70,7 @@ DEMO_PASSWORD=$(secret 9)
 DEMO_EVALUATORS=
 EOF
   chmod 600 "$ENV_FILE"
-  echo "Wrote infra/deploy/$ENV_FILE. Fill in RESEND_API_KEY, OPENAI_API_KEY and the model settings."
+  echo "Wrote infra/deploy/$ENV_FILE. Fill in OPENAI_API_KEY, the model settings and the Atlassian values."
 else
   echo "infra/deploy/$ENV_FILE exists; keeping it."
 fi

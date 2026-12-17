@@ -43,7 +43,7 @@ nano infra/deploy/.env.production
 
 The script writes `infra/deploy/.env.production` with fresh random passwords and keys, and `infra/deploy/s3.json` for the file store. Both files are private and git-ignored. In the editor, fill in:
 
-- `RESEND_API_KEY`, and `EMAIL_FROM` with a sender on your verified domain.
+- Email stays off (`EMAIL_PROVIDER=none`): a Jira-only server sends none. Only for the standalone web app (`RIBBY_JIRA_ONLY=false`), set `EMAIL_PROVIDER=resend`, `RESEND_API_KEY`, and `EMAIL_FROM` with a sender on your verified domain.
 - `OPENAI_API_KEY` and every `LLM_*`, `STT_*` and `TTS_*` value, copied from your local `.env`.
 - If this server handles Ribby's Forge Remote requests, set `ATLASSIAN_FORGE_APP_ID` to the full `app.id` from `forge/manifest.yml`. The web container uses it to verify the Forge Invocation Token.
 - `JIRA_INSTALL_URL`: the Forge installation link (developer console → Distribution), used by every **Install in Jira** button on the public site.
