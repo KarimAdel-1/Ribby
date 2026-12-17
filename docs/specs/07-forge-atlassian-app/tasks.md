@@ -84,18 +84,25 @@ Each task ends with its verification step. Tests never call Forge LLMs or a live
   - [ ] 12.4 Host the Ribby service at a stable HTTPS address for judging, and run a full live interview from Jira on it
   - _Requirements: 11.1–11.5_
 
-- [ ] 13. Open items
-  - [ ] 13.1 **Team-question revision and follow-up questions in the Forge prep job.**
-    - The panel already shows a proposed question update and its Apply / Dismiss decision (`reviewTeamQuestion`).
-    - `prepare` accepts `followUpRatingId` and `proposeForItemId`, but `runPrep` doesn't use them yet, so the Forge job never writes a proposal.
-    - The Ribby service has this feature (commit "interview prep draws on the hiring team's Jira and Confluence context").
-    - To do: port it to `pipeline.ts` with a test, and add a "Prepare follow-up questions" button for unassessed competencies.
-  - [ ] 13.2 Add the `app.rovo` manifest field before 5 Jan 2027
-  - [ ] 13.3 Scanned CVs: out of scope on Forge (text-only model); the panel says the CV has no readable text
+- [x] 13. Team-question updates and follow-up questions
+  - [x] 13.1 `runTeamQuestionProposal`: one question rewritten from the current team context, stored as `plan.proposal`; Apply marks the plan current again
+  - [x] 13.2 `runFollowUp`: two or three cited questions for a competency the interview didn't assess, appended without duplicates; refused for an assessed one
+  - [x] 13.3 Both are checked before queueing; a failed run leaves the plan ready; the citation check is shared (`citedItems`)
+  - [x] 13.4 UI: **Propose an update** in the "Team context changed" notice; **Prepare follow-up questions** on a not-assessed rating
+  - Verify: `npm test` (`pipeline.test.ts`: proposal stored without changing the plan, then applied; an uncited proposal is dropped; follow-ups keep only cited, lawful questions; follow-ups refused for an assessed competency)
+  - _Requirements: 5.7–5.9_
+
+- [x] 14. Rovo metadata and the skill file
+  - [x] 14.1 `app.rovo` in the manifest (tag `ribby`, description, keywords)
+  - [x] 14.2 `forge/skills/ribby-hiring/SKILL.md` for third-party agents using the MCP tools
+  - Verify: `forge lint`
+  - _Requirements: 10.6, 10.7_
+
+- [ ] 15. Not planned on Forge: scanned CVs (OCR). Forge LLMs is text-only; the panel says the CV has no readable text
 
 ## Verification log
 
 - 17 Dec 2026, `forge/`:
-  - `npm test`: 9 files, 61 tests passed;
-  - `npm run typecheck` (backend and UI): clean.
-- `forge lint` was not run that day: the machine's Node 24.18 is below the CLI's minimum, 24.22.1.
+  - `npm test`: 9 files, 65 tests passed;
+  - `npm run typecheck` (backend and UI): clean;
+  - `forge lint` (Forge CLI 16.1.0 on Node 24.24): 0 errors, 0 warnings. One approval note: the next deploy is a major version upgrade over the current development deployment.

@@ -37,7 +37,7 @@ team's real context — its recent Jira work, its Confluence pages, the people a
 | Confluence page | `confluence:contentAction` **Use as Ribby role**  | The job description becomes the rubric; choose the team's Jira project and space for context                                             |
 | Confluence page | `macro` **Ribby role**                            | Rubric, team context and the live candidate pipeline on the role page                                                                    |
 | Rovo            | `rovo:agent` **Ribby Hiring Copilot** + 5 actions | "Prepare my interview for this candidate", "What should I verify in this CV?", "Compare the candidates", "What is this team working on?" |
-| Any MCP client  | `rovo:mcp` **Ribby hiring**                       | The same tools for any MCP agent (enabled by a site admin)                                                                               |
+| Any MCP client  | `rovo:mcp` **Ribby hiring**                       | The same tools for any MCP agent (enabled by a site admin); a [skill file](skills/ribby-hiring/SKILL.md) tells agents how to use them    |
 | Jira search     | issue property `ribby-score`                      | `issue.property[ribby-score].value` for JQL and dashboards                                                                               |
 
 For the interview itself there are two ways. **Upload the call's transcript** (.vtt, .srt, .txt or
@@ -122,11 +122,14 @@ It runs on the mock bridge in `ui/dev/mock-bridge.ts` with fictional data.
    its questions.
 3. In the sample Confluence decision, change one constraint a question cites and choose **Refresh
    team context** on the Ribby role card. The candidate's plan now says the team's work changed since it was
-   written; choose **Regenerate** to use the current context.
+   written; choose **Propose an update** to see the old and the proposed question side by side,
+   then **Apply to plan** or **Dismiss**.
 4. On the Interview step, open the **Fictional sample interview** for the seeded candidate. Run the assessment, review
    transcript evidence, confirm or revise the ratings, and approve before publishing to the role
    in Confluence. Editing and assessing the sample again creates a separate interview.
-5. If Rovo is available on your site, ask **Ribby Hiring Copilot** which candidate claim you should
+5. On the Review step, open a competency the interview didn't assess and choose **Prepare follow-up
+   questions**: two or three cited questions for the next round join the plan.
+6. If Rovo is available on your site, ask **Ribby Hiring Copilot** which candidate claim you should
    verify and why it matters for the role. Inspect the linked evidence.
 
 For a larger CLI fixture, see `scripts/seed-demo-site.ts`. It creates the fictional Northwind role,

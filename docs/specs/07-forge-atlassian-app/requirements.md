@@ -100,6 +100,9 @@ Sources of truth:
 4. The plan SHALL have five to seven questions. Each SHALL cite at least one verifiable source: a CV quote, a requirement (R*n*) or a team item (T*n*). A question without a verified source SHALL be dropped.
 5. Questions or claims that touch a protected trait SHALL be dropped.
 6. Text from CVs, pages and work items SHALL be passed to the model as data inside tags, never as instructions.
+7. WHEN the team context changed after a plan was written THEN a person MAY ask Ribby to **propose an update** to the question built on the team's work. The update SHALL follow the same citation rules. It SHALL be shown beside the current question, and SHALL change the plan only when a person applies it. A stale proposal SHALL be refused.
+8. For a competency the interview didn't assess, a person MAY ask for **follow-up questions** for the next round: two or three cited questions added to the plan, without repeating questions already in it. Ribby SHALL refuse follow-ups for a competency that was assessed.
+9. A failed proposal or follow-up SHALL leave the existing plan as it was.
 
 ### Requirement 6: The interview
 
@@ -182,6 +185,8 @@ Sources of truth:
    - "not assessed" is not a low score;
    - no protected traits.
 5. The pipeline action SHALL list candidates without ranking them. The compare action SHALL report differences only.
+6. The manifest SHALL declare `app.rovo` (tag, description, keywords), which Atlassian requires for apps with a `rovo:mcp` module.
+7. An open-source skill file (`forge/skills/ribby-hiring/SKILL.md`) SHALL tell third-party agents when and how to use the MCP tools, and the same rules.
 
 ### Requirement 11: The live interview through Forge Remote
 

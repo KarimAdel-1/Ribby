@@ -83,6 +83,10 @@ On Jira and Confluence, outside Forge SQL:
 4. it then asks for the question plan, mapping each citation to R*n* / T*n* / a CV quote and dropping uncited or protected-trait questions;
 5. `engine.savePlan` stores the plan with the team context fingerprint.
 
+**Propose an update.** The plan is flagged because the team context changed → **Propose an update** → `prepare` with `proposeForItemId` (the question must still be in the plan) → `runTeamQuestionProposal` rewrites that one question from the current, readable team context → `citedItems` checks the citations → `engine.saveProposal` stores `plan.proposal` (run id, revision) and leaves the items alone → the person chooses Apply or Dismiss (`reviewTeamQuestion`, refused if the run id or revision is out of date). Applying replaces the question and marks the plan current again.
+
+**Follow-up questions.** A rating that is "not assessed" → **Prepare follow-up questions** → `prepare` with `followUpRatingId` (checked by `engine.unassessedCompetency`: same candidate, level `not_assessed`) → `runFollowUp` asks for two or three questions for that competency → `citedItems` → `engine.addPlanItems` appends them, skipping duplicates.
+
 **Interview.** Transcript file → `parseTranscript` → `guessCandidate` → the person confirms who the candidate is → `labelTurns` → `submitTranscript`. Or Run it live (below).
 
 **Assess.** `runAssessment` keeps only `Candidate:` lines as evidence. It asks Forge LLMs to quote and label passages per competency, drops passages not in those lines (`isGrounded`) and calls `proposeLevel`. Then `engine.saveAssessment` stores unconfirmed ratings with their quotes.
