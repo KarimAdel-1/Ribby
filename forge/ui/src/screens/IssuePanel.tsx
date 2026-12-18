@@ -399,7 +399,7 @@ function StageStepper({ step, onGo }: { step: Step; onGo: (tab: string) => void 
     <div className="flex flex-col gap-4 rounded-[20px] border border-line/70 bg-white/70 p-4 sm:flex-row sm:items-center">
       <div ref={scroller} className="min-w-0 flex-1 overflow-x-auto [scrollbar-width:none]">
         <ol
-          className="relative m-0 grid list-none p-0"
+          className="relative m-0 grid list-none px-0 py-1.5"
           style={{
             gridTemplateColumns: `repeat(${STEPPER.length}, minmax(0, 1fr))`,
             minWidth: `${STEPPER.length * 94}px`,
@@ -413,13 +413,13 @@ function StageStepper({ step, onGo }: { step: Step; onGo: (tab: string) => void 
               <>
                 <span
                   className={cx(
-                    "relative flex h-9 w-9 items-center justify-center rounded-full border-2",
+                    "relative z-[1] flex h-[40px] w-[40px] items-center justify-center rounded-full border-2",
                     done && "border-accent bg-accent text-white",
                     now && "border-accent bg-white text-accent ring-4 ring-accent-soft",
                     !done && !now && "border-line bg-white text-subtle",
                   )}
                 >
-                  <Icon name={s.icon} className="h-4 w-4" />
+                  <Icon name={s.icon} className="h-[20px] w-[20px]" strokeWidth={2} />
                 </span>
                 <span
                   className={cx(
@@ -437,10 +437,15 @@ function StageStepper({ step, onGo }: { step: Step; onGo: (tab: string) => void 
             return (
               <li key={s.label} className="relative flex flex-col items-center text-center">
                 {i > 0 ? (
-                  <span className="absolute start-[-50%] end-1/2 top-[17px] h-[2px] bg-line">
+                  // From the previous circle's edge to this one's, with a small gap (circles are 40px).
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-[19px] h-[2px] overflow-hidden rounded-full bg-line"
+                    style={{ left: "calc(-50% + 26px)", right: "calc(50% + 26px)" }}
+                  >
                     <span
                       className={cx(
-                        "block h-full origin-left bg-accent transition-transform duration-500",
+                        "block h-full origin-left rounded-full bg-accent transition-transform duration-500",
                         i <= index ? "scale-x-100" : "scale-x-0",
                       )}
                     />
