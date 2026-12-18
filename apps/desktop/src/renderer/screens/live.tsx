@@ -219,7 +219,7 @@ export function Live({
   }
 
   return (
-    <div className="grid gap-4">
+    <div className="grid grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="flex items-center gap-2 rounded-full bg-white/80 px-3 py-1.5 text-[12.5px]">
           <StatusDot
@@ -237,7 +237,7 @@ export function Live({
         </span>
         <Button
           variant="secondary"
-          className="ml-auto"
+          className={compact ? undefined : "ml-auto"}
           disabled={ending}
           onClick={flag}
           aria-keyshortcuts="F"
@@ -335,7 +335,7 @@ export function Live({
         onExplain={explain}
         className={
           compact
-            ? "grid gap-3"
+            ? "grid grid-cols-[minmax(0,1fr)] gap-3"
             : // Fits the window: each panel scrolls on its own, so new questions stay in view.
               // Narrow windows: suggestions first.
               "grid gap-4 md:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:h-[calc(100vh-11.5rem)] lg:min-h-[420px] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)_260px]"
