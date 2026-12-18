@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { askJson } from "./llm";
+import { separateSpeakers } from "./speakers";
 import { db, json, now } from "./db";
 import { engine } from "./engine";
 import type { Job } from "./jobs";
@@ -302,8 +303,16 @@ export async function runAssessment(job: Extract<Job, { kind: "assessment" }>) {
     "SELECT transcript FROM interviews WHERE id = ?",
     [job.interviewId],
   );
-  const transcript = (iv?.transcript ?? "").slice(0, 120_000);
-  if (!transcript.trim()) throw new Error("The interview has no transcript.");
+  const original = (iv?.transcript ?? "").slice(0, 120_000);
+  if (!original.trim()) throw new Error("The interview has no transcript.");
+  // An interview in one room often has no speaker names: work out who said what first, and keep
+  // the labelled version so Review shows the same text the evidence was taken from.
+  const transcript = await separateSpeakers(original);
+  if (transcript !== original)
+    await db().exec("UPDATE interviews SET transcript = ? WHERE id = ?", [
+      transcript,
+      job.interviewId,
+    ]);
   const competencies = await db().query<{
     name: string;
     weight: number;

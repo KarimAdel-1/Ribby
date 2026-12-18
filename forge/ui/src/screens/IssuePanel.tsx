@@ -37,6 +37,7 @@ import type { Assessment, Brief, RoleRef, Source } from "../../../src/shared/typ
 import {
   TRANSCRIPT_ACCEPT,
   guessCandidate,
+  hasSpeakers,
   labelTurns,
   readTranscriptFile,
   speakers,
@@ -835,6 +836,15 @@ function Transcript({
     setTranscript(labelTurns(upload.turns, who));
   };
   const people = upload ? speakers(upload.turns) : [];
+  const [marked, setMarked] = useState(false);
+  const marking = useAction();
+  const unnamed = !sample && transcript.trim().length >= 20 && !hasSpeakers(transcript);
+  const markSpeakers = () =>
+    marking.run(async () => {
+      const res = await call<{ transcript: string }>("separateSpeakers", { transcript });
+      setTranscript(res.transcript);
+      setMarked(true);
+    });
 
   return (
     <Panel className="grid gap-4 p-5 sm:p-6">
@@ -880,7 +890,7 @@ function Transcript({
             {upload
               ? upload.turns.length
                 ? `${people.length} speakers · ${upload.turns.length} turns · check the text below before you send it`
-                : "No speaker names found · the text is below as it is"
+                : "No speaker names found · Ribby works out who said what"
               : ".vtt, .srt, .txt or .docx · read in your browser, it doesn't leave Jira"}
           </p>
         </div>
@@ -919,9 +929,32 @@ function Transcript({
         <TextArea
           id="ribby-transcript"
           value={transcript}
-          onChange={(e) => setTranscript(e.target.value)}
+          onChange={(e) => {
+            setTranscript(e.target.value);
+            setMarked(false);
+          }}
         />
       </div>
+      {unnamed && (
+        <Notice title="No speaker names">
+          <span>
+            Fine for an interview in one room. Ribby works out who asked and who answered, and only
+            the candidate's words count as evidence. Mark them now to check before you send it.
+          </span>
+          <span className="mt-2 block">
+            <Button small busy={marking.busy} onClick={() => void markSpeakers()}>
+              {marking.busy ? "Reading the conversation…" : "Mark who said what"}
+            </Button>
+          </span>
+        </Notice>
+      )}
+      {marking.error && <ErrorNotice error={marking.error} />}
+      {marked && !unnamed && (
+        <Muted>
+          Ribby marked each line Interviewer or Candidate without changing the words. Fix any line
+          by hand, then draft the ratings.
+        </Muted>
+      )}
       <div className="flex flex-wrap items-center gap-3">
         <Button
           variant="primary"

@@ -150,6 +150,16 @@ resolver.define(
   ),
 );
 resolver.define(
+  "separateSpeakers",
+  guard(async (p: { transcript: string }) => {
+    const text = p.transcript.trim();
+    if (text.length > 120_000)
+      throw new Error("That transcript is too long. Keep it under 120,000 characters.");
+    const { separateSpeakers } = await import("./backend/speakers");
+    return { transcript: await separateSpeakers(text) };
+  }),
+);
+resolver.define(
   "setRoleHiringProject",
   guard(async (p: { pageId: string; projectKey: string | null }) =>
     svc.setRoleHiringProject(p.pageId, p.projectKey),

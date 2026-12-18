@@ -33,7 +33,15 @@ function clean(s: string) {
 
 function plausibleSpeaker(name: string) {
   const words = name.trim().split(/\s+/);
-  return words.length <= 5 && !/^(https?|note|notes|summary|agenda|q|a)$/i.test(name.trim());
+  return words.length <= 5 && !/^(https?|note|notes|summary|agenda)$/i.test(name.trim());
+}
+
+/** Hand-written notes use "Q:" and "A:": the questions are the interviewer's, the answers the candidate's. */
+function speakerName(raw: string) {
+  const name = raw.trim();
+  if (/^(q|question)$/i.test(name)) return "Interviewer";
+  if (/^(a|answer)$/i.test(name)) return "Candidate";
+  return name;
 }
 
 function push(turns: Turn[], speaker: string, text: string) {
@@ -63,7 +71,7 @@ function fromCues(raw: string): Turn[] {
     }
     for (const line of body.split("\n")) {
       const m = NAMED.exec(clean(line));
-      if (m && plausibleSpeaker(m[1]!)) push(turns, (current = m[1]!.trim()), m[2]!);
+      if (m && plausibleSpeaker(m[1]!)) push(turns, (current = speakerName(m[1]!)), m[2]!);
       else push(turns, current, line);
     }
   }
@@ -79,11 +87,11 @@ function fromLines(raw: string): Turn[] {
     if (!line || ONLY_TIME.test(line)) continue;
     const heading = HEADING.exec(line);
     if (heading && plausibleSpeaker(heading[1]!)) {
-      current = heading[1]!.trim();
+      current = speakerName(heading[1]!);
       continue;
     }
     const m = NAMED.exec(line.replace(LEAD_TIME, ""));
-    if (m && plausibleSpeaker(m[1]!)) push(turns, (current = m[1]!.trim()), m[2]!);
+    if (m && plausibleSpeaker(m[1]!)) push(turns, (current = speakerName(m[1]!)), m[2]!);
     else push(turns, current, line.replace(LEAD_TIME, ""));
   }
   return turns;
@@ -220,4 +228,34 @@ export async function readTranscriptFile(file: {
   if (ext === "docx") return parseTranscript(docxText(await docxXml(await file.arrayBuffer())));
   if (ext === "vtt" || ext === "srt" || ext === "txt") return parseTranscript(await file.text());
   throw new Error("Upload a .vtt, .srt, .txt or .docx transcript.");
+}
+
+// ── Transcripts without speaker names (an interview in one room, typed or recorded) ─────────
+
+/** True when the text already says who is speaking ("Candidate:" lines, or two named speakers). */
+export function hasSpeakers(text: string): boolean {
+  return /^\s*candidate\s*:/im.test(text) || parseTranscript(text).turns.length > 0;
+}
+
+/**
+ * Splits unnamed text into sentences, the unit a speaker label is given to. Line breaks always
+ * split; so does the end of a sentence. The words are never changed.
+ */
+export function sentences(text: string): string[] {
+  return text
+    .replace(/\r\n?/g, "\n")
+    .split("\n")
+    .flatMap((line) => line.split(/(?<=[.?!…])["”’)]*\s+(?=["“‘(]?[\p{Lu}\d])/u))
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter(Boolean);
+}
+
+export type Side = "I" | "C";
+
+/** Joins labelled sentences into "Interviewer:" / "Candidate:" turns, the format Ribby assesses. */
+export function labelSentences(parts: string[], sides: Side[]): string {
+  if (parts.length !== sides.length) throw new Error("Every sentence needs a speaker.");
+  const turns: Turn[] = [];
+  parts.forEach((text, i) => push(turns, sides[i] === "C" ? "Candidate" : "Interviewer", text));
+  return turns.map((t) => `${t.speaker}: ${t.text}`).join("\n");
 }
