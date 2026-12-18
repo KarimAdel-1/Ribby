@@ -838,7 +838,7 @@ function Transcript({
   const people = upload ? speakers(upload.turns) : [];
   const [marked, setMarked] = useState(false);
   const marking = useAction();
-  const unnamed = !sample && transcript.trim().length >= 20 && !hasSpeakers(transcript);
+  const unnamed = transcript.trim().length >= 20 && !hasSpeakers(transcript);
   const markSpeakers = () =>
     marking.run(async () => {
       const res = await call<{ transcript: string }>("separateSpeakers", { transcript });
