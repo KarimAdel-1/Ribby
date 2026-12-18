@@ -385,7 +385,9 @@ const handlers: Record<string, (p: Json) => unknown> = {
     },
     pipeline,
   }),
-  settings: () => ({ connectedAt: "2026-12-15T09:00:00Z", hiringProjectKey: "HIRE" }),
+  // ?stage=empty shows Get started as on a fresh install.
+  settings: () =>
+    stage === "empty" ? {} : { connectedAt: "2026-12-15T09:00:00Z", hiringProjectKey: "HIRE" },
   projects: () => [
     { id: "1", key: "HIRE", name: "Hiring" },
     { id: "2", key: "PAY", name: "Payments" },

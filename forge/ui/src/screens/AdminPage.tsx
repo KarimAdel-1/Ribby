@@ -15,6 +15,7 @@ import {
   Select,
 } from "../kit";
 import wordmark from "../assets/ribby-wordmark.png";
+import { Icon, type IconName } from "../icons";
 import { call, useAction, useCall, usePoll } from "../lib/api";
 import type { DemoProgress, RoleView, Settings } from "../../../src/shared/types";
 
@@ -56,34 +57,42 @@ function DemoSetup({ site, projects }: { site: string; projects: Project[] }) {
   return (
     <Panel className="grid gap-4 p-5 sm:p-6">
       <PanelHeader
-        title="Try a fictional hiring scenario"
+        title={
+          <span className="flex items-center gap-2.5">
+            <IconBadge name="bolt" />
+            Try a fictional hiring scenario
+          </span>
+        }
         subtitle="Creates a role, a decision page and two candidates"
       />
       <Muted>
         Creates a Confluence role and design decision, a Jira work item, and two fictional
-        candidates with résumés. Retry here to resume setup.
+        candidates with résumés. If setup stops, run it again here to resume.
       </Muted>
-      <div>
-        <Label htmlFor="ribby-demo-project">Jira test project</Label>
-        <Select
-          id="ribby-demo-project"
-          value={project}
-          onChange={setProject}
-          disabled={busy || !!progress}
-          options={projects.map(({ key, name }) => ({ value: key, label: name }))}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="ribby-demo-project">Jira test project</Label>
+          <Select
+            id="ribby-demo-project"
+            placeholder="Choose a project"
+            value={project}
+            onChange={setProject}
+            disabled={busy || !!progress}
+            options={projects.map(({ key, name }) => ({ value: key, label: name }))}
+          />
+        </div>
+        <div>
+          <Label htmlFor="ribby-demo-page">Parent page in the Confluence test space</Label>
+          <Input
+            id="ribby-demo-page"
+            placeholder="Confluence page URL or ID"
+            value={page}
+            disabled={busy || !!progress}
+            onChange={(e) => setPage(e.target.value)}
+          />
+        </div>
       </div>
-      <div>
-        <Label htmlFor="ribby-demo-page">Parent page in the Confluence test space</Label>
-        <Input
-          id="ribby-demo-page"
-          placeholder="Confluence page URL or ID"
-          value={page}
-          disabled={busy || !!progress}
-          onChange={(e) => setPage(e.target.value)}
-        />
-      </div>
-      <label className="flex items-start gap-2 text-[12.5px]">
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-2xl bg-canvas px-4 py-3 text-[12.5px]">
         <input
           type="checkbox"
           checked={confirmed}
@@ -147,17 +156,57 @@ function DemoSetup({ site, projects }: { site: string; projects: Project[] }) {
   );
 }
 
-const Step = ({ n, title, children }: { n: number; title: string; children: React.ReactNode }) => (
-  <section className="grid gap-2">
-    <h2 className="m-0 flex items-center gap-2 text-[15px] font-medium tracking-[-0.02em]">
-      <span className="grid size-6 place-items-center rounded-full bg-ink text-[12px] text-white">
-        {n}
-      </span>
-      {title}
-    </h2>
-    {children}
-  </section>
+const IconBadge = ({ name }: { name: IconName }) => (
+  <span className="grid size-8 shrink-0 place-items-center rounded-full bg-accent-soft text-accent-strong">
+    <Icon name={name} className="h-4 w-4" />
+  </span>
 );
+
+type StepState = "done" | "next" | "todo";
+const STEP_PILL: Record<StepState, { label: string; tone: "green" | "blue" | "grey" }> = {
+  done: { label: "Done", tone: "green" },
+  next: { label: "Next", tone: "blue" },
+  todo: { label: "To do", tone: "grey" },
+};
+
+function Step({
+  n,
+  title,
+  state,
+  children,
+}: {
+  n: number;
+  title: string;
+  state: StepState;
+  children: React.ReactNode;
+}) {
+  return (
+    <Panel className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-3 p-5 sm:gap-x-4 sm:p-6">
+      <span
+        className={
+          state === "done"
+            ? "grid size-9 place-items-center rounded-full bg-[#e7f6ee] text-[#11743d]"
+            : "grid size-9 place-items-center rounded-full bg-ink text-[13px] font-medium text-white"
+        }
+      >
+        {state === "done" ? <Icon name="check" className="h-4 w-4" strokeWidth={2.2} /> : n}
+      </span>
+      <div className="grid min-w-0 gap-3">
+        <div className="flex min-h-9 flex-wrap items-center justify-between gap-2">
+          <h2 className="m-0 text-[17px] font-medium tracking-[-0.01em] text-ink">{title}</h2>
+          <Pill tone={STEP_PILL[state].tone}>{STEP_PILL[state].label}</Pill>
+        </div>
+        {children}
+      </div>
+    </Panel>
+  );
+}
+
+const FACTS: { icon: IconName; text: string }[] = [
+  { icon: "candidates", text: "Candidates are Jira work items" },
+  { icon: "doc", text: "Roles are Confluence pages" },
+  { icon: "spark", text: "The copilot is in Rovo" },
+];
 
 /** Get started: connect Ribby (nothing to sign up for) and choose the hiring project. */
 export function AdminPage({ site }: { site: string }) {
@@ -173,26 +222,47 @@ export function AdminPage({ site }: { site: string }) {
       await fn();
       await settings.reload();
     });
+  const connected = Boolean(s.connectedAt);
+  const watching = Boolean(s.hiringProjectKey);
 
   return (
-    <div className="mx-auto grid max-w-3xl gap-7 p-6">
-      <header className="grid gap-3">
-        <img src={wordmark} alt="Ribby" className="h-9 w-auto object-contain" />
-        <h1 className="m-0 text-[30px] font-medium leading-[1.1] tracking-[-0.04em]">
+    <div className="mx-auto grid max-w-[880px] gap-5 p-4 sm:p-6">
+      <header className="relative isolate grid gap-4 overflow-hidden rounded-[28px] border border-white/90 bg-white/60 p-6 backdrop-blur-xl sm:p-8">
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="animate-aurora-drift absolute top-[30%] -left-[15%] h-[90%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgb(138_193_252/0.6),rgb(70_136_236/0.3)_55%,transparent)] blur-2xl" />
+          <div className="animate-aurora-drift-slow absolute -top-[30%] -right-[20%] h-[90%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(129_173_248/0.45),transparent)] blur-2xl" />
+        </div>
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <img src={wordmark} alt="Ribby" className="h-8 w-auto object-contain" />
+          <Pill tone="blue">Get started</Pill>
+        </div>
+        <h1 className="m-0 max-w-[720px] text-[28px] leading-[1.1] font-medium tracking-[-0.04em] sm:text-[36px]">
           Fair, evidence-based interviews, inside Jira.
         </h1>
-        <p className="m-0 max-w-2xl text-[14px] text-muted">
-          Candidates are work items, roles are Confluence pages, and the Ribby Hiring Copilot is in
-          Rovo. Ribby prepares each interview from the CV, the role and what your team is really
-          working on, then turns the interview into a scorecard a person approves.
+        <p className="m-0 max-w-[640px] text-[14px] leading-[1.6] text-muted">
+          Ribby prepares each interview from the CV, the role and what your team is really working
+          on, then turns the interview into a scorecard a person approves.
         </p>
+        <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
+          {FACTS.map((f) => (
+            <li
+              key={f.text}
+              className="flex items-center gap-2 rounded-full border border-white/90 bg-white/80 px-3 py-1.5 text-[12.5px] text-ink"
+            >
+              <Icon name={f.icon} className="h-4 w-4 text-accent-strong" />
+              {f.text}
+            </li>
+          ))}
+        </ul>
       </header>
 
-      <Step n={1} title="Connect Ribby">
-        {s.connectedAt ? (
-          <div>
-            <Pill tone="green">Connected</Pill>
-          </div>
+      <Step n={1} title="Connect Ribby" state={connected ? "done" : "next"}>
+        <Muted>
+          Ribby runs inside Atlassian: your hiring data stays in this site's Forge storage. There is
+          nothing else to sign up for.
+        </Muted>
+        {connected ? (
+          <Pill tone="green">This site is connected</Pill>
         ) : (
           <div>
             <Button
@@ -204,27 +274,30 @@ export function AdminPage({ site }: { site: string }) {
             </Button>
           </div>
         )}
-        <Muted>
-          Ribby runs inside Atlassian: your hiring data stays in this site's Forge storage. There is
-          nothing else to sign up for.
-        </Muted>
       </Step>
 
-      <Step n={2} title="Choose the hiring project">
-        <div className="max-w-sm">
-          <Label htmlFor="hiring-project">Candidates are work items in</Label>
-          <Select
-            id="hiring-project"
-            placeholder={s.hiringProjectKey ?? "Choose a project"}
-            value={project}
-            onChange={setProject}
-            options={(projects.data ?? []).map((p) => ({
-              label: `${p.name} (${p.key})`,
-              value: p.key,
-            }))}
-          />
-        </div>
-        <div className="flex items-center gap-3">
+      <Step
+        n={2}
+        title="Choose the hiring project"
+        state={watching ? "done" : connected ? "next" : "todo"}
+      >
+        <Muted>
+          Candidates are work items in this Jira project. A new CV there syncs to Ribby.
+        </Muted>
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1 sm:max-w-sm">
+            <Label htmlFor="hiring-project">Jira project</Label>
+            <Select
+              id="hiring-project"
+              placeholder={s.hiringProjectKey ?? "Choose a project"}
+              value={project}
+              onChange={setProject}
+              options={(projects.data ?? []).map((p) => ({
+                label: `${p.name} (${p.key})`,
+                value: p.key,
+              }))}
+            />
+          </div>
           <Button
             disabled={!project}
             busy={busy}
@@ -232,35 +305,52 @@ export function AdminPage({ site }: { site: string }) {
           >
             Save
           </Button>
-          {s.hiringProjectKey && <Pill tone="green">Watching {s.hiringProjectKey}</Pill>}
         </div>
+        {s.hiringProjectKey && <Pill tone="green">Watching {s.hiringProjectKey}</Pill>}
       </Step>
 
-      <Step n={3} title="Make a role">
-        <Muted>
-          Open a job description in Confluence and choose ••• → Use as Ribby role. Then open a
-          candidate's work item and pick the role in its Ribby panel.
-        </Muted>
+      <Step n={3} title="Make a role" state={connected && watching ? "next" : "todo"}>
+        <ol className="m-0 grid gap-2 p-0 text-[13px] text-muted">
+          {[
+            "Open a job description page in Confluence.",
+            "Choose ••• → Use as Ribby role. Ribby drafts the rubric; you publish it.",
+            "Open a candidate's work item and pick the role in its Ribby panel.",
+          ].map((line, i) => (
+            <li key={line} className="flex items-start gap-2.5 rounded-2xl bg-canvas px-3.5 py-2.5">
+              <span className="mt-px text-[12px] font-medium text-subtle tabular-nums">
+                {i + 1}.
+              </span>
+              <span>{line}</span>
+            </li>
+          ))}
+        </ol>
       </Step>
 
-      {s.connectedAt && site && <DemoSetup site={site} projects={projects.data ?? []} />}
+      {connected && site && <DemoSetup site={site} projects={projects.data ?? []} />}
 
       <Panel className="grid gap-3 p-5 sm:p-6">
         <PanelHeader
-          title="Teamwork Graph (optional)"
+          title={
+            <span className="flex items-center gap-2.5">
+              <IconBadge name="team" />
+              Teamwork Graph (optional)
+            </span>
+          }
           subtitle="Ground questions in who works on what"
         />
         <Muted>
           Save the persisted query key for this installation, then refresh team context on a linked
           role.
         </Muted>
-        <Label htmlFor="ribby-graph-key">Saved query key</Label>
-        <Input
-          id="ribby-graph-key"
-          value={queryKey ?? s.teamworkQueryKey ?? ""}
-          onChange={(e) => setQueryKey(e.target.value)}
-        />
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
+          <div className="min-w-0 flex-1">
+            <Label htmlFor="ribby-graph-key">Saved query key</Label>
+            <Input
+              id="ribby-graph-key"
+              value={queryKey ?? s.teamworkQueryKey ?? ""}
+              onChange={(e) => setQueryKey(e.target.value)}
+            />
+          </div>
           <Button
             disabled={queryKey === undefined}
             busy={busy}
@@ -268,10 +358,10 @@ export function AdminPage({ site }: { site: string }) {
           >
             Save Graph query
           </Button>
-          <Link href="https://teamwork-graph.atlassian.com/query-builder">
-            Open Teamwork Graph Query Builder
-          </Link>
         </div>
+        <Link href="https://teamwork-graph.atlassian.com/query-builder">
+          Open Teamwork Graph Query Builder
+        </Link>
       </Panel>
       {error && <ErrorNotice error={error} />}
       <Notice title="How Ribby uses AI">

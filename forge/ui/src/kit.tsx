@@ -333,20 +333,39 @@ export function Select({
   disabled?: boolean;
 }) {
   return (
-    <select
-      id={id}
-      disabled={disabled}
-      value={value ?? ""}
-      onChange={(e) => onChange(e.target.value)}
-      className={cx(field, "h-10 cursor-pointer")}
-    >
-      <option value="">{placeholder ?? "Choose…"}</option>
-      {options.map((o) => (
-        <option key={o.value} value={o.value}>
-          {o.label}
-        </option>
-      ))}
-    </select>
+    <div className="relative">
+      <select
+        id={id}
+        disabled={disabled}
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value)}
+        className={cx(
+          field,
+          "h-10 cursor-pointer appearance-none pr-9 transition-colors hover:border-ink/30 focus:border-accent focus:outline-none",
+        )}
+      >
+        <option value="">{placeholder ?? "Choose…"}</option>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+      <svg
+        viewBox="0 0 24 24"
+        aria-hidden="true"
+        className="pointer-events-none absolute top-1/2 right-3 h-4 w-4 -translate-y-1/2 text-subtle"
+        fill="none"
+      >
+        <path
+          d="M6 9l6 6 6-6"
+          stroke="currentColor"
+          strokeWidth={1.8}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+      </svg>
+    </div>
   );
 }
 
