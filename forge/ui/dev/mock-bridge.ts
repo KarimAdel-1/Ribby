@@ -376,6 +376,8 @@ const handlers: Record<string, (p: Json) => unknown> = {
     report: { status: "draft", summary: "", markdown: "" },
   }),
   overview: () => ({ roles: [{ role, pipeline }], unlinked: 2 }),
+  advanceDemo: () => ({ step: 5, finished: true, rolePageId: "100", issues: ["HIRE-5", "HIRE-6"] }),
+  publishDemoRubric: () => ({ ok: true }),
   roleCard: () => ({
     linked: true,
     ref: role,

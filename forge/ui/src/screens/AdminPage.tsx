@@ -115,26 +115,59 @@ function DemoSetup({ site, projects }: { site: string; projects: Project[] }) {
               : "Create fictional scenario"}
         </Button>
       </div>
-      {progress && !progress.finished && <Muted>Completed {progress.step} of 5 setup steps.</Muted>}
+      {progress && !progress.finished && (
+        <div className="grid gap-1.5">
+          <div className="h-1.5 overflow-hidden rounded-full bg-canvas">
+            <div
+              className="h-full rounded-full bg-accent transition-[width]"
+              style={{ width: `${(progress.step / 5) * 100}%` }}
+            />
+          </div>
+          <Muted>Completed {progress.step} of 5 setup steps.</Muted>
+        </div>
+      )}
       {progress?.finished && (
-        <div className="grid gap-2">
-          <Muted>
-            The fictional role and both candidates are ready. Review the rubric before starting a
-            sample interview.
-          </Muted>
-          {progress.rolePageId && (
-            <Link href={`${site}/wiki/pages/viewpage.action?pageId=${progress.rolePageId}`}>
-              Open the fictional role
-            </Link>
-          )}
-          {rubric?.competencies.map((item) => (
-            <p key={item.name} className="m-0 text-[12.5px]">
-              <strong>{item.name}.</strong> {item.description}
-            </p>
-          ))}
-          {rubric?.status === "drafting" && <Muted>Ribby is drafting the fictional rubric.</Muted>}
-          <div>
+        <div className="grid gap-4">
+          <Notice tone="success" title="The fictional role and both candidates are ready">
+            <span>
+              Review the rubric, publish it, then open a candidate to prepare the interview.
+            </span>
+          </Notice>
+          <div className="grid gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <h3 className="m-0 text-[14px] font-medium text-ink">Rubric</h3>
+              {rubric && (
+                <Pill tone={rubric.status === "published" || published ? "green" : "amber"}>
+                  {rubric.status === "published" || published
+                    ? "Published"
+                    : rubric.status === "drafting"
+                      ? "Drafting…"
+                      : "Draft: review and publish"}
+                </Pill>
+              )}
+            </div>
+            {rubric?.status === "drafting" && (
+              <Muted>Ribby is drafting the fictional rubric.</Muted>
+            )}
+            <ul className="m-0 grid list-none gap-2 p-0">
+              {rubric?.competencies.map((item) => (
+                <li key={item.name} className="grid gap-1.5 rounded-2xl bg-canvas px-4 py-3">
+                  <span className="text-[13px] font-medium text-ink">
+                    {item.name.replace(/\.+$/, "")}
+                  </span>
+                  {criteria(item.description).map(([label, text]) => (
+                    <span key={label + text} className="text-[12.5px] leading-[1.5] text-muted">
+                      {label && <span className="font-medium text-ink">{label}: </span>}
+                      {text}
+                    </span>
+                  ))}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
             <Button
+              variant={published || rubric?.status === "published" ? "secondary" : "primary"}
               onClick={() => void act(true)}
               disabled={busy || published || rubric?.status !== "draft"}
             >
@@ -142,18 +175,47 @@ function DemoSetup({ site, projects }: { site: string; projects: Project[] }) {
                 ? "Demo rubric published"
                 : "Approve and publish demo rubric"}
             </Button>
+            {progress.rolePageId && (
+              <Link href={`${site}/wiki/pages/viewpage.action?pageId=${progress.rolePageId}`}>
+                Open the fictional role
+              </Link>
+            )}
           </div>
-          {progress.issues?.map((issue) => (
-            <Link
-              key={issue}
-              href={`${site}/browse/${issue}`}
-            >{`Open demo candidate ${issue}`}</Link>
-          ))}
+          {progress.issues && progress.issues.length > 0 && (
+            <div className="grid gap-2">
+              <h3 className="m-0 text-[14px] font-medium text-ink">Fictional candidates</h3>
+              <div className="flex flex-wrap gap-2">
+                {progress.issues.map((issue) => (
+                  <a
+                    key={issue}
+                    href={`${site}/browse/${issue}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex items-center gap-2 rounded-full border border-line bg-white px-3.5 py-2 text-[12.5px] font-medium text-ink no-underline transition-colors hover:bg-surface"
+                  >
+                    <Icon name="candidates" className="h-4 w-4 text-accent-strong" />
+                    {issue}
+                    <Icon name="arrowUpRight" className="h-3.5 w-3.5 text-subtle" />
+                  </a>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       )}
       {error && <ErrorNotice error={error} />}
     </Panel>
   );
+}
+
+/** "Meets: … Exceeds: … Partly meets: …" → one line per level; other text stays one line. */
+function criteria(text: string): [string, string][] {
+  const parts = text.split(/(?=\b(?:Meets|Exceeds|Partly meets|Below):)/).map((s) => s.trim());
+  const lines = parts.filter(Boolean).map((s): [string, string] => {
+    const m = /^(Meets|Exceeds|Partly meets|Below):\s*(.*)$/s.exec(s);
+    return m ? [m[1]!, m[2]!.trim()] : ["", s];
+  });
+  return lines.length ? lines : [["", text]];
 }
 
 const IconBadge = ({ name }: { name: IconName }) => (
