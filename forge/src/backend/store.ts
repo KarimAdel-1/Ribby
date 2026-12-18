@@ -36,6 +36,7 @@ type RoleSqlRow = {
   space_key: string | null;
   team_project_key: string | null;
   team_space_key: string | null;
+  hiring_project_key: string | null;
   reports_parent_id: string | null;
   graph_state: string | null;
   graph_items: number | null;
@@ -48,6 +49,7 @@ const toRef = (r: RoleSqlRow): RoleRef => ({
   spaceKey: r.space_key ?? undefined,
   teamProjectKey: r.team_project_key ?? undefined,
   teamSpaceKey: r.team_space_key ?? undefined,
+  hiringProjectKey: r.hiring_project_key ?? undefined,
   reportsParentId: r.reports_parent_id ?? undefined,
   graphContext: r.graph_state
     ? { state: r.graph_state as GraphContextStatus["state"], items: r.graph_items ?? 0 }
@@ -63,13 +65,14 @@ export async function getRole(pageId: string): Promise<RoleRef | undefined> {
 export async function saveRole(role: RoleRef): Promise<RoleRef> {
   const res = await db().exec(
     `UPDATE roles SET title = ?, url = ?, space_key = ?, team_project_key = ?, team_space_key = ?,
-       reports_parent_id = ?, graph_state = ?, graph_items = ?, updated_at = ? WHERE page_id = ?`,
+       hiring_project_key = ?, reports_parent_id = ?, graph_state = ?, graph_items = ?, updated_at = ? WHERE page_id = ?`,
     [
       role.title,
       role.url,
       role.spaceKey ?? null,
       role.teamProjectKey ?? null,
       role.teamSpaceKey ?? null,
+      role.hiringProjectKey ?? null,
       role.reportsParentId ?? null,
       role.graphContext?.state ?? null,
       role.graphContext?.items ?? null,

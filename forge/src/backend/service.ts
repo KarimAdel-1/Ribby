@@ -43,6 +43,19 @@ async function note(issueIdOrKey: string, body: AdfDoc) {
   );
 }
 
+/**
+ * The Jira projects candidates live in: the site's default plus any a role names for its own
+ * candidates (a department can keep its hiring separate). Keys only, de-duplicated.
+ */
+export async function hiringProjects(): Promise<string[]> {
+  const [settings, roles] = await Promise.all([getSettings(), listRoles()]);
+  const keys = [settings.hiringProjectKey, ...roles.map((r) => r.hiringProjectKey)];
+  return [...new Set(keys.filter((k): k is string => Boolean(k)))];
+}
+
+const projectsJql = (keys: string[]) =>
+  `project in (${keys.map((k) => `"${k.replace(/"/g, "")}"`).join(", ")}) AND ${NOT_DEMO_TEAM_WORK} ORDER BY created DESC`;
+
 export async function connect(site: string, _displayName?: string) {
   // Ribby runs inside Forge: there is no outside service to sign up for. Connecting records the date.
   await saveSettings({ connectedAt: new Date().toISOString() });
@@ -57,8 +70,10 @@ export async function useAsRole(input: {
   spaceKey?: string;
   teamProjectKey?: string;
   teamSpaceKey?: string;
+  hiringProjectKey?: string;
 }) {
   const page = await getRolePage(input.pageId);
+  const before = await getRole(input.pageId);
   const url = `${input.wiki}${page.webui}`;
   const synced = await engine.syncRole({
     pageId: page.pageId,
@@ -74,6 +89,7 @@ export async function useAsRole(input: {
     teamProjectKey: input.teamProjectKey,
     teamSpaceKey: input.teamSpaceKey ?? input.spaceKey,
     reportsParentId: page.pageId,
+    hiringProjectKey: input.hiringProjectKey ?? before?.hiringProjectKey,
   });
   let teamItems = 0;
   if (role.teamProjectKey || role.teamSpaceKey)
@@ -369,27 +385,39 @@ export async function compareKeys(keys: string[]) {
 
 /** Everything the Ribby app shows on its lists, plus the hiring project's items without a role. */
 export async function workspace() {
-  const [data, settings] = await Promise.all([engine.workspace(), getSettings()]);
+  const [data, settings, projects] = await Promise.all([
+    engine.workspace(),
+    getSettings(),
+    hiringProjects(),
+  ]);
   let unlinked: { issueKey: string; name: string }[] = [];
-  if (settings.hiringProjectKey) {
+  if (projects.length) {
     const known = new Set(data.candidates.map((c) => c.issueKey));
-    const issues = await searchIssues(
-      `project = "${settings.hiringProjectKey.replace(/"/g, "")}" AND ${NOT_DEMO_TEAM_WORK} ORDER BY created DESC`,
-      ["summary"],
-      50,
-    ).catch(() => []);
+    const issues = await searchIssues(projectsJql(projects), ["summary"], 50).catch(() => []);
     unlinked = issues
       .filter((i) => !known.has(i.key))
       .map((i) => ({ issueKey: i.key, name: i.fields.summary }));
   }
-  return { ...data, unlinked, hiringProjectKey: settings.hiringProjectKey };
+  return {
+    ...data,
+    unlinked,
+    hiringProjectKey: settings.hiringProjectKey,
+    hiringProjectKeys: projects,
+  };
 }
 
 /** Step 1 of "Add candidate": the Jira work item. The CV is attached by the browser, then linkRole. */
-export async function addCandidate(input: { name: string; email?: string; projectKey?: string }) {
+export async function addCandidate(input: {
+  name: string;
+  email?: string;
+  projectKey?: string;
+  rolePageId?: string;
+}) {
   const name = input.name.trim();
   if (name.length < 2) throw new Error("Give the candidate's name.");
-  const projectKey = input.projectKey || (await getSettings()).hiringProjectKey;
+  const role = input.rolePageId ? await getRole(input.rolePageId) : undefined;
+  const projectKey =
+    input.projectKey || role?.hiringProjectKey || (await getSettings()).hiringProjectKey;
   if (!projectKey)
     throw new Error("Choose the Jira project for candidates in Ribby's settings first.");
   return createCandidateIssue({
@@ -408,7 +436,18 @@ export async function createRole(pageId: string, spaceKey?: string) {
   return (await useAsRole({ pageId, wiki: `${site}/wiki`, spaceKey: key })).role;
 }
 
-export async function hiringOverview(projectKey: string) {
+/** Send this role's candidates to their own Jira project, or back to the site's default (null). */
+export async function setRoleHiringProject(pageId: string, projectKey: string | null) {
+  const role = await getRole(pageId);
+  if (!role) throw new Error("This page isn't a Ribby role yet.");
+  if (projectKey !== null && !/^[A-Z][A-Z0-9_]{1,19}$/.test(projectKey))
+    throw new Error("Choose a Jira project.");
+  return saveRole({ ...role, hiringProjectKey: projectKey ?? undefined });
+}
+
+export async function hiringOverview(projectKey?: string) {
+  const keys = projectKey ? [projectKey] : await hiringProjects();
+  if (!keys.length) throw new Error("Choose the Jira project for candidates in Get started first.");
   const roles = await listRoles();
   const pipelines = await Promise.all(
     roles.map(async (r) => ({
@@ -416,11 +455,7 @@ export async function hiringOverview(projectKey: string) {
       pipeline: await engine.pipeline(r.pageId).catch(() => ({ candidates: [] })),
     })),
   );
-  const issues = await searchIssues(
-    `project = "${projectKey.replace(/"/g, "")}" AND ${NOT_DEMO_TEAM_WORK} ORDER BY created DESC`,
-    ["summary", "status"],
-    100,
-  );
+  const issues = await searchIssues(projectsJql(keys), ["summary", "status"], 100);
   return {
     roles: pipelines,
     unlinked: issues.length - pipelines.reduce((n, p) => n + p.pipeline.candidates.length, 0),

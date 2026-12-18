@@ -96,7 +96,10 @@ export function AddCandidate() {
 
   if ((roles.loading && !roles.data) || (settings.loading && !settings.data))
     return <Loading label="Loading…" />;
-  const needsProject = !settings.data?.hiringProjectKey;
+  const role = roles.data?.find((r) => r.pageId === pageId);
+  // The role's own project wins; then the site's default; asked here only when neither is set.
+  const targetProject = role?.hiringProjectKey ?? settings.data?.hiringProjectKey;
+  const needsProject = !targetProject;
   const ready = name.trim().length > 1 && pageId && (!needsProject || projectKey);
 
   const submit = () =>
@@ -110,6 +113,7 @@ export function AddCandidate() {
         name,
         email,
         projectKey: projectKey || undefined,
+        rolePageId: pageId,
       });
       if (file) {
         setStage("Attaching the CV…");
@@ -179,6 +183,9 @@ export function AddCandidate() {
               onChange={setPageId}
               options={(roles.data ?? []).map((r) => ({ label: r.title, value: r.pageId }))}
             />
+            {targetProject && (
+              <Muted className="mt-1.5">Saved as a work item in {targetProject}.</Muted>
+            )}
           </div>
           {needsProject && (
             <div className="sm:col-span-2">
@@ -252,6 +259,56 @@ export function AddCandidate() {
 
 // ── A role: rubric, candidates and side-by-side comparison ─────────────────────────────────
 
+/**
+ * Which Jira project this role's candidates are created in. Most sites use one hiring project;
+ * a department can keep its own. Changing it affects new candidates only.
+ */
+function CandidatesProject(props: { pageId: string; current?: string; onSaved: () => unknown }) {
+  const settings = useCall<{ hiringProjectKey?: string }>("settings", {});
+  const projects = useCall<Project[]>("projects", {});
+  const [value, setValue] = useState(props.current ?? "");
+  const { busy, error, run } = useAction();
+  const fallback = settings.data?.hiringProjectKey;
+  const changed = value !== (props.current ?? "");
+  return (
+    <Panel className="grid gap-3 p-5">
+      <PanelHeader title="Candidates" subtitle="Where new candidates are added" />
+      <Select
+        id="role-project"
+        placeholder={fallback ? `Same as the site (${fallback})` : "Same as the site"}
+        value={value}
+        onChange={setValue}
+        options={(projects.data ?? []).map((p) => ({
+          label: `${p.name} (${p.key})`,
+          value: p.key,
+        }))}
+      />
+      <Muted className="text-subtle">Applies to new candidates for this role.</Muted>
+      {error && <ErrorNotice error={error} />}
+      {changed && (
+        <div>
+          <Button
+            small
+            variant="primary"
+            busy={busy}
+            onClick={() =>
+              run(async () => {
+                await call("setRoleHiringProject", {
+                  pageId: props.pageId,
+                  projectKey: value || null,
+                });
+                await props.onSaved();
+              })
+            }
+          >
+            {busy ? "Saving…" : "Save"}
+          </Button>
+        </div>
+      )}
+    </Panel>
+  );
+}
+
 type CardData =
   { linked: false } | { linked: true; ref: RoleRef; view: RoleView; pipeline: Pipeline };
 type Compared = { candidates: { id: string; key: string; name: string }[]; result: Comparison };
@@ -322,6 +379,7 @@ export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
               </Button>
             </div>
           </Panel>
+          <CandidatesProject pageId={pageId} current={ref.hiringProjectKey} onSaved={reload} />
         </>
       }
     >

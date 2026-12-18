@@ -101,6 +101,8 @@ export type WorkspaceData = {
   /** Work items in the hiring project that aren't linked to a role yet. */
   unlinked?: { issueKey: string; name: string }[];
   hiringProjectKey?: string;
+  /** Every project candidates live in: the default plus any a role names. */
+  hiringProjectKeys?: string[];
 };
 
 export type Comparison = {
@@ -188,6 +190,8 @@ export type RoleRef = {
   /** Where the hiring team works, for team context. */
   teamProjectKey?: string;
   teamSpaceKey?: string;
+  /** The Jira project this role's candidates go to. Unset: the site's default. */
+  hiringProjectKey?: string;
   reportsParentId?: string;
   graphContext?: GraphContextStatus;
 };

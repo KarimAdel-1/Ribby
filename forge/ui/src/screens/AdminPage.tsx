@@ -344,7 +344,8 @@ export function AdminPage({ site }: { site: string }) {
         state={watching ? "done" : connected ? "next" : "todo"}
       >
         <Muted>
-          Candidates are work items in this Jira project. A new CV there syncs to Ribby.
+          Candidates are work items in this Jira project. A new CV there syncs to Ribby. A role can
+          keep its candidates in its own project instead, from the role's page in Ribby.
         </Muted>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1 sm:max-w-sm">

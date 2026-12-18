@@ -145,7 +145,15 @@ resolver.define(
 );
 resolver.define(
   "addCandidate",
-  guard(async (p: { name: string; email?: string; projectKey?: string }) => svc.addCandidate(p)),
+  guard(async (p: { name: string; email?: string; projectKey?: string; rolePageId?: string }) =>
+    svc.addCandidate(p),
+  ),
+);
+resolver.define(
+  "setRoleHiringProject",
+  guard(async (p: { pageId: string; projectKey: string | null }) =>
+    svc.setRoleHiringProject(p.pageId, p.projectKey),
+  ),
 );
 resolver.define(
   "createRole",
@@ -153,7 +161,7 @@ resolver.define(
 );
 resolver.define(
   "overview",
-  guard(async (p: { projectKey: string }) => svc.hiringOverview(p.projectKey)),
+  guard(async (p: { projectKey?: string }) => svc.hiringOverview(p.projectKey)),
 );
 
 resolver.define(
@@ -227,9 +235,9 @@ type IssueEvent = {
 export async function onIssueEvent(event: IssueEvent) {
   try {
     await ensureSchema();
-    const settings = await svc.getSettings();
+    const projects = await svc.hiringProjects();
     const project = event.issue.fields?.project?.key;
-    if (!settings.hiringProjectKey || (project && project !== settings.hiringProjectKey)) return;
+    if (!projects.length || (project && !projects.includes(project))) return;
     const items = event.changelog?.items ?? [];
     const status = items.find((i) => i.field === "status");
     const touchesCandidate =

@@ -139,4 +139,9 @@ export const MIGRATIONS: readonly { name: string; ddl: string }[] = [
       PRIMARY KEY (id)
     )`,
   },
+  {
+    // A role can send its candidates to its own Jira project (NULL: the site's default).
+    name: "v010_roles_hiring_project",
+    ddl: `ALTER TABLE roles ADD COLUMN hiring_project_key VARCHAR(64)`,
+  },
 ];

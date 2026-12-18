@@ -693,7 +693,7 @@ export function Candidates() {
             )}
             {d.unlinked && d.unlinked.length > 0 && (
               <Notice
-                title={`${d.unlinked.length} work item${d.unlinked.length === 1 ? "" : "s"} in ${d.hiringProjectKey} without a role`}
+                title={`${d.unlinked.length} work item${d.unlinked.length === 1 ? "" : "s"} in ${(d.hiringProjectKeys?.length ? d.hiringProjectKeys : [d.hiringProjectKey]).join(", ")} without a role`}
               >
                 <span className="flex flex-wrap gap-2">
                   {d.unlinked.slice(0, 8).map((u) => (
