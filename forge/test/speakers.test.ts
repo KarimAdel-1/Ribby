@@ -56,7 +56,7 @@ describe("transcripts from an interview in one room", () => {
     let prompt = "";
     useLlm(async ({ user }) => {
       prompt = user;
-      return '{"sides": "ICI"}';
+      return '{"candidate": [2]}';
     });
     const out = await separateSpeakers(
       "How do you replay events? From the stored offsets, idempotently. Good, that's what we do.",
@@ -72,8 +72,8 @@ describe("transcripts from an interview in one room", () => {
     expect(await separateSpeakers(text)).toBe(text);
   });
 
-  it("asks again when the model labels the wrong number of lines", async () => {
-    const replies = ['{"sides": "IC"}', '{"sides": "ICC"}'];
+  it("asks again when the model names a line that doesn't exist", async () => {
+    const replies = ['{"candidate": [2, 3, 9]}', '{"candidate": [2, 3]}'];
     useLlm(async () => replies.shift()!);
     expect(await separateSpeakers("Why? Because it was slow. And it failed.")).toBe(
       "Interviewer: Why?\nCandidate: Because it was slow. And it failed.",
