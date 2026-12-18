@@ -1494,10 +1494,10 @@ function ReportPanel({
       Approve report <Icon name="check" className="h-3.5 w-3.5" />
     </button>
   ) : published ? (
-    <Link href={published}>Open in Confluence</Link>
+    <Link href={published}>Open report page</Link>
   ) : (
     <Button small variant="primary" busy={publishing} onClick={() => void publish()}>
-      {publishing ? "Publishing…" : "Publish to Confluence"}
+      {publishing ? "Publishing…" : "Publish report"}
     </Button>
   );
   return (
@@ -1509,15 +1509,23 @@ function ReportPanel({
         error ? (
           <ErrorNotice error={error} />
         ) : published ? (
-          <Notice tone="success" title="Published to Confluence">
-            <span>The approved report is now a page under the role in Confluence.</span>
+          <Notice tone="success" title="Report published">
+            <span>
+              It's a page under the role's job description, and the work item has a comment linking
+              to it.
+            </span>
           </Notice>
         ) : !approved ? (
           <p className="m-0 text-[11.5px] text-subtle">
             Drafted by AI. Confirm each rating, then approve; only an approved report can be
             published.
           </p>
-        ) : null
+        ) : (
+          <p className="m-0 text-[11.5px] text-subtle">
+            Publishing adds the report as a page under the role's job description, where the hiring
+            team reads it.
+          </p>
+        )
       }
     />
   );
@@ -1683,7 +1691,7 @@ function Workspace({
             <dd className="m-0 mt-1 font-medium">{brief.role.title}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-subtle">Jira status</dt>
+            <dt className="text-[12px] text-subtle">Status</dt>
             <dd className="m-0 mt-1 font-medium">{brief.stage}</dd>
           </div>
           <div>

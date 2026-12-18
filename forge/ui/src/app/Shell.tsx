@@ -174,7 +174,7 @@ export function Shell({ children, name }: { children: ReactNode; name?: string }
             <button
               type="button"
               onClick={() => void askRibby()}
-              title="Ask Ribby (Rovo)"
+              title="Ask Ribby"
               className="relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white bg-white/80 text-ink hover:bg-white"
             >
               <Icon name="spark" className="h-[18px] w-[18px]" />

@@ -396,14 +396,14 @@ export function AdminPage({ site }: { site: string }) {
           title={
             <span className="flex items-center gap-2.5">
               <IconBadge name="team" />
-              Teamwork Graph (optional)
+              Who works on what (optional)
             </span>
           }
-          subtitle="Ground questions in who works on what"
+          subtitle="The hiring team's people, teams and recent work"
         />
         <Muted>
-          Save the persisted query key for this installation, then refresh team context on a linked
-          role.
+          Paste a saved query key once. Each role uses it the next time its team context refreshes,
+          so interview questions reflect who the candidate would work with.
         </Muted>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-end">
           <div className="min-w-0 flex-1">
@@ -419,12 +419,10 @@ export function AdminPage({ site }: { site: string }) {
             busy={busy}
             onClick={() => void go(() => call("setTeamworkQueryKey", { queryKey }))}
           >
-            Save Graph query
+            Save
           </Button>
         </div>
-        <Link href="https://teamwork-graph.atlassian.com/query-builder">
-          Open Teamwork Graph Query Builder
-        </Link>
+        <Link href="https://teamwork-graph.atlassian.com/query-builder">Get a query key</Link>
       </Panel>
       {error && <ErrorNotice error={error} />}
       <Notice title="How Ribby uses AI">

@@ -64,7 +64,7 @@ export function CandidatePage({
             / <span className="text-ink">{issueKey}</span>
           </span>
         </nav>
-        <Link href={`${site}/browse/${issueKey}`}>Open the work item in Jira</Link>
+        <Link href={`${site}/browse/${issueKey}`}>Open work item</Link>
       </div>
       <IssuePanel key={`${issueKey}/${tab ?? ""}`} issueKey={issueKey} initialTab={tab} />
     </div>
@@ -346,7 +346,7 @@ export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
         <>
           <Panel className="grid gap-3 p-5">
             <PanelHeader title="Job description" subtitle="In Confluence" />
-            <Link href={view.role.url}>Open the role page</Link>
+            <Link href={view.role.url}>Open job description</Link>
             <ul className="m-0 grid list-none gap-1.5 p-0 text-[12.5px] text-muted">
               {view.role.requirements.slice(0, 8).map((r, i) => (
                 <li key={i} className="flex gap-2">
