@@ -166,13 +166,16 @@ function RolePagePicker({ issueKey, onDone }: { issueKey: string; onDone: () => 
       ) : pages.data?.length === 0 ? (
         <Muted>No pages match. Try another word from the job description's title.</Muted>
       ) : (
-        <ul className="m-0 grid list-none gap-2 p-0">
+        <ul className="m-0 grid max-h-[360px] list-none gap-2 overflow-y-auto overscroll-contain p-0 pe-1 [scrollbar-width:thin]">
           {pages.data?.map((p) => (
             <li
               key={p.pageId}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 px-4 py-2.5"
+              className="flex items-center gap-3 rounded-2xl border border-line/70 px-3.5 py-2.5 transition-colors hover:bg-surface"
             >
-              <span className="grid min-w-0">
+              <span className="grid size-8 shrink-0 place-items-center rounded-xl bg-canvas text-subtle">
+                <Icon name="doc" className="h-4 w-4" />
+              </span>
+              <span className="grid min-w-0 flex-1">
                 <span className="truncate text-[13px] font-medium">{p.title}</span>
                 <span className="text-[11.5px] text-subtle">
                   {p.spaceName ?? p.spaceKey ?? "Confluence"}
@@ -207,19 +210,25 @@ function PickRole({
   issueKey,
   roles,
   onDone,
+  bare,
 }: {
   issueKey: string;
   roles: RoleRef[];
   onDone: () => void;
+  /** Inside another card: no card or header of its own. */
+  bare?: boolean;
 }) {
   const [pageId, setPageId] = useState("");
   const { busy, error, run } = useAction();
+  const Wrap = bare ? BareWrap : Panel;
   return (
-    <Panel className="grid gap-5 p-5 sm:p-6">
-      <PanelHeader
-        title="Which role is this candidate for?"
-        subtitle="Ribby reads the CV against that role and starts preparing the interview straight away."
-      />
+    <Wrap className={bare ? "grid gap-4 pt-2" : "grid gap-5 p-5 sm:p-6"}>
+      {!bare && (
+        <PanelHeader
+          title="Which role is this candidate for?"
+          subtitle="Ribby reads the CV against that role and starts preparing the interview straight away."
+        />
+      )}
       {roles.length > 0 && (
         <div className="grid gap-3">
           <Select
@@ -260,9 +269,13 @@ function PickRole({
           <RolePagePicker issueKey={issueKey} onDone={onDone} />
         </div>
       )}
-    </Panel>
+    </Wrap>
   );
 }
+
+const BareWrap = ({ children, className }: { children: ReactNode; className?: string }) => (
+  <div className={className}>{children}</div>
+);
 
 // ── The journey: one connected flow, Role → Prepare → Interview → Review → Report ───────────
 
@@ -1761,6 +1774,7 @@ function MakeLinkedPageARole({
         <PanelHeader
           title="This candidate's role isn't set up yet"
           subtitle="The work item points at a Confluence page that isn't a Ribby role. Make it one here; no need to leave Jira."
+          action={<Pill tone="amber">Role needed</Pill>}
         />
         {error && <ErrorNotice error={error} />}
         <div>
@@ -1777,8 +1791,10 @@ function MakeLinkedPageARole({
             {busy ? "Creating the role…" : "Make it a Ribby role and prepare"}
           </Button>
         </div>
+        <Disclosure label="Or choose a different role">
+          <PickRole issueKey={issueKey} roles={roles} onDone={onDone} bare />
+        </Disclosure>
       </Panel>
-      <PickRole issueKey={issueKey} roles={roles} onDone={onDone} />
     </div>
   );
 }

@@ -21,7 +21,7 @@ export function RoleSetup(props: {
 
   return (
     <form
-      className="grid gap-3"
+      className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
         void run(async () =>
@@ -37,37 +37,41 @@ export function RoleSetup(props: {
         );
       }}
     >
-      <Muted>
-        Ribby reads this page as the job description: its requirements become the interview rubric.
-        Tell it where the hiring team works and its questions will reflect what the team is really
-        building.
-      </Muted>
-      <div>
-        <Label htmlFor="team-project">The team's Jira project</Label>
-        <Select
-          id="team-project"
-          placeholder={projects.loading ? "Loading projects…" : "Optional"}
-          value={project}
-          onChange={setProject}
-          options={(projects.data ?? []).map((p) => ({
-            label: `${p.name} (${p.key})`,
-            value: p.key,
-          }))}
-        />
-        {projects.error && (
-          <Muted>
-            Couldn't list Jira projects ({projects.error}). You can still continue without one.
-          </Muted>
-        )}
+      <div className="grid gap-1">
+        <h3 className="m-0 text-[14px] font-medium text-ink">Where does the hiring team work?</h3>
+        <Muted>
+          Optional. Ribby grounds interview questions in the team's recent work, so they reflect
+          what the team is really building.
+        </Muted>
       </div>
-      <div>
-        <Label htmlFor="team-space">The team's Confluence space key</Label>
-        <Input
-          id="team-space"
-          placeholder={props.spaceKey ?? "e.g. ENG"}
-          value={space}
-          onChange={(e) => setSpace(e.target.value)}
-        />
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="team-project">Team's Jira project</Label>
+          <Select
+            id="team-project"
+            placeholder={projects.loading ? "Loading projects…" : "No project"}
+            value={project}
+            onChange={setProject}
+            options={(projects.data ?? []).map((p) => ({
+              label: `${p.name} (${p.key})`,
+              value: p.key,
+            }))}
+          />
+          {projects.error && (
+            <Muted>
+              Couldn't list Jira projects ({projects.error}). You can still continue without one.
+            </Muted>
+          )}
+        </div>
+        <div>
+          <Label htmlFor="team-space">Team's Confluence space key</Label>
+          <Input
+            id="team-space"
+            placeholder={props.spaceKey ? `${props.spaceKey} (this space)` : "e.g. ENG"}
+            value={space}
+            onChange={(e) => setSpace(e.target.value)}
+          />
+        </div>
       </div>
       {error && <ErrorNotice error={error} />}
       <div>

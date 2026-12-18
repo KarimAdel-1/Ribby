@@ -352,16 +352,22 @@ const handlers: Record<string, (p: Json) => unknown> = {
     },
     { pageId: "100", title: role.title, spaceKey: "ENG", spaceName: "Engineering", isRole: true },
   ],
-  panel: () => ({
-    state: "ready",
-    roles: [role],
-    brief: brief(),
-    hasCv: true,
-    sampleTranscript:
-      stage === "empty"
-        ? "Interviewer: How did you design the database and replay your order events?\nCandidate: I added a PostgreSQL idempotency table keyed by event identifier."
-        : undefined,
-  }),
+  // ?stage=no-role and ?stage=role-not-ready show the panel before a role is set.
+  panel: () =>
+    stage === "no-role"
+      ? { state: "no-role", roles: [] }
+      : stage === "role-not-ready"
+        ? { state: "role-not-ready", pageId: "300", roles: [role] }
+        : {
+            state: "ready",
+            roles: [role],
+            brief: brief(),
+            hasCv: true,
+            sampleTranscript:
+              stage === "empty"
+                ? "Interviewer: How did you design the database and replay your order events?\nCandidate: I added a PostgreSQL idempotency table keyed by event identifier."
+                : undefined,
+          },
   assessment: () => ({
     status: "needs_review",
     assessmentId: "a1",
