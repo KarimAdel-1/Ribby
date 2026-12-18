@@ -10,6 +10,7 @@ import {
   getCv,
   getRoleLink,
   getRolePage,
+  pageTitled,
   publishPage,
   searchIssues,
   searchRolePages,
@@ -20,9 +21,18 @@ import {
   type As,
 } from "./atlassian";
 import { teamSourceLocator, visiblePlan } from "../shared/evidence";
-import { getDemoCandidate, getRole, getSettings, listRoles, saveRole, saveSettings } from "./store";
+import {
+  getDemoCandidate,
+  getPublishedReport,
+  getRole,
+  getSettings,
+  listRoles,
+  savePublishedReport,
+  saveRole,
+  saveSettings,
+} from "./store";
 import { NOT_DEMO_TEAM_WORK, demoCandidates } from "../shared/demo";
-import { markdownToStorage } from "../shared/text";
+import { markdownToStorage, reportTitle } from "../shared/text";
 import {
   interviewRecordedComment,
   reportApprovedComment,
@@ -283,11 +293,22 @@ export async function publishReport(issueIdOrKey: string) {
     throw new Error(
       "A person has to approve the report in the scorecard before it can be published.",
     );
+  // Publishing the same approved version again opens the page it already became.
+  const remembered = await getPublishedReport(report.reportId);
+  if (remembered) return { pageId: remembered.pageId, webui: remembered.webui };
   const page = await getRolePage(role.reportsParentId ?? role.pageId);
-  // Use the approved version's ID so repeats, even on another day, find the same page.
-  const title = `Interview report · ${c.key} · ${report.reportId}`;
-  const existing = await findPublishedPage(page.spaceId, page.pageId, title);
-  if (existing) return existing;
+  // Reports published before titles were readable carry the version's ID in the title.
+  const legacy = await findPublishedPage(
+    page.spaceId,
+    page.pageId,
+    `Interview report · ${c.key} · ${report.reportId}`,
+  );
+  if (legacy) return legacy;
+  // A readable title, free in this space: "Interview report · Sam Vale · HIRE-5 · 18 Dec 2026".
+  const today = new Date();
+  let title = reportTitle(c.name, c.key, today);
+  for (let attempt = 2; attempt <= 20 && (await pageTitled(page.spaceId, title)); attempt++)
+    title = reportTitle(c.name, c.key, today, attempt);
   const site = await siteUrl();
   const storage =
     `<p><em>Interview report for <a href="${site}/browse/${c.key}">${c.key}</a>, approved by the hiring team. ` +
@@ -300,12 +321,13 @@ export async function publishReport(issueIdOrKey: string) {
       title,
       storage,
     });
+    await savePublishedReport(report.reportId, { ...published, title });
     await note(c.id, reportPublishedComment({ title, url: `${site}/wiki${published.webui}` }));
     return published;
   } catch (error) {
-    // A concurrent publish may have created the version after the initial lookup.
-    const published = await findPublishedPage(page.spaceId, page.pageId, title).catch(() => null);
-    if (published) return published;
+    // A concurrent publish of the same version may have finished first.
+    const published = await getPublishedReport(report.reportId).catch(() => undefined);
+    if (published) return { pageId: published.pageId, webui: published.webui };
     throw error;
   }
 }

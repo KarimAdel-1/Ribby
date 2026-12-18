@@ -7,6 +7,7 @@ import {
   markdownToStorage,
   parseIssueKeys,
   pickCv,
+  reportTitle,
   storageToText,
 } from "../src/shared/text";
 
@@ -117,5 +118,19 @@ describe("pickCv", () => {
         a("cv.pdf", "application/pdf", "2026-12-10", 20_000_000),
       ]),
     ).toBeUndefined();
+  });
+});
+
+describe("report titles", () => {
+  const day = new Date("2026-12-18T15:00:00Z");
+  it("say who, which work item and when", () => {
+    expect(reportTitle("Sam  Vale", "HIRE-5", day)).toBe(
+      "Interview report · Sam Vale · HIRE-5 · 18 Dec 2026",
+    );
+  });
+  it("number a second report on the same day", () => {
+    expect(reportTitle("Sam Vale", "HIRE-5", day, 2)).toBe(
+      "Interview report · Sam Vale · HIRE-5 · 18 Dec 2026 (2)",
+    );
   });
 });

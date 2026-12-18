@@ -67,7 +67,7 @@ On Jira and Confluence, outside Forge SQL:
 
 - issue property `ribby-role` on the candidate's work item (the role link);
 - issue property `ribby-score` (the score, for JQL);
-- the approved report as a Confluence page titled `Interview report · <KEY> · <report id>`.
+- the approved report as a Confluence page titled `Interview report · <name> · <KEY> · <date>` (with " (2)" for a second report that day). Ribby remembers which page each approved version became, so publishing again opens the same page.
 
 ## Flows
 

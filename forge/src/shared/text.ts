@@ -223,3 +223,19 @@ export function pickCv<
   const pool = named.length ? named : ok;
   return pool.sort((a, b) => b.created.localeCompare(a.created))[0];
 }
+
+/**
+ * The Confluence title of a published interview report: who, which work item and when, in words a
+ * hiring team reads. Confluence titles are unique per space, so a later report for the same
+ * candidate on the same day gets " (2)", " (3)"…
+ */
+export function reportTitle(name: string, key: string, date: Date, attempt = 1): string {
+  const day = date.toLocaleDateString("en-GB", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  });
+  const base = `Interview report · ${name.replace(/\s+/g, " ").trim()} · ${key} · ${day}`;
+  return attempt > 1 ? `${base} (${attempt})` : base;
+}

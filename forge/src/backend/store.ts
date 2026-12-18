@@ -90,3 +90,15 @@ export async function listRoles(): Promise<RoleRef[]> {
   const rows = await db().query<RoleSqlRow>("SELECT * FROM roles");
   return rows.map(toRef).sort((a, b) => a.title.localeCompare(b.title));
 }
+
+/** Which Confluence page an approved report became, so publishing again opens the same page. */
+type PublishedReport = { pageId: string; webui: string; title: string };
+const publishedKey = (reportId: string) => `published-report:${reportId}`;
+
+export async function getPublishedReport(reportId: string) {
+  return (await kvs.get(publishedKey(reportId))) as PublishedReport | undefined;
+}
+
+export async function savePublishedReport(reportId: string, page: PublishedReport) {
+  await kvs.set(publishedKey(reportId), page);
+}

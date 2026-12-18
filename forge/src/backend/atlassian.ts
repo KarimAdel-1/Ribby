@@ -297,6 +297,21 @@ export async function publishPage(input: {
   return { pageId: page.id, webui: page._links?.webui ?? "" };
 }
 
+/** A current page with this exact title anywhere in the space (Confluence titles are unique per space). */
+export async function pageTitled(spaceId: string, title: string) {
+  const response = await api
+    .asUser()
+    .requestConfluence(route`/wiki/api/v2/pages?space-id=${spaceId}&title=${title}&status=current`);
+  const body = await ok<{ results: { id: string; title: string; _links?: { webui?: string } }[] }>(
+    response,
+    "Checking for a page with that title",
+  );
+  const page = body.results.find((entry) => entry.title === title);
+  return page
+    ? { pageId: page.id, webui: page._links?.webui ?? `/pages/viewpage.action?pageId=${page.id}` }
+    : null;
+}
+
 export async function findPublishedPage(spaceId: string, parentId: string, title: string) {
   const response = await api
     .asUser()
