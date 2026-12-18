@@ -240,6 +240,49 @@ describe("assessment", () => {
     expect(brief.score?.coverage).toBeCloseTo(0.333, 3);
   });
 
+  it("ignores what the candidate took back and mere agreement with the interviewer", async () => {
+    await seed();
+    const passage = (quote: string, flags: Record<string, boolean> = {}) => ({
+      quote,
+      example: true,
+      action: true,
+      result: true,
+      limits: false,
+      ...flags,
+    });
+    replies = [
+      JSON.stringify({
+        topics: [
+          {
+            topic: "PostgreSQL schema design",
+            passages: [
+              passage("I added a PostgreSQL idempotency table keyed by event identifier", {
+                retracted: true,
+              }),
+            ],
+          },
+          {
+            topic: "Kafka replay",
+            passages: [
+              passage("I watched Kafka consumer lag", { echo: true }),
+              passage("paused the rollout when it exceeded two minutes"),
+            ],
+          },
+        ],
+        summary: "",
+      }),
+    ];
+    await engine.sampleInterview("1", transcript);
+    await drain();
+    const by = Object.fromEntries(
+      (await engine.assessment("1")).ratings.map((r) => [r.competency, r]),
+    );
+    expect(by["PostgreSQL schema design"]).toMatchObject({ level: "not_assessed" });
+    expect(by["Kafka replay"]!.evidence.map((e) => e.quote)).toEqual([
+      "paused the rollout when it exceeded two minutes",
+    ]);
+  });
+
   it("does not ask the model to rate anyone", async () => {
     await seed();
     let prompt = "";

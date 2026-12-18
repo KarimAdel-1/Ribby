@@ -341,9 +341,12 @@ export async function runAssessment(job: Extract<Job, { kind: "assessment" }>) {
         `You help a reviewer find where an interview touched each topic. ${SPEAKER_RULES}\n` +
         `For each topic, copy up to 3 passages VERBATIM from the lines spoken by the Candidate that are about that topic. For each passage answer four yes/no questions about the TEXT: ` +
         `"example" (does it describe a specific situation, project or decision rather than a general statement?), "action" (does it say what the speaker themselves did?), ` +
-        `"result" (does it say what happened afterwards or how it was checked?), "limits" (does it name a limit, trade-off, something not done, or something they would change?). ` +
+        `"result" (does it say what happened afterwards or how it was checked?), "limits" (does it name a limit, trade-off, something not done, or something they would change?), ` +
+        `"retracted" (does the Candidate later in the transcript correct or take back this passage, for example saying someone else did it or that it isn't quite true?), ` +
+        `"echo" (does it only agree with, or repeat, something the Interviewer just said, adding nothing of their own?). ` +
+        `When the Candidate corrects themselves, quote the correction as its own passage. Work someone else did is not the speaker's own action. ` +
         `If nothing in the transcript is about a topic, return an empty passages list. Also give a neutral 2-sentence summary of what the conversation covered. ` +
-        `Schema: {"topics":[{"topic":"exact name","passages":[{"quote":"...","example":true,"action":true,"result":false,"limits":false}]}],"summary":"..."}`,
+        `Schema: {"topics":[{"topic":"exact name","passages":[{"quote":"...","example":true,"action":true,"result":false,"limits":false,"retracted":false,"echo":false}]}],"summary":"..."}`,
       user: `<topics>\n${competencies.map((x) => `- ${x.name}`).join("\n")}\n</topics>\n<transcript>\n${transcript}\n</transcript>`,
     },
     (raw) => {
@@ -360,9 +363,11 @@ export async function runAssessment(job: Extract<Job, { kind: "assessment" }>) {
     const t = out.topics.find(
       (x) => (x.topic ?? "").trim().toLowerCase() === comp.name.trim().toLowerCase(),
     );
-    // A passage only counts if it is really in what the Candidate said.
+    // A passage only counts if it is really in what the Candidate said, they didn't take it back
+    // later, and it isn't just agreement with what the interviewer said.
     const passages: Passage[] = (Array.isArray(t?.passages) ? t!.passages! : [])
       .filter((p) => typeof p?.quote === "string" && isGrounded(evidenceText, p.quote as string))
+      .filter((p) => p.retracted !== true && p.echo !== true)
       .slice(0, 3)
       .map((p) => ({
         quote: (p.quote as string).trim(),
