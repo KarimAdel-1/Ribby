@@ -20,7 +20,7 @@ import {
 } from "./atlassian";
 import { teamSourceLocator, visiblePlan } from "../shared/evidence";
 import { getDemoCandidate, getRole, getSettings, listRoles, saveRole, saveSettings } from "./store";
-import { demoCandidates } from "../shared/demo";
+import { NOT_DEMO_TEAM_WORK, demoCandidates } from "../shared/demo";
 import { markdownToStorage } from "../shared/text";
 import type { Brief, RoleRef } from "../shared/types";
 
@@ -340,7 +340,7 @@ export async function workspace() {
   if (settings.hiringProjectKey) {
     const known = new Set(data.candidates.map((c) => c.issueKey));
     const issues = await searchIssues(
-      `project = "${settings.hiringProjectKey.replace(/"/g, "")}" ORDER BY created DESC`,
+      `project = "${settings.hiringProjectKey.replace(/"/g, "")}" AND ${NOT_DEMO_TEAM_WORK} ORDER BY created DESC`,
       ["summary"],
       50,
     ).catch(() => []);
@@ -383,7 +383,7 @@ export async function hiringOverview(projectKey: string) {
     })),
   );
   const issues = await searchIssues(
-    `project = "${projectKey.replace(/"/g, "")}" ORDER BY created DESC`,
+    `project = "${projectKey.replace(/"/g, "")}" AND ${NOT_DEMO_TEAM_WORK} ORDER BY created DESC`,
     ["summary", "status"],
     100,
   );

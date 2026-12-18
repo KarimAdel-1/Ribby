@@ -8,6 +8,7 @@ import {
   demoRole,
   SAMPLE_CANDIDATE_LABEL,
   SAMPLE_PREFIX,
+  DEMO_TEAM_WORK_LABEL,
 } from "../shared/demo";
 import {
   findPublishedPage,
@@ -150,7 +151,7 @@ export async function advanceDemo(projectKey: string, rootId: string): Promise<D
     } else if (state.step === 1) {
       await findOrCreateIssue(
         projectKey,
-        "ribby-demo-work-v1",
+        DEMO_TEAM_WORK_LABEL,
         `${SAMPLE_PREFIX}Replay order events safely`,
         "Partition Kafka events by customer; use PostgreSQL idempotency keys and replay integration tests.",
       );

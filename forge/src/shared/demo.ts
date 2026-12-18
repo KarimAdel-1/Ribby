@@ -1,5 +1,9 @@
 export const SAMPLE_PREFIX = "[Ribby demo] ";
 export const SAMPLE_CANDIDATE_LABEL = "ribby-fictional-candidate";
+/** The fictional scenario's team work item: context for questions, never a candidate. */
+export const DEMO_TEAM_WORK_LABEL = "ribby-demo-work-v1";
+/** JQL that leaves the scenario's team work item out of candidate lists. */
+export const NOT_DEMO_TEAM_WORK = `(labels IS EMPTY OR labels != "${DEMO_TEAM_WORK_LABEL}")`;
 
 export const demoRole = {
   title: `${SAMPLE_PREFIX}Platform engineer, Order Events`,
