@@ -3,6 +3,7 @@ import { getSettings } from "./store";
 import { orderTeamContext } from "../shared/team-context";
 import { adfToText, clip, findEmail, pickCv, storageToText } from "../shared/text";
 import type { GraphContextStatus, RoleRef, TeamContextItem } from "../shared/types";
+import type { AdfDoc } from "../shared/comment";
 
 /**
  * Jira and Confluence calls. User-facing calls run as the user (`asUser`), so the app never shows
@@ -116,6 +117,16 @@ export async function setScoreProperty(
     headers: { "content-type": "application/json" },
     body: JSON.stringify(score ?? { value: null, coverage: 0 }),
   });
+}
+
+/** Adds a comment to the work item, as the person who acted (so Jira shows them as its author). */
+export async function addComment(issueIdOrKey: string, body: AdfDoc) {
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueIdOrKey}/comment`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ body }),
+  });
+  await ok(res, "Commenting on the work item");
 }
 
 export async function searchIssues(jql: string, fields: string[], max = 50, as: As = "user") {

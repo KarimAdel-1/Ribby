@@ -1,6 +1,7 @@
 import { engine } from "./engine";
 import { cvToText } from "./cv-text";
 import {
+  addComment,
   canReadTeamSource,
   collectTeamContext,
   createCandidateIssue,
@@ -22,12 +23,25 @@ import { teamSourceLocator, visiblePlan } from "../shared/evidence";
 import { getDemoCandidate, getRole, getSettings, listRoles, saveRole, saveSettings } from "./store";
 import { NOT_DEMO_TEAM_WORK, demoCandidates } from "../shared/demo";
 import { markdownToStorage } from "../shared/text";
+import {
+  interviewRecordedComment,
+  reportApprovedComment,
+  reportPublishedComment,
+  type AdfDoc,
+} from "../shared/comment";
 import type { Brief, RoleRef } from "../shared/types";
 
 /**
  * The app's use cases, shared by the UI resolvers, the Rovo actions and the Jira trigger, so the
  * panel, the agent and automation always do the same thing.
  */
+
+/** A history comment on the work item. It never fails the action it describes. */
+async function note(issueIdOrKey: string, body: AdfDoc) {
+  await addComment(issueIdOrKey, body).catch((e) =>
+    console.warn(`Commenting on ${issueIdOrKey} failed: ${e instanceof Error ? e.message : e}`),
+  );
+}
 
 export async function connect(site: string, _displayName?: string) {
   // Ribby runs inside Forge: there is no outside service to sign up for. Connecting records the date.
@@ -190,7 +204,9 @@ export async function submitTranscript(issueKey: string, transcript: string) {
   const link = await getRoleLink(candidate.id);
   if (!link) throw new Error("Link a Confluence role before submitting an interview.");
   await syncCandidate(candidate.id);
-  return engine.sampleInterview(candidate.id, text);
+  const result = await engine.sampleInterview(candidate.id, text);
+  await note(candidate.id, interviewRecordedComment());
+  return result;
 }
 
 async function candidateForPrep(issueIdOrKey: string) {
@@ -256,12 +272,20 @@ export async function publishReport(issueIdOrKey: string) {
   const title = `Interview report · ${c.key} · ${report.reportId}`;
   const existing = await findPublishedPage(page.spaceId, page.pageId, title);
   if (existing) return existing;
+  const site = await siteUrl();
   const storage =
-    `<p><em>Interview report for <a href="${await siteUrl()}/browse/${c.key}">${c.key}</a>, approved by the hiring team. ` +
+    `<p><em>Interview report for <a href="${site}/browse/${c.key}">${c.key}</a>, approved by the hiring team. ` +
     `Drafted by Ribby from the interview evidence; people made every decision.</em></p>` +
     markdownToStorage(report.markdown);
   try {
-    return await publishPage({ spaceId: page.spaceId, parentId: page.pageId, title, storage });
+    const published = await publishPage({
+      spaceId: page.spaceId,
+      parentId: page.pageId,
+      title,
+      storage,
+    });
+    await note(c.id, reportPublishedComment({ title, url: `${site}/wiki${published.webui}` }));
+    return published;
   } catch (error) {
     // A concurrent publish may have created the version after the initial lookup.
     const published = await findPublishedPage(page.spaceId, page.pageId, title).catch(() => null);
@@ -300,7 +324,17 @@ export async function acceptAllRatings(issueIdOrKey: string, opened: string[]) {
 export async function approveReport(issueIdOrKey: string) {
   const id = await issueId(issueIdOrKey);
   await engine.approveReport(id);
-  return engine.assessment(id);
+  const [result, report] = await Promise.all([engine.assessment(id), engine.report(id)]);
+  const assessed = result.ratings.filter((r) => r.assessed);
+  await note(
+    id,
+    reportApprovedComment({
+      confirmed: assessed.filter((r) => r.confirmed).length,
+      total: assessed.length,
+      score: report.score,
+    }),
+  );
+  return result;
 }
 
 export async function publishRubric(pageId: string) {
