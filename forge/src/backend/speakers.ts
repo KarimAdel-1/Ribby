@@ -39,7 +39,7 @@ async function labelChunk(parts: string[], before: string[]): Promise<Side[]> {
   return askJson(
     {
       tier: "smart",
-      maxTokens: 800,
+      maxTokens: 4000,
       system: SYSTEM,
       user: `${context}<lines>\n${parts.map((p, i) => `${i + 1}. ${p}`).join("\n")}\n</lines>`,
     },

@@ -26,8 +26,13 @@ const forgeLlm: Llm = async ({ system, user, maxTokens = 4000, tier = "smart" })
     ],
     max_completion_tokens: maxTokens,
   });
-  const text = contentText(res.choices?.[0]?.message?.content);
-  if (!text.trim()) throw new Error("The model returned nothing.");
+  const choice = res.choices?.[0];
+  const text = contentText(choice?.message?.content);
+  if (!text.trim()) {
+    // Say why (e.g. "length": the token budget ran out before any answer), never the content.
+    const reason = (choice as { finish_reason?: string } | undefined)?.finish_reason;
+    throw new Error(`The model returned nothing${reason ? ` (${reason})` : ""}.`);
+  }
   return text;
 };
 
