@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+﻿import { useEffect, useState } from "react";
 import {
   Button,
   Empty,
@@ -792,7 +792,7 @@ export function Roles() {
             ) : null}
             {d.roles.length === 0 ? (
               <Empty title="No roles yet">
-                Add a role from its Confluence job description. It becomes the rubric.
+                Write the job and Ribby drafts its rubric.
                 <A
                   to="/roles/new"
                   className="mx-auto mt-4 flex h-10 w-fit items-center rounded-full bg-ink px-4 text-[13px] font-medium text-white no-underline"
