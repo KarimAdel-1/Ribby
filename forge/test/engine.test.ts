@@ -213,3 +213,26 @@ describe("assessment, review and the score", () => {
     expect(JSON.stringify(cmp)).not.toMatch(/winner|best|recommend/i);
   });
 });
+
+describe("removing data", () => {
+  it("forgets a candidate whose work item was deleted, with their interviews and ratings", async () => {
+    await seed();
+    await engine.sampleInterview(
+      "1",
+      "Interviewer: Tell me about Kafka.\nCandidate: I replayed a partition.",
+    );
+    expect(await engine.forgetCandidate("1")).toEqual({ removed: true });
+    expect(await engine.forgetCandidate("1")).toEqual({ removed: false });
+    const ws = await engine.workspace();
+    expect(ws.candidates.map((c) => c.issueKey)).toEqual(["HIRE-2"]);
+  });
+
+  it("removes a role only once it has no candidates", async () => {
+    await seed();
+    await expect(engine.removeRole("100")).rejects.toThrow(/still has candidates/);
+    await engine.forgetCandidate("1");
+    await engine.forgetCandidate("2");
+    await engine.removeRole("100");
+    expect((await engine.workspace()).roles).toEqual([]);
+  });
+});

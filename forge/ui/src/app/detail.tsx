@@ -309,6 +309,53 @@ function CandidatesProject(props: { pageId: string; current?: string; onSaved: (
   );
 }
 
+/** Takes the role out of Ribby once it has no candidates. The Confluence page itself stays. */
+function RemoveRole({ pageId, candidates }: { pageId: string; candidates: number }) {
+  const { go } = useRoute();
+  const remove = useAction();
+  const [sure, setSure] = useState(false);
+  return (
+    <Panel className="grid gap-3 p-5">
+      <PanelHeader title="Remove from Ribby" subtitle="The Confluence page stays" />
+      {candidates > 0 ? (
+        <p className="m-0 text-[12.5px] text-muted">
+          Delete or move this role's candidates in Jira first.
+        </p>
+      ) : (
+        <>
+          {remove.error && <ErrorNotice error={remove.error} />}
+          <div className="flex gap-2">
+            {sure ? (
+              <>
+                <Button
+                  small
+                  variant="primary"
+                  busy={remove.busy}
+                  onClick={() =>
+                    remove.run(async () => {
+                      await call("removeRole", { pageId });
+                      go("/roles");
+                    })
+                  }
+                >
+                  {remove.busy ? "Removing…" : "Remove the role"}
+                </Button>
+                <Button small variant="ghost" onClick={() => setSure(false)}>
+                  Keep it
+                </Button>
+              </>
+            ) : (
+              <Button small onClick={() => setSure(true)}>
+                Remove role
+              </Button>
+            )}
+          </div>
+        </>
+      )}
+    </Panel>
+  );
+}
+
 type CardData =
   { linked: false } | { linked: true; ref: RoleRef; view: RoleView; pipeline: Pipeline };
 type Compared = { candidates: { id: string; key: string; name: string }[]; result: Comparison };
@@ -380,6 +427,7 @@ export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
             </div>
           </Panel>
           <CandidatesProject pageId={pageId} current={ref.hiringProjectKey} onSaved={reload} />
+          <RemoveRole pageId={pageId} candidates={rows.length} />
         </>
       }
     >

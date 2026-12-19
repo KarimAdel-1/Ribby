@@ -204,6 +204,10 @@ resolver.define(
 );
 
 resolver.define(
+  "removeRole",
+  guard(async (p: { pageId: string }) => (await import("./backend/engine")).engine.removeRole(p.pageId)),
+);
+resolver.define(
   "roleCard",
   guard(async (p: { pageId: string }) => svc.roleCard(p.pageId)),
 );
@@ -240,7 +244,8 @@ type IssueEvent = {
 
 /**
  * A new candidate or a new CV syncs to Ribby; a status change becomes a stage move. A person moved
- * the work item; Ribby only follows it (the AI never changes a stage).
+ * the work item; Ribby only follows it (the AI never changes a stage). A deleted work item takes the
+ * candidate's Ribby data with it.
  */
 export async function onIssueEvent(event: IssueEvent) {
   try {
@@ -248,6 +253,14 @@ export async function onIssueEvent(event: IssueEvent) {
     const projects = await svc.hiringProjects();
     const project = event.issue.fields?.project?.key;
     if (!projects.length || (project && !projects.includes(project))) return;
+    if (event.eventType === "avi:jira:deleted:issue") {
+      const { engine } = await import("./backend/engine");
+      const { kvs } = await import("@forge/kvs");
+      await engine.forgetCandidate(event.issue.id);
+      await kvs.delete(`live-interview:${event.issue.id}`).catch(() => {});
+      await kvs.delete(`demo-candidate:${event.issue.id}`).catch(() => {});
+      return;
+    }
     const items = event.changelog?.items ?? [];
     const status = items.find((i) => i.field === "status");
     const touchesCandidate =

@@ -306,6 +306,39 @@ export const engine = {
     return { stage: statusName };
   },
 
+  /** The candidate's work item was deleted in Jira: Ribby forgets them (CV analysis, plan, interviews, ratings). */
+  async forgetCandidate(issueId: string) {
+    const d = db();
+    const assessments = await d.query<{ id: string }>(
+      "SELECT id FROM assessments WHERE issue_id = ?",
+      [issueId],
+    );
+    for (const a of assessments) await d.exec("DELETE FROM ratings WHERE assessment_id = ?", [a.id]);
+    await d.exec("DELETE FROM assessments WHERE issue_id = ?", [issueId]);
+    await d.exec("DELETE FROM interviews WHERE issue_id = ?", [issueId]);
+    const res = await d.exec("DELETE FROM candidates WHERE issue_id = ?", [issueId]);
+    return { removed: res.affectedRows > 0 };
+  },
+
+  /** Takes a role out of Ribby. The Confluence page stays; it can be added again later. */
+  async removeRole(pageId: string) {
+    const d = db();
+    const [count] = await d.query<{ n: number }>(
+      "SELECT COUNT(*) AS n FROM candidates WHERE role_page_id = ?",
+      [pageId],
+    );
+    if (Number(count?.n ?? 0) > 0)
+      throw new EngineError(
+        409,
+        "This role still has candidates. Delete or move their work items first.",
+      );
+    await d.exec("DELETE FROM requirements WHERE role_page_id = ?", [pageId]);
+    await d.exec("DELETE FROM competencies WHERE role_page_id = ?", [pageId]);
+    await d.exec("DELETE FROM team_context WHERE role_page_id = ?", [pageId]);
+    await d.exec("DELETE FROM roles WHERE page_id = ?", [pageId]);
+    return { removed: true };
+  },
+
   async pipeline(pageId: string): Promise<Pipeline> {
     const rows = await db().query<CandidateRow>("SELECT * FROM candidates WHERE role_page_id = ?", [
       pageId,
