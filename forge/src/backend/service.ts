@@ -5,6 +5,7 @@ import {
   canReadTeamSource,
   createPage,
   listSpaces,
+  pageInSpace,
   collectTeamContext,
   createCandidateIssue,
   findPublishedPage,
@@ -477,18 +478,18 @@ export { listSpaces };
  * A new role written in Ribby (title, description, requirements): Ribby writes the job page in
  * Confluence, then makes it a role, with the team's Jira project grounding the questions.
  */
-export async function writeRole(input: JobDraft & { spaceId: string; teamProjectKey?: string }) {
+export async function writeRole(input: JobDraft & { spaceKey: string; teamProjectKey?: string }) {
   const title = input.title.trim();
   if (title.length < 2) throw new Error("Give the job a title.");
   if (!input.requirements.some((r) => r.text.trim()))
     throw new Error("Add at least one requirement.");
   const spaces = await listSpaces();
-  const space = spaces.find((s) => s.id === input.spaceId);
+  const space = spaces.find((s) => s.key === input.spaceKey);
   if (!space) throw new Error("Choose a Confluence space for the job page.");
-  if (await pageTitled(space.id, title))
+  if (await pageInSpace(space.key, title))
     throw new Error(`"${title}" already has a page in ${space.name}. Pick it under Use an existing page.`);
   const { pageId } = await createPage({
-    spaceId: space.id,
+    spaceKey: space.key,
     title,
     storage: jobPageStorage(input),
   });

@@ -1,7 +1,7 @@
 import api, { route } from "@forge/api";
 import { getSettings } from "./store";
 import { orderTeamContext } from "../shared/team-context";
-import { adfToText, clip, findEmail, pickCv, storageToText } from "../shared/text";
+import { adfToText, clip, decodeEntities, findEmail, pickCv, storageToText } from "../shared/text";
 import type { GraphContextStatus, RoleRef, TeamContextItem } from "../shared/types";
 import type { AdfDoc } from "../shared/comment";
 
@@ -297,30 +297,44 @@ export async function publishPage(input: {
   return { pageId: page.id, webui: page._links?.webui ?? "" };
 }
 
-/** Confluence spaces the person can see, for where a new job page goes. */
+/**
+ * Confluence spaces the person can see, for where a new job page goes. Found through search (the
+ * app's search scope), so listing them needs no extra permission. Personal spaces are left out.
+ */
 export async function listSpaces() {
+  const cql = "type = space";
   const res = await api
     .asUser()
-    .requestConfluence(route`/wiki/api/v2/spaces?type=global&status=current&limit=100`);
-  const body = await ok<{ results: { id: string; key: string; name: string }[] }>(
-    res,
-    "Listing Confluence spaces",
-  );
-  return body.results
-    .map((s) => ({ id: s.id, key: s.key, name: s.name }))
-    .sort((a, b) => a.name.localeCompare(b.name));
+    .requestConfluence(route`/wiki/rest/api/search?cql=${cql}&limit=100`);
+  const body = await ok<{
+    results: { space?: { key?: string; name?: string; type?: string } }[];
+  }>(res, "Listing Confluence spaces");
+  const seen = new Map<string, { key: string; name: string }>();
+  for (const { space: sp } of body.results)
+    if (sp?.key && sp.type !== "personal" && !sp.key.startsWith("~"))
+      seen.set(sp.key, { key: sp.key, name: decodeEntities(sp.name ?? sp.key) });
+  return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A page with this exact title in the space, if there is one (titles are unique per space). */
+export async function pageInSpace(spaceKey: string, title: string) {
+  const res = await api
+    .asUser()
+    .requestConfluence(route`/wiki/rest/api/content?spaceKey=${spaceKey}&title=${title}&type=page`);
+  const body = await ok<{ results: { id: string }[] }>(res, "Checking for a page with that title");
+  return body.results[0]?.id ?? null;
 }
 
 /** A new page at the top of a space (the job description Ribby writes for a new role). */
-export async function createPage(input: { spaceId: string; title: string; storage: string }) {
-  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
+export async function createPage(input: { spaceKey: string; title: string; storage: string }) {
+  const res = await api.asUser().requestConfluence(route`/wiki/rest/api/content`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      spaceId: input.spaceId,
-      status: "current",
+      type: "page",
       title: input.title,
-      body: { representation: "storage", value: input.storage },
+      space: { key: input.spaceKey },
+      body: { storage: { value: input.storage, representation: "storage" } },
     }),
   });
   const page = await ok<{ id: string }>(res, "Writing the job page");

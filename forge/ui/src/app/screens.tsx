@@ -925,7 +925,7 @@ type RolePage = {
 };
 
 type Project = { key: string; name: string };
-type Space = { id: string; key: string; name: string };
+type Space = { key: string; name: string };
 type Req = { text: string; priority: "must" | "nice" };
 
 /**
@@ -982,14 +982,14 @@ function WriteJob() {
   const [space, setSpace] = useState("");
   const [details, setDetails] = useState({ seniority: "", location: "", employment: "", salary: "" });
   const { busy, error, run } = useAction();
-  const spaceId = space || spaces.data?.[0]?.id || "";
+  const spaceKey = space || spaces.data?.[0]?.key || "";
   const add = () => {
     const text = draft.trim();
     if (text.length < 3) return;
     setReqs((r) => [...r, { text, priority }].slice(0, 12));
     setDraft("");
   };
-  const ready = title.trim().length > 1 && reqs.length > 0 && !!spaceId;
+  const ready = title.trim().length > 1 && reqs.length > 0 && !!spaceKey;
   return (
     <Panel className="grid gap-5 p-5 sm:p-6">
       <div>
@@ -1102,9 +1102,9 @@ function WriteJob() {
           <Select
             id="job-space"
             placeholder="Confluence space"
-            value={spaceId}
+            value={spaceKey}
             onChange={setSpace}
-            options={(spaces.data ?? []).map((s) => ({ label: s.name, value: s.id }))}
+            options={(spaces.data ?? []).map((s) => ({ label: s.name, value: s.key }))}
           />
         </div>
       </div>
@@ -1150,7 +1150,7 @@ function WriteJob() {
                 description,
                 requirements: reqs,
                 details,
-                spaceId,
+                spaceKey,
                 teamProjectKey: team || undefined,
               });
               go(`/roles/${res.pageId}`);
