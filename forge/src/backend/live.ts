@@ -1,3 +1,4 @@
+import { getAppContext } from "@forge/api";
 import { kvs } from "@forge/kvs";
 import { getCandidate, getCv, getRoleLink, getRolePage, siteUrl } from "./atlassian";
 import { engine } from "./engine";
@@ -39,6 +40,16 @@ function friendly(e: unknown): never {
   throw e;
 }
 
+/** The candidate's page in the Ribby app in Jira (the work item if the app's ids aren't known). */
+export function ribbyCandidateUrl(site: string, issueKey: string) {
+  try {
+    const { appAri, environmentAri } = getAppContext();
+    return `${site}/jira/apps/${appAri.appId}/${environmentAri.environmentId}/candidates/${issueKey}`;
+  } catch {
+    return `${site}/browse/${issueKey}`;
+  }
+}
+
 export async function startLive(issueKey: string): Promise<{ desktopUrl: string }> {
   const c = await getCandidate(issueKey);
   const link = await getRoleLink(c.id);
@@ -61,7 +72,8 @@ export async function startLive(issueKey: string): Promise<{ desktopUrl: string 
     await ribby.syncCandidate({
       issueId: c.id,
       issueKey: c.key,
-      url: `${site}/browse/${c.key}`,
+      // Where Ribby desktop sends the interviewer after the interview: the candidate's page in Ribby.
+      url: ribbyCandidateUrl(site, c.key),
       name: c.name,
       email: c.email,
       rolePageId: link.pageId,

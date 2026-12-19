@@ -96,7 +96,7 @@ export function EndSync({
             }).catch(() => undefined)
           }
         >
-          {briefing.interview.jiraUrl ? "Open in Jira" : "Open in dashboard"}
+          {briefing.interview.jiraUrl ? "Open in Ribby" : "Open in dashboard"}
         </Button>
         <Button variant="secondary" onClick={onDone}>
           Back to interviews
