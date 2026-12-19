@@ -11,7 +11,8 @@ import { DomainError } from "@ii/shared";
  * (https://developer.atlassian.com/platform/forge/remote/essentials/, checked 10 Dec 2026):
  *   - signed with RS256 keys published at FORGE_JWKS_URL;
  *   - `iss` is "forge/invocation-token", `aud` is the app ID (an ARI), and `app.id` must match a
- *     trusted app ID too (here: ATLASSIAN_FORGE_APP_ID);
+ *     trusted app ID too (here: ATLASSIAN_FORGE_APP_ID, one ID or several separated by commas:
+ *     the app shared by installation link and its Marketplace copy run the same code);
  *   - `app.installationId` identifies the installation, `context.cloudId` the site,
  *     `context.siteUrl` its address, and `principal` the account that invoked the app (UI
  *     modules and the resolvers they call).
@@ -53,6 +54,11 @@ export function expectedAudience(appId: string): string {
   return UUID_RE.test(trimmed) ? `${APP_ARI_PREFIX}${trimmed}` : trimmed;
 }
 
+/** Every trusted app's audience, from one app ID or several separated by commas. */
+export function expectedAudiences(appIds: string): string[] {
+  return [...new Set(appIds.split(",").map(expectedAudience).filter(Boolean))];
+}
+
 // jose caches the fetched keys and refetches (rate-limited) when a token names an unknown key,
 // so Atlassian's key rotation needs nothing from us. One set per process.
 let remoteJwks: JWTVerifyGetKey | undefined;
@@ -83,12 +89,13 @@ export async function verifyForgeToken(
   jwks: JWTVerifyGetKey,
   now?: Date,
 ): Promise<ForgeIdentity> {
-  const audience = expectedAudience(appId);
+  const audiences = expectedAudiences(appId);
+  if (audiences.length === 0) throw invalid();
   let payload: Record<string, unknown>;
   try {
     ({ payload } = await jwtVerify(token, jwks, {
       issuer: FIT_ISSUER,
-      audience,
+      audience: audiences,
       algorithms: ["RS256"],
       requiredClaims: ["exp", "iat"],
       // Forge tokens live about 25 seconds; a little leeway for clock drift.
@@ -102,8 +109,12 @@ export async function verifyForgeToken(
   }
   const app = obj(payload.app);
   const context = obj(payload.context);
-  // `app.id` must name the same app as the audience (Atlassian: check it against a trusted value).
-  if (app.id !== audience) throw invalid();
+  // `app.id` must be a trusted app and the one the token is addressed to (Atlassian: check it
+  // against a trusted value), so one app's token can't speak for another.
+  const aud = Array.isArray(payload.aud) ? payload.aud : [payload.aud];
+  if (typeof app.id !== "string" || !audiences.includes(app.id) || !aud.includes(app.id)) {
+    throw invalid();
+  }
   const installationId = str(app.installationId);
   const cloudId = str(context.cloudId);
   if (!installationId || !cloudId) throw invalid();

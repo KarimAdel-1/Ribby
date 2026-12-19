@@ -5,6 +5,7 @@ import {
   authenticateForgeRequest,
   devBridgeEnabled,
   expectedAudience,
+  expectedAudiences,
   FIT_ISSUER,
   verifyForgeToken,
   type BridgeAuthConfig,
@@ -105,6 +106,29 @@ describe("verifyForgeToken", () => {
       JSON.stringify({ ...baseClaims(), app: { id: APP_ARI, installationId: "other" } }),
     ).toString("base64url");
     await expect(verifyForgeToken(`${h}.${forged}.${s}`, APP_ARI, jwks)).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+    });
+  });
+
+  it("trusts several apps (comma-separated), each only with its own app.id", async () => {
+    const OTHER = "ari:cloud:ecosystem::app/0f1e2d3c-4b5a-4968-8776-655443322110";
+    const trusted = `${APP_UUID}, ${OTHER}`;
+    expect(expectedAudiences(trusted)).toEqual([APP_ARI, OTHER]);
+    await expect(verifyForgeToken(await sign(), trusted, jwks)).resolves.toMatchObject({
+      accountId: ACCOUNT,
+    });
+    const other = { ...baseClaims(), app: { id: OTHER, installationId: INSTALLATION } };
+    await expect(
+      verifyForgeToken(await sign(other, { aud: OTHER }), trusted, jwks),
+    ).resolves.toMatchObject({ accountId: ACCOUNT });
+    // Addressed to one trusted app while claiming to be the other: refused.
+    await expect(verifyForgeToken(await sign(other), trusted, jwks)).rejects.toMatchObject({
+      code: "UNAUTHENTICATED",
+    });
+    // Neither app is the configured one: refused.
+    await expect(
+      verifyForgeToken(await sign(other, { aud: OTHER }), APP_ARI, jwks),
+    ).rejects.toMatchObject({
       code: "UNAUTHENTICATED",
     });
   });
