@@ -1,0 +1,25 @@
+# Ribby's inner proxy (compose.shared.yml). The other app's Caddy terminates HTTPS for {$DOMAIN}
+# and files.{$DOMAIN} and sends both here; the Host header is kept, so file links stay valid for their signatures.
+{
+	auto_https off
+	admin off
+}
+
+:80 {
+	@files host files.{$DOMAIN}
+	handle @files {
+		request_body {
+			max_size 2GB
+		}
+		reverse_proxy ribby-seaweedfs-1:8333
+	}
+
+	# Live copilot sockets: same host, so cookies and the Origin check work.
+	handle /ws* {
+		reverse_proxy ribby-realtime-1:4200
+	}
+
+	handle {
+		reverse_proxy ribby-web-1:3000
+	}
+}

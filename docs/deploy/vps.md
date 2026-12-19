@@ -104,6 +104,39 @@ crontab -e
 
 Every night this saves a database dump and the file store in `infra/deploy/backups`, keeping 7 days. Copy that folder somewhere else too. It holds candidate data, so keep it private.
 
+## Sharing a server
+
+When another app's Caddy already holds ports 80 and 443 on the server, Ribby runs without its own Caddy and the other Caddy hands Ribby's two names to it. `infra/deploy/shared-server/compose.shared.yml` does this:
+
+- Ribby's Caddy is switched off, and each Ribby container gets a memory cap.
+- One small proxy, `ribby-edge`, joins the other app's Docker network (`SHARED_PROXY_NETWORK` in `.env.production`, default `chiro_default`). Its name is unique there. It forwards to Ribby's containers by their full names (`ribby-web-1` and so on), because the other app probably uses the same service names (`web`, `postgres`).
+
+Start Ribby with both files:
+
+```bash
+docker compose -f infra/docker/compose.prod.yml -f infra/deploy/shared-server/compose.shared.yml \
+  --env-file infra/deploy/.env.production up -d
+```
+
+Then add two blocks to the other app's Caddyfile, check it, and reload that Caddy:
+
+```caddyfile
+ribby.example.com {
+	encode zstd gzip
+	request_header -Cf-Connecting-Ip
+	reverse_proxy ribby-edge:80
+}
+
+files.ribby.example.com {
+	request_body {
+		max_size 2GB
+	}
+	reverse_proxy ribby-edge:80
+}
+```
+
+`caddy validate` refuses a broken file before `caddy reload` applies it, so the other app keeps running either way. If the image is too big to build next to a running app, build it on another machine and load it on the server (`docker save ribby-app:latest | gzip | ssh <server> 'gunzip | docker load'`), then start with `--no-build`.
+
 ## Troubleshooting
 
 | Symptom                                     | Check                                                                              |

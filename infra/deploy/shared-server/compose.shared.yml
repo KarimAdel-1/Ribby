@@ -1,0 +1,37 @@
+# Ribby on a server whose ports 80/443 already belong to another app's Caddy (here: Chiro).
+# Added to compose.prod.yml; guide: docs/deploy/vps.md, "Sharing a server".
+#   docker compose -f infra/docker/compose.prod.yml -f infra/deploy/shared-server/compose.shared.yml \
+#     --env-file infra/deploy/.env.production up -d
+# Ribby's own Caddy stays off. Only `ribby-edge` joins the other app's network (its name is unique
+# there); it forwards to Ribby's containers by their full names, so no Ribby service name (web,
+# realtime, postgres...) ever appears on that network, where the other app uses the same names.
+services:
+  caddy:
+    profiles: ["off"]
+
+  ribby-edge:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    depends_on: [web, realtime, seaweedfs]
+    environment:
+      DOMAIN: ${DOMAIN}
+    volumes:
+      - ../deploy/shared-server/edge.Caddyfile:/etc/caddy/Caddyfile:ro
+    networks: [default, chiro]
+    mem_limit: 64m
+    logging:
+      driver: json-file
+      options: { max-size: "10m", max-file: "3" }
+
+  # Memory caps, so Ribby can't crowd the other app on a small (4 GB) server.
+  postgres: { mem_limit: 384m }
+  seaweedfs: { mem_limit: 256m }
+  init: { mem_limit: 768m, pull_policy: never }
+  web: { mem_limit: 768m, pull_policy: never }
+  realtime: { mem_limit: 512m, pull_policy: never }
+  worker: { mem_limit: 640m, pull_policy: never }
+
+networks:
+  chiro:
+    external: true
+    name: ${SHARED_PROXY_NETWORK:-chiro_default}
