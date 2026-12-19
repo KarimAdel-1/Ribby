@@ -5,6 +5,9 @@ import {
   ErrorNotice,
   Footnote,
   Input,
+  Label,
+  Select,
+  TextArea,
   Loading,
   Muted,
   Notice,
@@ -921,7 +924,247 @@ type RolePage = {
   isRole: boolean;
 };
 
+type Project = { key: string; name: string };
+type Space = { id: string; key: string; name: string };
+type Req = { text: string; priority: "must" | "nice" };
+
+/**
+ * Add a role, as in the Ribby web app: write the job (title, description, requirements) and Ribby
+ * keeps it as a Confluence page and drafts the rubric. A job description already in Confluence can
+ * be picked instead.
+ */
 export function NewRole() {
+  const [mode, setMode] = useState<"write" | "page">("write");
+  return (
+    <div className="mx-auto grid max-w-3xl gap-4">
+      <PageIntro
+        title="Add a role"
+        subtitle="Write the job. Ribby keeps it in Confluence and drafts the rubric from it."
+        crumbs={[{ label: "Roles", to: "/roles" }, { label: "Add role" }]}
+      />
+      <div role="tablist" className="flex w-fit gap-1 rounded-full bg-ink/[0.04] p-1">
+        {(
+          [
+            ["write", "Write a new job"],
+            ["page", "Use an existing page"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={mode === id}
+            onClick={() => setMode(id)}
+            className={cx(
+              "cursor-pointer rounded-full border-0 px-4 py-2 text-[13px] font-medium transition-colors",
+              mode === id ? "bg-white text-ink shadow-sm" : "bg-transparent text-muted hover:text-ink",
+            )}
+          >
+            {label}
+          </button>
+        ))}
+      </div>
+      {mode === "write" ? <WriteJob /> : <ExistingPage />}
+    </div>
+  );
+}
+
+function WriteJob() {
+  const { go } = useRoute();
+  const spaces = useCall<Space[]>("spaces", {});
+  const projects = useCall<Project[]>("projects", {});
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+  const [reqs, setReqs] = useState<Req[]>([]);
+  const [draft, setDraft] = useState("");
+  const [priority, setPriority] = useState<Req["priority"]>("must");
+  const [team, setTeam] = useState("");
+  const [space, setSpace] = useState("");
+  const [details, setDetails] = useState({ seniority: "", location: "", employment: "", salary: "" });
+  const { busy, error, run } = useAction();
+  const spaceId = space || spaces.data?.[0]?.id || "";
+  const add = () => {
+    const text = draft.trim();
+    if (text.length < 3) return;
+    setReqs((r) => [...r, { text, priority }].slice(0, 12));
+    setDraft("");
+  };
+  const ready = title.trim().length > 1 && reqs.length > 0 && !!spaceId;
+  return (
+    <Panel className="grid gap-5 p-5 sm:p-6">
+      <div>
+        <Label htmlFor="job-title">Job title</Label>
+        <Input
+          id="job-title"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Senior Software Engineer"
+        />
+      </div>
+      <div>
+        <Label htmlFor="job-description">Job description</Label>
+        <TextArea
+          id="job-description"
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          placeholder="What the person will do, the team they join, what success looks like…"
+          rows={5}
+        />
+      </div>
+      <div className="grid gap-2">
+        <Label htmlFor="job-requirement">Requirements</Label>
+        {reqs.length > 0 && (
+          <ul className="m-0 grid list-none gap-1.5 p-0">
+            {reqs.map((r, i) => (
+              <li
+                key={i}
+                className="flex items-center gap-3 rounded-2xl border border-line/70 bg-white px-3 py-2 text-[13px]"
+              >
+                <button
+                  type="button"
+                  title="Switch must-have / nice-to-have"
+                  onClick={() =>
+                    setReqs((all) =>
+                      all.map((x, j) =>
+                        j === i ? { ...x, priority: x.priority === "must" ? "nice" : "must" } : x,
+                      ),
+                    )
+                  }
+                  className={cx(
+                    "shrink-0 cursor-pointer rounded-full border-0 px-2.5 py-1 text-[11.5px] font-medium",
+                    r.priority === "must" ? "bg-ink text-white" : "bg-accent-soft text-accent",
+                  )}
+                >
+                  {r.priority === "must" ? "Must" : "Nice"}
+                </button>
+                <span className="min-w-0 flex-1">{r.text}</span>
+                <button
+                  type="button"
+                  aria-label={`Remove ${r.text}`}
+                  onClick={() => setReqs((all) => all.filter((_, j) => j !== i))}
+                  className="cursor-pointer border-0 bg-transparent text-subtle hover:text-ink"
+                >
+                  ×
+                </button>
+              </li>
+            ))}
+          </ul>
+        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <Input
+              id="job-requirement"
+              value={draft}
+              onChange={(e) => setDraft(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  add();
+                }
+              }}
+              placeholder="e.g. PostgreSQL in production"
+            />
+          </div>
+          <div className="flex gap-1 rounded-full bg-ink/[0.04] p-1">
+            {(["must", "nice"] as const).map((p) => (
+              <button
+                key={p}
+                type="button"
+                aria-pressed={priority === p}
+                onClick={() => setPriority(p)}
+                className={cx(
+                  "cursor-pointer rounded-full border-0 px-3 py-1.5 text-[12px] font-medium",
+                  priority === p ? "bg-white text-ink shadow-sm" : "bg-transparent text-muted",
+                )}
+              >
+                {p === "must" ? "Must-have" : "Nice-to-have"}
+              </button>
+            ))}
+          </div>
+          <Button small onClick={add} disabled={draft.trim().length < 3}>
+            Add
+          </Button>
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div>
+          <Label htmlFor="job-team">The team's Jira project</Label>
+          <Select
+            id="job-team"
+            placeholder="Optional: grounds the questions"
+            value={team}
+            onChange={setTeam}
+            options={(projects.data ?? []).map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }))}
+          />
+        </div>
+        <div>
+          <Label htmlFor="job-space">Keep the job page in</Label>
+          <Select
+            id="job-space"
+            placeholder="Confluence space"
+            value={spaceId}
+            onChange={setSpace}
+            options={(spaces.data ?? []).map((s) => ({ label: s.name, value: s.id }))}
+          />
+        </div>
+      </div>
+      <details className="group rounded-2xl border border-line bg-white/60">
+        <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[13px] font-medium">
+          More details
+          <span className="font-normal text-subtle">Seniority, location, employment, salary (optional)</span>
+        </summary>
+        <div className="grid gap-4 border-t border-line px-4 py-4 sm:grid-cols-2">
+          {(
+            [
+              ["seniority", "Seniority", "Senior"],
+              ["location", "Work location", "Hybrid"],
+              ["employment", "Employment type", "Full time"],
+              ["salary", "Salary range", "€60k – €75k"],
+            ] as const
+          ).map(([k, label, ph]) => (
+            <div key={k}>
+              <Label htmlFor={`job-${k}`}>{label}</Label>
+              <Input
+                id={`job-${k}`}
+                value={details[k]}
+                placeholder={ph}
+                onChange={(e) => setDetails((d) => ({ ...d, [k]: e.target.value }))}
+              />
+            </div>
+          ))}
+        </div>
+      </details>
+      {(error || spaces.error) && <ErrorNotice error={error ?? spaces.error ?? ""} />}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <Muted className="text-subtle">
+          Ribby writes the job page in Confluence and drafts the rubric with Forge LLMs.
+        </Muted>
+        <Button
+          variant="primary"
+          disabled={!ready}
+          busy={busy}
+          onClick={() =>
+            run(async () => {
+              const res = await call<{ pageId: string }>("writeRole", {
+                title,
+                description,
+                requirements: reqs,
+                details,
+                spaceId,
+                teamProjectKey: team || undefined,
+              });
+              go(`/roles/${res.pageId}`);
+            })
+          }
+        >
+          {busy ? "Creating the role…" : "Create role"}
+        </Button>
+      </div>
+    </Panel>
+  );
+}
+
+function ExistingPage() {
   const { go } = useRoute();
   const [text, setText] = useState("");
   const [query, setQuery] = useState("");
@@ -933,12 +1176,7 @@ export function NewRole() {
   const { busy, error, run } = useAction();
   const [chosen, setChosen] = useState<string>();
   return (
-    <div className="mx-auto grid max-w-3xl gap-4">
-      <PageIntro
-        title="Add a role"
-        subtitle="Pick the job description in Confluence. Ribby reads it and drafts the rubric."
-        crumbs={[{ label: "Roles", to: "/roles" }, { label: "Add role" }]}
-      />
+    <>
       <Panel className="grid gap-4 p-5 sm:p-6">
         <div className="relative">
           <Icon
@@ -947,7 +1185,6 @@ export function NewRole() {
           />
           <Input
             aria-label="Search Confluence pages"
-            autoFocus
             placeholder="Search Confluence pages by title"
             value={text}
             onChange={(e) => setText(e.target.value)}
@@ -1003,7 +1240,7 @@ export function NewRole() {
         )}
         {error && <ErrorNotice error={error} />}
       </Panel>
-    </div>
+    </>
   );
 }
 

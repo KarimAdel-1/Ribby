@@ -297,6 +297,36 @@ export async function publishPage(input: {
   return { pageId: page.id, webui: page._links?.webui ?? "" };
 }
 
+/** Confluence spaces the person can see, for where a new job page goes. */
+export async function listSpaces() {
+  const res = await api
+    .asUser()
+    .requestConfluence(route`/wiki/api/v2/spaces?type=global&status=current&limit=100`);
+  const body = await ok<{ results: { id: string; key: string; name: string }[] }>(
+    res,
+    "Listing Confluence spaces",
+  );
+  return body.results
+    .map((s) => ({ id: s.id, key: s.key, name: s.name }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+/** A new page at the top of a space (the job description Ribby writes for a new role). */
+export async function createPage(input: { spaceId: string; title: string; storage: string }) {
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      spaceId: input.spaceId,
+      status: "current",
+      title: input.title,
+      body: { representation: "storage", value: input.storage },
+    }),
+  });
+  const page = await ok<{ id: string }>(res, "Writing the job page");
+  return { pageId: page.id };
+}
+
 /** A current page with this exact title anywhere in the space (Confluence titles are unique per space). */
 export async function pageTitled(spaceId: string, title: string) {
   const response = await api

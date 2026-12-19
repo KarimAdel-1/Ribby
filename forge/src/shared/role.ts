@@ -1,4 +1,5 @@
 import type { RoleView } from "./types";
+import { escapeXml } from "./text";
 
 /**
  * Reads a role page (Confluence text from `storageToText`) into requirements and a first rubric.
@@ -72,4 +73,41 @@ export function descriptorFor(name: string, description: string): string {
     plain(description).startsWith(plain(name)) ||
     plain(name).startsWith(plain(description));
   return legacy ? describeCompetency(description.trim() || name) : description;
+}
+
+/** A job written in Ribby. Ribby keeps it as a Confluence page, so the team can read and edit it. */
+export type JobDraft = {
+  title: string;
+  description: string;
+  requirements: { text: string; priority: "must" | "nice" }[];
+  details?: { seniority?: string; location?: string; employment?: string; salary?: string };
+};
+
+/** The job page's body (Confluence storage), under the headings `parseRequirements` reads. */
+export function jobPageStorage(job: JobDraft): string {
+  const d = job.details ?? {};
+  const facts = [
+    ["Seniority", d.seniority],
+    ["Work location", d.location],
+    ["Employment type", d.employment],
+    ["Salary range", d.salary],
+  ].filter(([, v]) => v?.trim()) as [string, string][];
+  const list = (items: string[]) =>
+    `<ul>${items.map((t) => `<li><p>${escapeXml(t.trim())}</p></li>`).join("")}</ul>`;
+  const must = job.requirements.filter((r) => r.priority === "must" && r.text.trim());
+  const nice = job.requirements.filter((r) => r.priority === "nice" && r.text.trim());
+  return [
+    facts.length
+      ? `<p>${facts.map(([k, v]) => `<strong>${k}:</strong> ${escapeXml(v.trim())}`).join(" · ")}</p>`
+      : "",
+    job.description.trim()
+      ? `<h2>About the role</h2>${job.description
+          .trim()
+          .split(/\n{2,}/)
+          .map((p) => `<p>${escapeXml(p.trim()).replace(/\n/g, "<br/>")}</p>`)
+          .join("")}`
+      : "",
+    must.length ? `<h2>Requirements</h2>${list(must.map((r) => r.text))}` : "",
+    nice.length ? `<h2>Nice to have</h2>${list(nice.map((r) => r.text))}` : "",
+  ].join("");
 }

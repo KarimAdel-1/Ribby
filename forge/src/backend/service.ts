@@ -3,6 +3,8 @@ import { cvToText } from "./cv-text";
 import {
   addComment,
   canReadTeamSource,
+  createPage,
+  listSpaces,
   collectTeamContext,
   createCandidateIssue,
   findPublishedPage,
@@ -33,6 +35,7 @@ import {
 } from "./store";
 import { NOT_DEMO_TEAM_WORK, demoCandidates } from "../shared/demo";
 import { markdownToStorage, reportTitle } from "../shared/text";
+import { jobPageStorage, type JobDraft } from "../shared/role";
 import {
   interviewRecordedComment,
   reportApprovedComment,
@@ -466,6 +469,37 @@ export async function setRoleTeamProject(pageId: string, projectKey: string | nu
     throw new Error("Choose a Jira project.");
   const saved = await saveRole({ ...role, teamProjectKey: projectKey ?? undefined });
   return refreshTeamContext(saved, wiki);
+}
+
+export { listSpaces };
+
+/**
+ * A new role written in Ribby (title, description, requirements): Ribby writes the job page in
+ * Confluence, then makes it a role, with the team's Jira project grounding the questions.
+ */
+export async function writeRole(input: JobDraft & { spaceId: string; teamProjectKey?: string }) {
+  const title = input.title.trim();
+  if (title.length < 2) throw new Error("Give the job a title.");
+  if (!input.requirements.some((r) => r.text.trim()))
+    throw new Error("Add at least one requirement.");
+  const spaces = await listSpaces();
+  const space = spaces.find((s) => s.id === input.spaceId);
+  if (!space) throw new Error("Choose a Confluence space for the job page.");
+  if (await pageTitled(space.id, title))
+    throw new Error(`"${title}" already has a page in ${space.name}. Pick it under Use an existing page.`);
+  const { pageId } = await createPage({
+    spaceId: space.id,
+    title,
+    storage: jobPageStorage(input),
+  });
+  const site = await siteUrl();
+  const res = await useAsRole({
+    pageId,
+    wiki: `${site}/wiki`,
+    spaceKey: space.key,
+    teamProjectKey: input.teamProjectKey || undefined,
+  });
+  return { pageId, requirementCount: res.requirementCount };
 }
 
 /** Send this role's candidates to their own Jira project, or back to the site's default (null). */

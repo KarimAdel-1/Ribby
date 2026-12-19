@@ -166,6 +166,14 @@ resolver.define(
   ),
 );
 resolver.define(
+  "spaces",
+  guard(async () => svc.listSpaces()),
+);
+resolver.define(
+  "writeRole",
+  guard(async (p: Parameters<typeof svc.writeRole>[0]) => svc.writeRole(p)),
+);
+resolver.define(
   "createRole",
   guard(async (p: { pageId: string; spaceKey?: string }) => svc.createRole(p.pageId, p.spaceKey)),
 );

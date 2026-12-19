@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { descriptorFor, describeCompetency, draftCompetencies } from "../src/shared/role";
+import { descriptorFor, describeCompetency, draftCompetencies, jobPageStorage, parseRequirements } from "../src/shared/role";
+import { storageToText } from "../src/shared/text";
 
 describe("rubric descriptors", () => {
   it("says what good looks like instead of repeating the requirement", () => {
@@ -40,5 +41,26 @@ describe("rubric descriptors", () => {
 
   it("never proposes rejecting or ranking", () => {
     expect(describeCompetency("Event-driven system design")).not.toMatch(/reject|hire|rank|below/i);
+  });
+});
+
+describe("a job written in Ribby", () => {
+  it("writes a page whose requirements read back the same", () => {
+    const storage = jobPageStorage({
+      title: "Senior Software Engineer",
+      description: "Join the payments team.\n\nYou'll own the API & its reliability.",
+      requirements: [
+        { text: "Go on Kubernetes", priority: "must" },
+        { text: "Postgres <schema> design", priority: "must" },
+        { text: "Kafka", priority: "nice" },
+      ],
+      details: { seniority: "Senior", location: "Hybrid" },
+    });
+    expect(storage).toContain("&lt;schema&gt;");
+    expect(parseRequirements(storageToText(storage))).toEqual([
+      { text: "Go on Kubernetes", priority: "must" },
+      { text: "Postgres <schema> design", priority: "must" },
+      { text: "Kafka", priority: "nice" },
+    ]);
   });
 });
