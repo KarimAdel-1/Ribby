@@ -458,6 +458,16 @@ export async function createRole(pageId: string, spaceKey?: string) {
   return (await useAsRole({ pageId, wiki: `${site}/wiki`, spaceKey: key })).role;
 }
 
+/** The team this role joins: its Jira project grounds the interview questions in the team's real work. */
+export async function setRoleTeamProject(pageId: string, projectKey: string | null, wiki: string) {
+  const role = await getRole(pageId);
+  if (!role) throw new Error("This page isn't a Ribby role yet.");
+  if (projectKey !== null && !/^[A-Z][A-Z0-9_]{1,19}$/.test(projectKey))
+    throw new Error("Choose a Jira project.");
+  const saved = await saveRole({ ...role, teamProjectKey: projectKey ?? undefined });
+  return refreshTeamContext(saved, wiki);
+}
+
 /** Send this role's candidates to their own Jira project, or back to the site's default (null). */
 export async function setRoleHiringProject(pageId: string, projectKey: string | null) {
   const role = await getRole(pageId);

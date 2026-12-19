@@ -309,6 +309,55 @@ function CandidatesProject(props: { pageId: string; current?: string; onSaved: (
   );
 }
 
+/** The team's Jira project: Ribby reads its recent work to ground the interview questions. */
+function TeamProject(props: {
+  pageId: string;
+  site: string;
+  current?: string;
+  onSaved: () => unknown;
+}) {
+  const projects = useCall<Project[]>("projects", {});
+  const [value, setValue] = useState(props.current ?? "");
+  const { busy, error, run } = useAction();
+  const changed = value !== (props.current ?? "");
+  return (
+    <div className="grid gap-2">
+      <Select
+        id="team-project"
+        placeholder="The team's Jira project"
+        value={value}
+        onChange={setValue}
+        options={(projects.data ?? []).map((p) => ({
+          label: `${p.name} (${p.key})`,
+          value: p.key,
+        }))}
+      />
+      {error && <ErrorNotice error={error} />}
+      {changed && (
+        <div>
+          <Button
+            small
+            variant="primary"
+            busy={busy}
+            onClick={() =>
+              run(async () => {
+                await call("setRoleTeamProject", {
+                  pageId: props.pageId,
+                  projectKey: value || null,
+                  wiki: `${props.site}/wiki`,
+                });
+                await props.onSaved();
+              })
+            }
+          >
+            {busy ? "Reading the team's work…" : "Save"}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /** Takes the role out of Ribby once it has no candidates. The Confluence page itself stays. */
 function RemoveRole({ pageId, candidates }: { pageId: string; candidates: number }) {
   const { go } = useRoute();
@@ -319,7 +368,7 @@ function RemoveRole({ pageId, candidates }: { pageId: string; candidates: number
       <PanelHeader title="Remove from Ribby" subtitle="The Confluence page stays" />
       {candidates > 0 ? (
         <p className="m-0 text-[12.5px] text-muted">
-          Delete or move this role's candidates in Jira first.
+          Remove this role's candidates first.
         </p>
       ) : (
         <>
@@ -405,10 +454,16 @@ export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
           </Panel>
           <Panel className="grid gap-3 p-5">
             <PanelHeader title="Team context" subtitle="Grounds the interview questions" />
+            <TeamProject
+              pageId={pageId}
+              site={site}
+              current={ref.teamProjectKey}
+              onSaved={reload}
+            />
             <p className="m-0 text-[12.5px] text-muted">
               {view.teamContext.count > 0
                 ? `${view.teamContext.count} recent work items, pages and people from ${[ref.teamProjectKey, ref.teamSpaceKey].filter(Boolean).join(" and ")}.`
-                : "Add the team's Jira project or Confluence space on the role page so questions reflect the team's real work."}
+                : "Choose the team's Jira project so questions reflect the team's real work."}
             </p>
             {team.error && <ErrorNotice error={team.error} />}
             <div>

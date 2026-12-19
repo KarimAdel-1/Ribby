@@ -204,6 +204,12 @@ resolver.define(
 );
 
 resolver.define(
+  "setRoleTeamProject",
+  guard(async (p: { pageId: string; projectKey: string | null; wiki: string }) =>
+    svc.setRoleTeamProject(p.pageId, p.projectKey, p.wiki),
+  ),
+);
+resolver.define(
   "removeRole",
   guard(async (p: { pageId: string }) => (await import("./backend/engine")).engine.removeRole(p.pageId)),
 );
