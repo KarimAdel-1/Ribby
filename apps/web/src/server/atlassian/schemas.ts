@@ -25,6 +25,25 @@ export const RoleSyncBody = z.object({
   actor: Actor,
 });
 
+/**
+ * The rubric the interviewer reviewed and published in Forge. Ribby keeps a copy for the live
+ * prompts, so the live interview runs on the same competencies as the scoring.
+ */
+export const RubricPublishBody = z
+  .object({
+    competencies: z
+      .array(
+        z.object({
+          name: z.string().trim().min(2).max(100),
+          weight: z.number().min(0).max(100),
+          description: z.string().trim().max(1_000).default(""),
+        }),
+      )
+      .max(20)
+      .optional(),
+  })
+  .optional();
+
 export const TeamContextBody = z.object({
   items: z
     .array(

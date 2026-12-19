@@ -160,5 +160,14 @@ export const ribby = {
     call<unknown>("POST", `/candidates/${enc(issueId)}/assessment/ratings/accept-all`, { opened }),
   approveReport: (issueId: string) =>
     call<unknown>("POST", `/candidates/${enc(issueId)}/report/approve`),
-  publishRubric: (pageId: string) => call<unknown>("POST", `/roles/${enc(pageId)}/rubric/publish`),
+  /** `competencies`: the rubric published in Forge, so Ribby's copy for the live prompts matches it. */
+  publishRubric: (
+    pageId: string,
+    competencies?: { name: string; weight: number; description: string }[],
+  ) =>
+    call<unknown>(
+      "POST",
+      `/roles/${enc(pageId)}/rubric/publish`,
+      competencies?.length ? { competencies } : undefined,
+    ),
 };

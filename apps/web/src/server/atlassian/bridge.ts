@@ -71,6 +71,7 @@ import {
   CreateCandidateInput,
   CreateRoleInput,
   ReplaceRequirementsInput,
+  SaveRubricInput,
   ScheduleInterview,
   UpdateCandidateInput,
   UpdateRoleInput,
@@ -105,7 +106,13 @@ import {
   requireVisibleRole,
   updateRoleDetails,
 } from "../services/roles";
-import { draftRubricWithAi, getRubric, publishRubricVersion } from "../services/rubrics";
+import {
+  createRubricVersion,
+  draftRubricWithAi,
+  getRubric,
+  publishRubricVersion,
+  saveRubricDraft,
+} from "../services/rubrics";
 import { getStorage } from "../storage";
 import { parseRequirements } from "./requirements";
 import {
@@ -1316,13 +1323,55 @@ export async function rubricCard(scope: Scope, role: Role, roleId: string) {
   };
 }
 
+export type PublishedCompetency = { name: string; weight: number; description: string };
+
+/** A competency from Forge as the rubric service stores it: every level described. */
+function toCompetencyInput(c: PublishedCompetency) {
+  const what = c.description || c.name;
+  return {
+    name: c.name,
+    description: c.description,
+    defaultWeight: Math.min(10, Math.max(1, Math.round(c.weight))),
+    anchors: {
+      below: `No example of ${c.name.toLowerCase()}.`,
+      partially_meets: "General statements, no specific example.",
+      meets: `A specific example: ${what}`.slice(0, 600),
+      exceeds: "More than one such example, plus the trade-offs or limits they weighed.",
+    },
+  };
+}
+
 /**
- * Publish the role's current draft with the web app's own service (same checks: the latest,
- * unlocked draft with at least one competency). Publishing again is a no-op.
+ * Publish the role's rubric with the web app's own service (same checks: the latest, unlocked
+ * draft with at least one competency). Publishing again is a no-op.
+ *
+ * With `competencies` (the rubric the interviewer published in Forge), a role without a
+ * published rubric gets those competencies first, so the live interview never waits on, or
+ * differs from, an AI draft made here.
  */
-export async function publishRubricForPage(scope: Scope, role: Role, pageId: string) {
+export async function publishRubricForPage(
+  scope: Scope,
+  role: Role,
+  pageId: string,
+  competencies?: PublishedCompetency[],
+) {
   const { row } = await requireRoleForPage(scope, role, pageId);
-  const [latest] = await listRubricVersions(scope, row.id);
+  let [latest] = await listRubricVersions(scope, row.id);
+  if (latest?.status !== "published" && competencies?.length) {
+    if (!latest || latest.lockedAt) {
+      await createRubricVersion(scope, role, row.id);
+      [latest] = await listRubricVersions(scope, row.id);
+    }
+    if (latest) {
+      await saveRubricDraft(
+        scope,
+        role,
+        row.id,
+        latest.id,
+        SaveRubricInput.parse({ competencies: competencies.map(toCompetencyInput) }),
+      );
+    }
+  }
   if (!latest) throw errors.conflict("This role has no rubric yet. Draft one first.");
   if (latest.status === "draft") await publishRubricVersion(scope, role, row.id, latest.id);
   return { rubric: await rubricCard(scope, role, row.id) };

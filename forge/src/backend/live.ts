@@ -1,5 +1,6 @@
 import { kvs } from "@forge/kvs";
 import { getCandidate, getCv, getRoleLink, getRolePage, siteUrl } from "./atlassian";
+import { engine } from "./engine";
 import { RibbyError, ribby } from "./ribby";
 import { submitTranscript } from "./service";
 import { getRole } from "./store";
@@ -69,7 +70,17 @@ export async function startLive(issueKey: string): Promise<{ desktopUrl: string 
     });
     // The service only schedules interviews for a published rubric. Its copy drives the live
     // prompts only; the rubric people review and publish, and the scoring, stay in Forge.
-    await ribby.publishRubric(link.pageId);
+    // Send the rubric published here, so Ribby's copy matches it and never waits on a draft.
+    const view = await engine.getRole(link.pageId).catch(() => undefined);
+    const published =
+      view?.rubric?.status === "published"
+        ? view.rubric.competencies.map((c) => ({
+            name: c.name.slice(0, 100),
+            weight: c.weight,
+            description: c.description.slice(0, 1_000),
+          }))
+        : undefined;
+    await ribby.publishRubric(link.pageId, published);
     const saved = (await kvs.get(key(c.id))) as Saved | undefined;
     // Reuse an interview that hasn't produced a transcript yet; after one did, start a new one.
     const reuse = saved && !saved.importedSessionId ? saved.interviewId : undefined;
