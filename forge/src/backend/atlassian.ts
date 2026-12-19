@@ -318,23 +318,36 @@ export async function listSpaces() {
 
 /** A page with this exact title in the space, if there is one (titles are unique per space). */
 export async function pageInSpace(spaceKey: string, title: string) {
-  const res = await api
-    .asUser()
-    .requestConfluence(route`/wiki/rest/api/content?spaceKey=${spaceKey}&title=${title}&type=page`);
-  const body = await ok<{ results: { id: string }[] }>(res, "Checking for a page with that title");
-  return body.results[0]?.id ?? null;
+  const cql = `type = page AND space = "${spaceKey.replace(/["\\]/g, "")}" AND title = "${title.replace(/["\\]/g, "")}"`;
+  const res = await api.asUser().requestConfluence(route`/wiki/rest/api/search?cql=${cql}&limit=1`);
+  const body = await ok<{ results: { content?: { id?: string } }[] }>(
+    res,
+    "Checking for a page with that title",
+  );
+  return body.results[0]?.content?.id ?? null;
+}
+
+/** The space's id (the page API wants it), read from any page in the space. */
+async function spaceIdOf(spaceKey: string): Promise<string> {
+  const cql = `type = page AND space = "${spaceKey.replace(/["\\]/g, "")}"`;
+  const res = await api.asUser().requestConfluence(route`/wiki/rest/api/search?cql=${cql}&limit=1`);
+  const body = await ok<{ results: { content?: { id?: string } }[] }>(res, "Finding the space");
+  const pageId = body.results[0]?.content?.id;
+  if (!pageId) throw new Error("Choose a space that already has a page in it.");
+  return (await getRolePage(pageId)).spaceId;
 }
 
 /** A new page at the top of a space (the job description Ribby writes for a new role). */
 export async function createPage(input: { spaceKey: string; title: string; storage: string }) {
-  const res = await api.asUser().requestConfluence(route`/wiki/rest/api/content`, {
+  const spaceId = await spaceIdOf(input.spaceKey);
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages`, {
     method: "POST",
     headers: { "content-type": "application/json" },
     body: JSON.stringify({
-      type: "page",
+      spaceId,
+      status: "current",
       title: input.title,
-      space: { key: input.spaceKey },
-      body: { storage: { value: input.storage, representation: "storage" } },
+      body: { representation: "storage", value: input.storage },
     }),
   });
   const page = await ok<{ id: string }>(res, "Writing the job page");
