@@ -45,6 +45,7 @@ export function CandidatePage({
   tab?: string;
   site: string;
 }) {
+  const { go } = useRoute();
   return (
     <div className="mx-auto grid max-w-[1180px] grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3 px-1">
@@ -66,7 +67,12 @@ export function CandidatePage({
         </nav>
         <Link href={`${site}/browse/${issueKey}`}>Open work item</Link>
       </div>
-      <IssuePanel key={`${issueKey}/${tab ?? ""}`} issueKey={issueKey} initialTab={tab} />
+      <IssuePanel
+        key={`${issueKey}/${tab ?? ""}`}
+        issueKey={issueKey}
+        initialTab={tab}
+        onRemoved={() => go("/candidates")}
+      />
     </div>
   );
 }

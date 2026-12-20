@@ -8,6 +8,10 @@ import {
   pageInSpace,
   collectTeamContext,
   createCandidateIssue,
+  deleteIssue,
+  listComments,
+  listTransitions,
+  transitionIssue,
   findPublishedPage,
   getCandidate,
   getCv,
@@ -39,6 +43,8 @@ import { markdownToStorage, reportTitle } from "../shared/text";
 import { jobPageStorage, type JobDraft } from "../shared/role";
 import {
   interviewRecordedComment,
+  noteComment,
+  stageMovedComment,
   reportApprovedComment,
   reportPublishedComment,
   type AdfDoc,
@@ -208,10 +214,12 @@ export async function panel(issueIdOrKey: string) {
     await syncCandidate(c.id);
     brief = await engine.brief(c.id);
   }
-  // Keep the score property in step so JQL ("issue.property[ribby-score].value > 70") works.
+  // Keep the score property in step so JQL ("ribbyScore >= 70") works. Only a confirmed score counts.
   await setScoreProperty(
     c.id,
-    brief.score ? { value: brief.score.value, coverage: brief.score.coverage } : null,
+    brief.score
+      ? { value: brief.score.draft ? null : brief.score.value, coverage: brief.score.coverage }
+      : null,
   ).catch(() => {});
   brief = { ...brief, plan: await visiblePlan(brief.plan, site, canReadTeamSource) };
   const demo = await getDemoCandidate(c.id);
@@ -367,6 +375,7 @@ export async function approveReport(issueIdOrKey: string) {
   const id = await issueId(issueIdOrKey);
   await engine.approveReport(id);
   const [result, report] = await Promise.all([engine.assessment(id), engine.report(id)]);
+  await syncScoreProperty(id);
   const assessed = result.ratings.filter((r) => r.assessed);
   await note(
     id,
@@ -377,6 +386,57 @@ export async function approveReport(issueIdOrKey: string) {
     }),
   );
   return result;
+}
+
+/** Mirrors the approved score onto the work item, so JQL can find it (ribbyScore >= 70). */
+async function syncScoreProperty(issueId: string) {
+  const brief = await engine.brief(issueId).catch(() => undefined);
+  const s = brief?.score;
+  await setScoreProperty(
+    issueId,
+    s ? { value: s.draft ? null : s.value, coverage: s.coverage } : null,
+  ).catch((e) => console.warn(`Saving the score on ${issueId} failed: ${e instanceof Error ? e.message : e}`));
+}
+
+// ── The candidate's page: stage, notes, activity, removal (Jira does the work behind the scenes) ──
+
+/** Where the candidate can move next (the work item's workflow), and where they are now. */
+export async function stages(issueIdOrKey: string) {
+  const c = await getCandidate(issueIdOrKey);
+  return { current: c.statusName, transitions: await listTransitions(c.id) };
+}
+
+export async function moveStage(issueIdOrKey: string, transitionId: string, noteText?: string) {
+  const c = await getCandidate(issueIdOrKey);
+  const t = (await listTransitions(c.id)).find((x) => x.id === transitionId);
+  if (!t) throw new Error("That stage isn't available for this candidate any more.");
+  await transitionIssue(c.id, t.id);
+  await engine.stage(c.id, t.to).catch(() => {});
+  await note(c.id, stageMovedComment({ to: t.to, note: noteText?.slice(0, 2000) }));
+  return { stage: t.to };
+}
+
+export async function activity(issueIdOrKey: string) {
+  return listComments(issueIdOrKey);
+}
+
+export async function addNote(issueIdOrKey: string, text: string) {
+  const body = text.trim();
+  if (!body) throw new Error("Write the note first.");
+  if (body.length > 5000) throw new Error("Keep the note under 5,000 characters.");
+  await addComment(issueIdOrKey, noteComment(body));
+  return listComments(issueIdOrKey);
+}
+
+/** Removes the candidate: their work item is deleted in Jira and Ribby forgets their data. */
+export async function removeCandidate(issueIdOrKey: string) {
+  const c = await getCandidate(issueIdOrKey);
+  await deleteIssue(c.id);
+  await engine.forgetCandidate(c.id);
+  const { kvs } = await import("@forge/kvs");
+  await kvs.delete(`live-interview:${c.id}`).catch(() => {});
+  await kvs.delete(`demo-candidate:${c.id}`).catch(() => {});
+  return { removed: true, issueKey: c.key };
 }
 
 export async function publishRubric(pageId: string) {

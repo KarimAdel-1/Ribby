@@ -607,7 +607,11 @@ function Prep({ brief, issueKey, reload }: { brief: Brief; issueKey: string; rel
       reload();
     });
   const working = isWorking(plan.status);
-  const gaps = cv.matches.filter((m) => m.level === "missing" || m.level === "unclear");
+  // Gaps: what the CV doesn't show (missing, unclear) first, then what it only partly covers.
+  const gaps = [
+    ...cv.matches.filter((m) => m.level === "missing" || m.level === "unclear"),
+    ...cv.matches.filter((m) => m.level === "partial"),
+  ];
   return (
     <>
       <Panel className="grid gap-4 p-5 sm:p-6">
@@ -749,22 +753,42 @@ function Prep({ brief, issueKey, reload }: { brief: Brief; issueKey: string; rel
               ))}
             </ul>
           ) : (
-            <Muted className="text-subtle">None yet.</Muted>
+            <Muted className="text-subtle">
+              {cv.status === "ready" ? "Nothing stands out." : "Appears once Ribby has read the CV."}
+            </Muted>
           )}
         </Panel>
         <Panel className="grid content-start gap-3 p-5 sm:p-6">
-          <PanelHeader title="Gaps" subtitle="Requirements the CV doesn't address" />
+          <PanelHeader title="Gaps" subtitle="Requirements the CV doesn't fully show" />
           {gaps.length ? (
-            <ul className="m-0 grid list-none gap-2 p-0 text-[12.5px]">
+            <ul className="m-0 grid list-none gap-2.5 p-0 text-[12.5px]">
               {gaps.map((g, i) => (
                 <li key={i} className="flex items-start gap-2">
-                  <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-warning" />
-                  {g.requirement}
+                  <span
+                    className={cx(
+                      "mt-1.5 size-1.5 shrink-0 rounded-full",
+                      g.level === "partial" ? "bg-warning" : "bg-danger",
+                    )}
+                  />
+                  <span className="grid gap-0.5">
+                    <span>{g.requirement}</span>
+                    <span className="text-subtle">
+                      {g.level === "partial"
+                        ? "Partly shown. Probe the depth."
+                        : g.level === "missing"
+                          ? "Not in the CV. Ask about it."
+                          : "The CV is unclear. Ask about it."}
+                    </span>
+                  </span>
                 </li>
               ))}
             </ul>
           ) : (
-            <Muted className="text-subtle">None yet.</Muted>
+            <Muted className="text-subtle">
+              {cv.status === "ready"
+                ? "The CV shows every requirement. Probe the claims above."
+                : "Appears once Ribby has read the CV."}
+            </Muted>
           )}
         </Panel>
       </div>
@@ -1577,10 +1601,13 @@ export function IssuePanel({
   issueKey,
   initialTab,
   openApp,
+  onRemoved,
 }: {
   issueKey: string;
   initialTab?: string;
   openApp?: (path: string) => void;
+  /** In the Ribby app: where to go once the candidate is removed. */
+  onRemoved?: () => void;
 }) {
   const { data, error, loading, reload } = useCall<PanelData>("panel", { issueKey });
   const working =
@@ -1603,7 +1630,15 @@ export function IssuePanel({
       />
     );
   if (openApp) return <Summary data={data} issueKey={issueKey} openApp={openApp} />;
-  return <Workspace data={data} issueKey={issueKey} reload={reload} initialTab={initialTab} />;
+  return (
+    <Workspace
+      data={data}
+      issueKey={issueKey}
+      reload={reload}
+      initialTab={initialTab}
+      onRemoved={onRemoved}
+    />
+  );
 }
 
 const SUMMARY: Record<Step, string> = {
@@ -1672,11 +1707,13 @@ function Workspace({
   issueKey,
   reload,
   initialTab,
+  onRemoved,
 }: {
   data: Extract<PanelData, { state: "ready" }>;
   issueKey: string;
   reload: () => void;
   initialTab?: string;
+  onRemoved?: () => void;
 }) {
   const { brief } = data;
   const [drafting, setDrafting] = useState(false);
@@ -1684,7 +1721,7 @@ function Workspace({
   // The panel opens on the tab for the current stage; after that it moves only when the person acts
   // (next-step button, submitting a transcript), never under someone who is reading.
   const [tab, setTab] = useState(() =>
-    initialTab && ["prepare", "interview", "review"].includes(initialTab)
+    initialTab && ["prepare", "interview", "review", "activity"].includes(initialTab)
       ? initialTab
       : tabOf(step),
   );
@@ -1729,7 +1766,7 @@ function Workspace({
             <dd className="m-0 mt-1 font-medium">{brief.role.title}</dd>
           </div>
           <div>
-            <dt className="text-[12px] text-subtle">Status</dt>
+            <dt className="text-[12px] text-subtle">Hiring stage</dt>
             <dd className="m-0 mt-1 font-medium">{brief.stage}</dd>
           </div>
           <div>
@@ -1741,6 +1778,9 @@ function Workspace({
             <dd className="m-0 mt-1 font-medium">{nextInterview(brief)}</dd>
           </div>
         </dl>
+        <div className="mt-4 flex flex-wrap gap-2">
+          <MoveStage issueKey={issueKey} onMoved={reload} />
+        </div>
         <div className="mt-6">
           <StageStepper step={step} onGo={go} />
         </div>
@@ -1791,12 +1831,211 @@ function Workspace({
               />
             ),
           },
+          {
+            id: "activity",
+            label: "Notes & activity",
+            content: <Activity issueKey={issueKey} onRemoved={onRemoved} />,
+          },
         ]}
       />
       <Footnote>
         Ribby drafts; people decide. It never rejects, shortlists or ranks anyone.
       </Footnote>
     </div>
+  );
+}
+
+// ── Stage, notes and activity: done in Ribby, kept on the Jira work item behind the scenes ──
+
+type Stages = { current: string; transitions: { id: string; name: string; to: string }[] };
+
+/** Move the candidate to another hiring stage. A person picks it; the note goes on the timeline. */
+function MoveStage({ issueKey, onMoved }: { issueKey: string; onMoved: () => void }) {
+  const [open, setOpen] = useState(false);
+  const stages = useCall<Stages>("stages", open ? { issueKey } : null);
+  const [to, setTo] = useState<string>();
+  const [text, setText] = useState("");
+  const move = useAction();
+  if (!open)
+    return (
+      <Button small onClick={() => setOpen(true)}>
+        Move stage
+      </Button>
+    );
+  const options = stages.data?.transitions.filter((t) => t.to !== stages.data?.current) ?? [];
+  return (
+    <div className="grid w-full gap-3 rounded-2xl border border-line/70 bg-white p-4">
+      <p className="m-0 text-[13px] font-medium">Move {stages.data ? `from ${stages.data.current}` : ""}</p>
+      {stages.loading && !stages.data && <Loading label="Reading the stages…" />}
+      {stages.error && <ErrorNotice error={stages.error} />}
+      {stages.data && options.length === 0 && (
+        <Muted>There's no other stage to move to from here.</Muted>
+      )}
+      {options.length > 0 && (
+        <div role="radiogroup" aria-label="Move to" className="flex flex-wrap gap-2">
+          {options.map((t) => (
+            <button
+              key={t.id}
+              type="button"
+              role="radio"
+              aria-checked={to === t.id}
+              onClick={() => setTo(t.id)}
+              className={cx(
+                "rounded-full border px-3.5 py-1.5 text-[12.5px]",
+                to === t.id
+                  ? "border-ink bg-ink text-white"
+                  : "border-line bg-white text-ink hover:bg-surface",
+              )}
+            >
+              {t.to}
+            </button>
+          ))}
+        </div>
+      )}
+      <div>
+        <Label htmlFor="stage-note">Note (optional)</Label>
+        <Input
+          id="stage-note"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Why the move, for the timeline"
+        />
+      </div>
+      {move.error && <ErrorNotice error={move.error} />}
+      <div className="flex gap-2">
+        <Button
+          small
+          variant="primary"
+          disabled={!to}
+          busy={move.busy}
+          onClick={() =>
+            move.run(async () => {
+              await call("moveStage", { issueKey, transitionId: to, note: text || undefined });
+              setOpen(false);
+              setTo(undefined);
+              setText("");
+              onMoved();
+            })
+          }
+        >
+          {move.busy ? "Moving…" : "Move"}
+        </Button>
+        <Button small variant="ghost" onClick={() => setOpen(false)}>
+          Cancel
+        </Button>
+      </div>
+    </div>
+  );
+}
+
+type ActivityItem = { id: string; created: string; author: string; text: string };
+
+const when = (iso: string) =>
+  new Date(iso).toLocaleString(undefined, {
+    day: "numeric",
+    month: "short",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+
+function Activity({ issueKey, onRemoved }: { issueKey: string; onRemoved?: () => void }) {
+  const feed = useCall<ActivityItem[]>("activity", { issueKey });
+  const [items, setItems] = useState<ActivityItem[]>();
+  const [text, setText] = useState("");
+  const save = useAction();
+  const list = items ?? feed.data ?? [];
+  return (
+    <>
+      <Panel className="grid gap-4 p-5 sm:p-6">
+        <PanelHeader title="Notes" subtitle="For the hiring team. Kept on the candidate's timeline" />
+        <TextArea
+          id="candidate-note"
+          className="min-h-24"
+          value={text}
+          onChange={(e) => setText(e.target.value)}
+          placeholder="Add a note about this candidate"
+        />
+        {save.error && <ErrorNotice error={save.error} />}
+        <div>
+          <Button
+            small
+            variant="primary"
+            disabled={!text.trim()}
+            busy={save.busy}
+            onClick={() =>
+              save.run(async () => {
+                setItems(await call<ActivityItem[]>("addNote", { issueKey, text }));
+                setText("");
+              })
+            }
+          >
+            {save.busy ? "Saving…" : "Add note"}
+          </Button>
+        </div>
+      </Panel>
+      <Panel className="grid gap-4 p-5 sm:p-6">
+        <PanelHeader title="Timeline" subtitle="Notes, stage moves and Ribby's history" />
+        {feed.loading && !feed.data ? (
+          <Loading label="Loading the timeline…" />
+        ) : feed.error ? (
+          <ErrorNotice error={feed.error} />
+        ) : list.length === 0 ? (
+          <Placeholder>Nothing yet.</Placeholder>
+        ) : (
+          <ol className="m-0 grid list-none gap-4 p-0">
+            {list.map((a) => (
+              <li key={a.id} className="grid gap-1 border-l-2 border-line/70 pl-4">
+                <span className="text-[12px] text-subtle">
+                  {a.author} · {when(a.created)}
+                </span>
+                <span className="text-[13px] whitespace-pre-line">{a.text}</span>
+              </li>
+            ))}
+          </ol>
+        )}
+      </Panel>
+      {onRemoved && <RemoveCandidate issueKey={issueKey} onRemoved={onRemoved} />}
+    </>
+  );
+}
+
+function RemoveCandidate({ issueKey, onRemoved }: { issueKey: string; onRemoved: () => void }) {
+  const [sure, setSure] = useState(false);
+  const remove = useAction();
+  return (
+    <Panel className="grid gap-3 p-5 sm:p-6">
+      <PanelHeader
+        title="Remove candidate"
+        subtitle="Deletes their CV analysis, plan, interviews, ratings and work item"
+      />
+      {remove.error && <ErrorNotice error={remove.error} />}
+      <div className="flex gap-2">
+        {sure ? (
+          <>
+            <Button
+              small
+              variant="primary"
+              busy={remove.busy}
+              onClick={() =>
+                remove.run(async () => {
+                  await call("removeCandidate", { issueKey });
+                  onRemoved();
+                })
+              }
+            >
+              {remove.busy ? "Removing…" : "Remove for good"}
+            </Button>
+            <Button small variant="ghost" onClick={() => setSure(false)}>
+              Keep them
+            </Button>
+          </>
+        ) : (
+          <Button small onClick={() => setSure(true)}>
+            Remove candidate
+          </Button>
+        )}
+      </div>
+    </Panel>
   );
 }
 

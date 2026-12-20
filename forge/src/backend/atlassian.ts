@@ -129,6 +129,60 @@ export async function addComment(issueIdOrKey: string, body: AdfDoc) {
   await ok(res, "Commenting on the work item");
 }
 
+/** Deletes the candidate's work item, as the person (Jira checks they may delete it). */
+export async function deleteIssue(issueIdOrKey: string) {
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueIdOrKey}`, {
+    method: "DELETE",
+  });
+  if (!res.ok && res.status !== 404)
+    throw new Error(
+      res.status === 403
+        ? "Jira doesn't let you delete this candidate's work item. Ask a Jira admin."
+        : `Removing the candidate failed (${res.status}): ${clip(await res.text(), 200)}`,
+    );
+}
+
+/** The stages the candidate can move to next: the work item's workflow transitions. */
+export async function listTransitions(issueIdOrKey: string) {
+  const res = await api
+    .asUser()
+    .requestJira(route`/rest/api/3/issue/${issueIdOrKey}/transitions`);
+  const body = await ok<{ transitions: { id: string; name: string; to: { name: string } }[] }>(
+    res,
+    "Reading the hiring stages",
+  );
+  return body.transitions.map((t) => ({ id: t.id, name: t.name, to: t.to.name }));
+}
+
+export async function transitionIssue(issueIdOrKey: string, transitionId: string) {
+  const res = await api
+    .asUser()
+    .requestJira(route`/rest/api/3/issue/${issueIdOrKey}/transitions`, {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ transition: { id: transitionId } }),
+    });
+  if (!res.ok) throw new Error(`Moving the candidate failed (${res.status}): ${clip(await res.text(), 200)}`);
+}
+
+/** The work item's comments, newest first: Ribby's history and the team's notes. */
+export async function listComments(issueIdOrKey: string) {
+  const res = await api
+    .asUser()
+    .requestJira(
+      route`/rest/api/3/issue/${issueIdOrKey}/comment?orderBy=-created&maxResults=50`,
+    );
+  const body = await ok<{
+    comments: { id: string; created: string; author?: { displayName?: string }; body: unknown }[];
+  }>(res, "Reading the activity");
+  return body.comments.map((c) => ({
+    id: c.id,
+    created: c.created,
+    author: c.author?.displayName ?? "Someone",
+    text: adfToText(c.body).trim(),
+  }));
+}
+
 export async function searchIssues(jql: string, fields: string[], max = 50, as: As = "user") {
   const res = await jira(as).requestJira(route`/rest/api/3/search/jql`, {
     method: "POST",

@@ -222,6 +222,28 @@ resolver.define(
   guard(async (p: { pageId: string }) => (await import("./backend/engine")).engine.removeRole(p.pageId)),
 );
 resolver.define(
+  "stages",
+  guard(async (p: { issueKey: string }) => svc.stages(p.issueKey)),
+);
+resolver.define(
+  "moveStage",
+  guard(async (p: { issueKey: string; transitionId: string; note?: string }) =>
+    svc.moveStage(p.issueKey, p.transitionId, p.note),
+  ),
+);
+resolver.define(
+  "activity",
+  guard(async (p: { issueKey: string }) => svc.activity(p.issueKey)),
+);
+resolver.define(
+  "addNote",
+  guard(async (p: { issueKey: string; text: string }) => svc.addNote(p.issueKey, p.text)),
+);
+resolver.define(
+  "removeCandidate",
+  guard(async (p: { issueKey: string }) => svc.removeCandidate(p.issueKey)),
+);
+resolver.define(
   "roleCard",
   guard(async (p: { pageId: string }) => svc.roleCard(p.pageId)),
 );

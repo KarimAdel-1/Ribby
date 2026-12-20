@@ -31,9 +31,9 @@ const doc = (...content: Inline[]): AdfDoc => ({
 export function interviewRecordedComment(): AdfDoc {
   return doc(
     strong("Interview recorded"),
-    plain(" · Ribby drafted the ratings from the transcript. They're waiting for review in the "),
+    plain(" · Ribby drafted the ratings from the transcript. They're waiting for review in "),
     strong("Ribby"),
-    plain(" panel on this work item."),
+    plain("."),
   );
 }
 
@@ -53,5 +53,25 @@ export function reportPublishedComment(input: { title: string; url: string }): A
     plain(" · "),
     link(input.title, input.url),
     plain(" in Confluence, under the role page."),
+  );
+}
+
+/** A note someone wrote on the candidate in Ribby. */
+export function noteComment(text: string): AdfDoc {
+  return {
+    version: 1,
+    type: "doc",
+    content: text
+      .split(/\n{2,}/)
+      .map((p) => p.trim())
+      .filter(Boolean)
+      .map((p) => ({ type: "paragraph" as const, content: [plain(p)] })),
+  };
+}
+
+export function stageMovedComment(input: { to: string; note?: string }): AdfDoc {
+  return doc(
+    strong(`Moved to ${input.to}`),
+    plain(input.note?.trim() ? ` · ${input.note.trim()}` : " · in Ribby."),
   );
 }

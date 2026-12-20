@@ -46,6 +46,19 @@ modules:
       icon: resource:static;ribby-mark.png
       layout: basic
 
+  # The confirmed score on each candidate's work item, searchable in JQL: ribbyScore >= 70.
+  jira:entityProperty:
+    - key: ribby-score-index
+      entityType: issue
+      propertyKey: ribby-score
+      values:
+        - path: value
+          type: number
+          searchAlias: ribbyScore
+        - path: coverage
+          type: number
+          searchAlias: ribbyCoverage
+
   jira:adminPage:
     - key: ribby-get-started
       resource: ui
