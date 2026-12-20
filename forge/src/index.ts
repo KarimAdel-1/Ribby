@@ -145,8 +145,14 @@ resolver.define(
 );
 resolver.define(
   "addCandidate",
-  guard(async (p: { name: string; email?: string; projectKey?: string; rolePageId?: string }) =>
-    svc.addCandidate(p),
+  guard(
+    async (p: {
+      name: string;
+      email?: string;
+      projectKey?: string;
+      rolePageId?: string;
+      requestId?: string;
+    }) => svc.addCandidate(p),
   ),
 );
 resolver.define(

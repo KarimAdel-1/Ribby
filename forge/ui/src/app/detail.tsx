@@ -110,6 +110,8 @@ export function AddCandidate() {
 
   const submit = () =>
     run(async () => {
+      // One id per click: if the add is sent again (a lost reply), Ribby returns the same work item.
+      const requestId = crypto.randomUUID();
       if (needsProject) {
         setStage("Saving the hiring project…");
         await call("saveSettings", { hiringProjectKey: projectKey });
@@ -120,6 +122,7 @@ export function AddCandidate() {
         email,
         projectKey: projectKey || undefined,
         rolePageId: pageId,
+        requestId,
       });
       if (file) {
         setStage("Attaching the CV…");

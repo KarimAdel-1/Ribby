@@ -1,3 +1,4 @@
+import { kvs } from "@forge/kvs";
 import { engine } from "./engine";
 import { cvToText } from "./cv-text";
 import {
@@ -518,8 +519,42 @@ export async function workspace() {
   };
 }
 
-/** Step 1 of "Add candidate": the Jira work item. The CV is attached by the browser, then linkRole. */
+/**
+ * Step 1 of "Add candidate": the Jira work item. The CV is attached by the browser, then linkRole.
+ * Safe to repeat: a request sent again with the same requestId (a lost or timed-out reply that is
+ * retried) gets the work item the first one created, instead of a second one.
+ */
 export async function addCandidate(input: {
+  name: string;
+  email?: string;
+  projectKey?: string;
+  rolePageId?: string;
+  requestId?: string;
+}) {
+  const id =
+    input.requestId && /^[A-Za-z0-9-]{8,64}$/.test(input.requestId) ? input.requestId : null;
+  if (!id) return createCandidate(input);
+  const k = `add-candidate:${id}`;
+  for (let wait = 0; ; wait++) {
+    const seen = (await kvs.get(k)) as { key?: string; id?: string; at: number } | undefined;
+    if (!seen) break;
+    if (seen.key && seen.id) return { id: seen.id, key: seen.key };
+    // The first request is still creating it: wait for its result rather than make another.
+    if (Date.now() - seen.at > 60_000 || wait >= 20) break;
+    await new Promise((r) => setTimeout(r, 1000));
+  }
+  await kvs.set(k, { at: Date.now() });
+  try {
+    const issue = await createCandidate(input);
+    await kvs.set(k, { at: Date.now(), key: issue.key, id: issue.id });
+    return issue;
+  } catch (e) {
+    await kvs.delete(k).catch(() => undefined);
+    throw e;
+  }
+}
+
+async function createCandidate(input: {
   name: string;
   email?: string;
   projectKey?: string;
