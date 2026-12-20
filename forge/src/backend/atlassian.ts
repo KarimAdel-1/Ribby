@@ -408,6 +408,45 @@ export async function createPage(input: { spaceKey: string; title: string; stora
   return { pageId: page.id };
 }
 
+/** The page's storage body and version, to edit it. */
+export async function getPageForEdit(pageId: string) {
+  const res = await api
+    .asUser()
+    .requestConfluence(route`/wiki/api/v2/pages/${pageId}?body-format=storage`);
+  const page = await ok<{
+    id: string;
+    title: string;
+    version?: { number?: number };
+    body?: { storage?: { value?: string } };
+  }>(res, "Reading the job page");
+  return {
+    title: page.title,
+    version: page.version?.number ?? 1,
+    storage: page.body?.storage?.value ?? "",
+  };
+}
+
+export async function updatePage(input: {
+  pageId: string;
+  title: string;
+  storage: string;
+  version: number;
+  message: string;
+}) {
+  const res = await api.asUser().requestConfluence(route`/wiki/api/v2/pages/${input.pageId}`, {
+    method: "PUT",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({
+      id: input.pageId,
+      status: "current",
+      title: input.title,
+      body: { representation: "storage", value: input.storage },
+      version: { number: input.version + 1, message: input.message },
+    }),
+  });
+  await ok(res, "Saving the job page");
+}
+
 /** A current page with this exact title anywhere in the space (Confluence titles are unique per space). */
 export async function pageTitled(spaceId: string, title: string) {
   const response = await api

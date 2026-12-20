@@ -64,3 +64,31 @@ describe("a job written in Ribby", () => {
     ]);
   });
 });
+
+describe("editing requirements on the job page", () => {
+  it("replaces only the requirement sections and keeps the rest of the page", async () => {
+    const { replaceRequirements } = await import("../src/shared/role");
+    const page =
+      "<h2>About the role</h2><p>Payments.</p><h2>Requirements</h2><ul><li><p>Go</p></li></ul>" +
+      "<h2>Nice to have</h2><ul><li><p>Kafka</p></li></ul><h2>Benefits</h2><p>Snacks</p>";
+    const next = replaceRequirements(page, [
+      { text: "Postgres at scale", priority: "must" },
+      { text: "Fintech & cards", priority: "nice" },
+    ]);
+    expect(next).toBe(
+      "<h2>About the role</h2><p>Payments.</p><h2>Requirements</h2><ul><li><p>Postgres at scale</p></li></ul>" +
+        "<h2>Nice to have</h2><ul><li><p>Fintech &amp; cards</p></li></ul><h2>Benefits</h2><p>Snacks</p>",
+    );
+    expect(parseRequirements(storageToText(next))).toEqual([
+      { text: "Postgres at scale", priority: "must" },
+      { text: "Fintech & cards", priority: "nice" },
+    ]);
+  });
+
+  it("adds the sections to a page that had none", async () => {
+    const { replaceRequirements } = await import("../src/shared/role");
+    expect(replaceRequirements("<p>Hi</p>", [{ text: "Go", priority: "must" }])).toBe(
+      "<p>Hi</p><h2>Requirements</h2><ul><li><p>Go</p></li></ul>",
+    );
+  });
+});

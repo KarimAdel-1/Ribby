@@ -411,6 +411,136 @@ function RemoveRole({ pageId, candidates }: { pageId: string; candidates: number
   );
 }
 
+type Req = { text: string; priority: "must" | "nice" };
+
+/** The job's requirements: edited here, saved to the Confluence job page behind the scenes. */
+function Requirements({
+  pageId,
+  site,
+  requirements,
+  onSaved,
+}: {
+  pageId: string;
+  site: string;
+  requirements: { text: string; priority: string }[];
+  onSaved: () => void;
+}) {
+  const [draft, setDraft] = useState<Req[]>();
+  const [text, setText] = useState("");
+  const save = useAction();
+  const editing = draft !== undefined;
+  const list: Req[] = draft ?? requirements.map((r) => ({ text: r.text, priority: r.priority === "nice" ? "nice" : "must" }));
+  const set = (i: number, r: Partial<Req>) =>
+    setDraft(list.map((x, j) => (j === i ? { ...x, ...r } : x)));
+  const add = () => {
+    if (text.trim().length < 3) return;
+    setDraft([...list, { text: text.trim(), priority: "must" }]);
+    setText("");
+  };
+  return (
+    <Panel className="grid gap-4 p-5 sm:p-6">
+      <PanelHeader
+        title="Requirements"
+        subtitle={editing ? "Saved to the job page in Confluence" : "What the role requires"}
+        action={
+          !editing ? (
+            <Button small onClick={() => setDraft(list)}>
+              Edit requirements
+            </Button>
+          ) : undefined
+        }
+      />
+      <ul className="m-0 grid list-none gap-2 p-0">
+        {list.map((r, i) => (
+          <li key={i} className="flex items-center gap-2 text-[13px]">
+            {editing ? (
+              <>
+                <Input
+                  aria-label={`Requirement ${i + 1}`}
+                  value={r.text}
+                  onChange={(e) => set(i, { text: e.target.value })}
+                  className="flex-1"
+                />
+                <Button
+                  small
+                  onClick={() => set(i, { priority: r.priority === "must" ? "nice" : "must" })}
+                  title="Switch must-have / nice-to-have"
+                >
+                  {r.priority === "must" ? "Must-have" : "Nice to have"}
+                </Button>
+                <Button
+                  small
+                  variant="ghost"
+                  aria-label={`Remove requirement ${i + 1}`}
+                  onClick={() => setDraft(list.filter((_, j) => j !== i))}
+                >
+                  <Icon name="close" className="h-3.5 w-3.5" />
+                </Button>
+              </>
+            ) : (
+              <>
+                <Pill tone={r.priority === "must" ? "blue" : "grey"}>
+                  {r.priority === "must" ? "Must" : "Nice"}
+                </Pill>
+                <span>{r.text}</span>
+              </>
+            )}
+          </li>
+        ))}
+      </ul>
+      {editing && (
+        <>
+          <div className="flex gap-2">
+            <Input
+              id="new-requirement"
+              value={text}
+              placeholder="Add a requirement and press Enter"
+              onChange={(e) => setText(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  add();
+                }
+              }}
+              className="flex-1"
+            />
+            <Button small onClick={add} disabled={text.trim().length < 3}>
+              Add
+            </Button>
+          </div>
+          <Muted className="text-subtle">
+            Saving updates the job page and redrafts the rubric for you to review and publish.
+          </Muted>
+          {save.error && <ErrorNotice error={save.error} />}
+          <div className="flex gap-2">
+            <Button
+              small
+              variant="primary"
+              busy={save.busy}
+              onClick={() =>
+                save.run(async () => {
+                  await call("editRequirements", {
+                    pageId,
+                    requirements: list,
+                    wiki: `${site}/wiki`,
+                  });
+                  setDraft(undefined);
+                  onSaved();
+                })
+              }
+            >
+              {save.busy ? "Saving to the job page…" : "Save requirements"}
+            </Button>
+            <Button small variant="ghost" onClick={() => setDraft(undefined)}>
+              Cancel
+            </Button>
+          </div>
+        </>
+      )}
+    </Panel>
+  );
+}
+
 type CardData =
   { linked: false } | { linked: true; ref: RoleRef; view: RoleView; pipeline: Pipeline };
 type Compared = { candidates: { id: string; key: string; name: string }[]; result: Comparison };
@@ -447,16 +577,8 @@ export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
       rail={
         <>
           <Panel className="grid gap-3 p-5">
-            <PanelHeader title="Job description" subtitle="In Confluence" />
+            <PanelHeader title="Job description" subtitle="Kept as a Confluence page" />
             <Link href={view.role.url}>Open job description</Link>
-            <ul className="m-0 grid list-none gap-1.5 p-0 text-[12.5px] text-muted">
-              {view.role.requirements.slice(0, 8).map((r, i) => (
-                <li key={i} className="flex gap-2">
-                  <span className="text-subtle">•</span>
-                  {r.text}
-                </li>
-              ))}
-            </ul>
           </Panel>
           <Panel className="grid gap-3 p-5">
             <PanelHeader title="Team context" subtitle="Grounds the interview questions" />
@@ -492,6 +614,12 @@ export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
         </>
       }
     >
+      <Requirements
+        pageId={pageId}
+        site={site}
+        requirements={view.role.requirements}
+        onSaved={() => void reload()}
+      />
       <Panel className="p-5 sm:p-6">
         <Rubric pageId={pageId} view={view} onChange={() => void reload()} />
       </Panel>

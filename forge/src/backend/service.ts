@@ -15,6 +15,8 @@ import {
   findPublishedPage,
   getCandidate,
   getCv,
+  getPageForEdit,
+  updatePage,
   getRoleLink,
   getRolePage,
   pageTitled,
@@ -40,7 +42,7 @@ import {
 } from "./store";
 import { NOT_DEMO_TEAM_WORK, demoCandidates } from "../shared/demo";
 import { markdownToStorage, reportTitle } from "../shared/text";
-import { jobPageStorage, type JobDraft } from "../shared/role";
+import { jobPageStorage, replaceRequirements, type JobDraft } from "../shared/role";
 import {
   interviewRecordedComment,
   noteComment,
@@ -583,6 +585,48 @@ export async function writeRole(input: JobDraft & { spaceKey: string; teamProjec
     teamProjectKey: input.teamProjectKey || undefined,
   });
   return { pageId, requirementCount: res.requirementCount };
+}
+
+/**
+ * The job's requirements, edited in Ribby. Ribby rewrites the requirement sections of the Confluence
+ * job page (the rest of the page is kept) and re-reads it; the rubric is redrafted for a person to publish.
+ */
+export async function editRequirements(
+  pageId: string,
+  requirements: JobDraft["requirements"],
+  wiki: string,
+) {
+  const role = await getRole(pageId);
+  if (!role) throw new Error("This page isn't a Ribby role yet.");
+  const reqs = requirements
+    .map((r) => ({ text: r.text.trim().slice(0, 500), priority: r.priority === "nice" ? "nice" as const : "must" as const }))
+    .filter((r) => r.text.length >= 3);
+  if (!reqs.some((r) => r.priority === "must")) throw new Error("Keep at least one must-have.");
+  if (reqs.length > 12) throw new Error("A job holds up to 12 requirements.");
+  const page = await getPageForEdit(pageId);
+  await updatePage({
+    pageId,
+    title: page.title,
+    storage: replaceRequirements(page.storage, reqs),
+    version: page.version,
+    message: "Requirements edited in Ribby",
+  });
+  await useAsRole({
+    pageId,
+    wiki,
+    spaceKey: role.spaceKey,
+    teamProjectKey: role.teamProjectKey,
+    teamSpaceKey: role.teamSpaceKey,
+    hiringProjectKey: role.hiringProjectKey,
+  });
+  return engine.getRole(pageId);
+}
+
+export async function saveRubric(
+  pageId: string,
+  competencies: { name: string; weight: number; description: string }[],
+) {
+  return engine.saveRubric(pageId, competencies);
 }
 
 /** Send this role's candidates to their own Jira project, or back to the site's default (null). */

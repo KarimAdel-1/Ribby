@@ -289,6 +289,23 @@ resolver.define(
   }),
 );
 resolver.define(
+  "editRequirements",
+  guard(
+    async (p: {
+      pageId: string;
+      requirements: { text: string; priority: "must" | "nice" }[];
+      wiki: string;
+    }) => svc.editRequirements(p.pageId, p.requirements, p.wiki),
+  ),
+);
+resolver.define(
+  "saveRubric",
+  guard(
+    async (p: { pageId: string; competencies: { name: string; weight: number; description: string }[] }) =>
+      svc.saveRubric(p.pageId, p.competencies),
+  ),
+);
+resolver.define(
   "roleCard",
   guard(async (p: { pageId: string }) => svc.roleCard(p.pageId)),
 );

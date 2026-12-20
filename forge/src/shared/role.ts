@@ -111,3 +111,42 @@ export function jobPageStorage(job: JobDraft): string {
     nice.length ? `<h2>Nice to have</h2>${list(nice.map((r) => r.text))}` : "",
   ].join("");
 }
+
+const reqList = (items: string[]) =>
+  `<ul>${items.map((t) => `<li><p>${escapeXml(t.trim())}</p></li>`).join("")}</ul>`;
+
+/** The Requirements and Nice to have sections, as Ribby writes them. */
+export function requirementSections(requirements: JobDraft["requirements"]): string {
+  const must = requirements.filter((r) => r.priority === "must" && r.text.trim());
+  const nice = requirements.filter((r) => r.priority === "nice" && r.text.trim());
+  return (
+    (must.length ? `<h2>Requirements</h2>${reqList(must.map((r) => r.text))}` : "") +
+    (nice.length ? `<h2>Nice to have</h2>${reqList(nice.map((r) => r.text))}` : "")
+  );
+}
+
+/**
+ * The page with its requirement sections replaced (the sections `parseRequirements` reads from),
+ * leaving everything else (about the role, benefits, the team's own text) as it was.
+ */
+export function replaceRequirements(storage: string, requirements: JobDraft["requirements"]) {
+  const heading = /<h([1-6])[^>]*>([\s\S]*?)<\/h\1>/gi;
+  const marks: { start: number; text: string }[] = [];
+  for (let m = heading.exec(storage); m; m = heading.exec(storage))
+    marks.push({ start: m.index, text: m[2]!.replace(/<[^>]+>/g, "").trim() });
+  const isReq = (t: string) => /requir|must|qualif|nice|prefer|bonus|desirable/i.test(t);
+  const keep: string[] = [];
+  let insertAt = -1;
+  let cursor = 0;
+  for (const [i, h] of marks.entries()) {
+    const end = marks[i + 1]?.start ?? storage.length;
+    if (!isReq(h.text)) continue;
+    keep.push(storage.slice(cursor, h.start));
+    if (insertAt < 0) insertAt = keep.join("").length;
+    cursor = end;
+  }
+  keep.push(storage.slice(cursor));
+  const rest = keep.join("");
+  const sections = requirementSections(requirements);
+  return insertAt < 0 ? rest + sections : rest.slice(0, insertAt) + sections + rest.slice(insertAt);
+}

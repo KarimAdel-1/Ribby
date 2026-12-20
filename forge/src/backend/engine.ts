@@ -7,7 +7,12 @@ import {
   LEVEL_POINTS,
   type RatingLevel,
 } from "../shared/scoring";
-import { descriptorFor, draftCompetencies, parseRequirements } from "../shared/role";
+import {
+  describeCompetency,
+  descriptorFor,
+  draftCompetencies,
+  parseRequirements,
+} from "../shared/role";
 import type {
   Assessment,
   BankQuestion,
@@ -243,6 +248,39 @@ export const engine = {
       );
     await d.exec("UPDATE roles SET team_context_at = ? WHERE page_id = ?", [now(), pageId]);
     return { stored: Math.min(items.length, 60) };
+  },
+
+  /** A person edits the rubric. It goes back to draft until they publish it again. */
+  async saveRubric(
+    pageId: string,
+    competencies: { name: string; weight: number; description: string }[],
+  ) {
+    await role(pageId);
+    const clean = competencies
+      .map((c) => ({
+        name: (c.name ?? "").trim().replace(/\s+/g, " ").slice(0, 255),
+        weight: Math.round(Number(c.weight)),
+        description: (c.description ?? "").trim().slice(0, 2000),
+      }))
+      .filter((c) => c.name);
+    if (!clean.length) throw new EngineError(400, "Keep at least one competency.");
+    if (clean.length > 10) throw new EngineError(400, "A rubric holds up to 10 competencies.");
+    if (clean.some((c) => !(c.weight >= 1 && c.weight <= 5)))
+      throw new EngineError(400, "Give each competency a weight from 1 to 5.");
+    if (new Set(clean.map((c) => c.name.toLowerCase())).size !== clean.length)
+      throw new EngineError(400, "Two competencies have the same name.");
+    const d = db();
+    await d.exec("DELETE FROM competencies WHERE role_page_id = ?", [pageId]);
+    for (const [pos, c] of clean.entries())
+      await d.exec(
+        "INSERT INTO competencies (id, role_page_id, pos, name, weight, description) VALUES (?, ?, ?, ?, ?, ?)",
+        [randomUUID(), pageId, pos, c.name, c.weight, c.description || describeCompetency(c.name)],
+      );
+    await d.exec("UPDATE roles SET rubric_status = 'draft', updated_at = ? WHERE page_id = ?", [
+      now(),
+      pageId,
+    ]);
+    return roleView(pageId);
   },
 
   async publishRubric(pageId: string) {
