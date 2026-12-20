@@ -14,7 +14,7 @@ import {
   Pill,
   Select,
 } from "../kit";
-import { SilkHalftone } from "../app/SilkHalftone";
+import { SilkThreads } from "../app/SilkThreads";
 import ribbyIcon from "../assets/ribby-icon.png";
 import { Icon, type IconName } from "../icons";
 import { call, useAction, useCall, usePoll } from "../lib/api";
@@ -293,7 +293,7 @@ export function AdminPage({ site }: { site: string }) {
       <header className="relative isolate grid gap-4 overflow-hidden rounded-[28px] border border-white p-6 text-ink sm:p-8">
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-white" />
-        <SilkHalftone focus={[1, 1]} reach={0.85} />
+        <SilkThreads focus={[1, 1]} reach={0.85} />
         <div className="glass-sheet absolute inset-0 rounded-[inherit]" />
       </div>
 

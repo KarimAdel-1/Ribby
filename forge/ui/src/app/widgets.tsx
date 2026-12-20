@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { cx } from "../kit";
-import { SilkHalftone } from "./SilkHalftone";
+import { SilkThreads } from "./SilkThreads";
 import { Icon, type IconName } from "../icons";
 import { A } from "./route";
 import { askRibby } from "./Shell";
@@ -93,7 +93,7 @@ export function AskCopilot({
 
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
         <div className="absolute inset-0 bg-white" />
-        <SilkHalftone />
+        <SilkThreads />
         <div className="glass-sheet absolute inset-0 rounded-[inherit]" />
       </div>
 
