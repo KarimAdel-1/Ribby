@@ -144,9 +144,7 @@ export async function deleteIssue(issueIdOrKey: string) {
 
 /** The stages the candidate can move to next: the work item's workflow transitions. */
 export async function listTransitions(issueIdOrKey: string) {
-  const res = await api
-    .asUser()
-    .requestJira(route`/rest/api/3/issue/${issueIdOrKey}/transitions`);
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueIdOrKey}/transitions`);
   const body = await ok<{ transitions: { id: string; name: string; to: { name: string } }[] }>(
     res,
     "Reading the hiring stages",
@@ -155,23 +153,20 @@ export async function listTransitions(issueIdOrKey: string) {
 }
 
 export async function transitionIssue(issueIdOrKey: string, transitionId: string) {
-  const res = await api
-    .asUser()
-    .requestJira(route`/rest/api/3/issue/${issueIdOrKey}/transitions`, {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ transition: { id: transitionId } }),
-    });
-  if (!res.ok) throw new Error(`Moving the candidate failed (${res.status}): ${clip(await res.text(), 200)}`);
+  const res = await api.asUser().requestJira(route`/rest/api/3/issue/${issueIdOrKey}/transitions`, {
+    method: "POST",
+    headers: { "content-type": "application/json" },
+    body: JSON.stringify({ transition: { id: transitionId } }),
+  });
+  if (!res.ok)
+    throw new Error(`Moving the candidate failed (${res.status}): ${clip(await res.text(), 200)}`);
 }
 
 /** The work item's comments, newest first: Ribby's history and the team's notes. */
 export async function listComments(issueIdOrKey: string) {
   const res = await api
     .asUser()
-    .requestJira(
-      route`/rest/api/3/issue/${issueIdOrKey}/comment?orderBy=-created&maxResults=50`,
-    );
+    .requestJira(route`/rest/api/3/issue/${issueIdOrKey}/comment?orderBy=-created&maxResults=50`);
   const body = await ok<{
     comments: { id: string; created: string; author?: { displayName?: string }; body: unknown }[];
   }>(res, "Reading the activity");

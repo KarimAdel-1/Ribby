@@ -151,7 +151,9 @@ export function QuestionForm({
         />
       </div>
       <div>
-        <Label htmlFor={`${idPrefix}-points`}>What a good answer includes (one per line, up to 4)</Label>
+        <Label htmlFor={`${idPrefix}-points`}>
+          What a good answer includes (one per line, up to 4)
+        </Label>
         <TextArea
           id={`${idPrefix}-points`}
           className="min-h-20"
@@ -201,7 +203,10 @@ export function QuestionForm({
   );
 }
 
-const ORIGIN: Record<string, string> = { team: "Added by the team", bank: "From the question bank" };
+const ORIGIN: Record<string, string> = {
+  team: "Added by the team",
+  bank: "From the question bank",
+};
 
 function Question({
   item,
@@ -334,7 +339,9 @@ function AddQuestion({ issueKey, reload }: { issueKey: string; reload: () => voi
           {bank.loading && !bank.data && <Loading label="Loading the question bank…" />}
           {bank.error && <ErrorNotice error={bank.error} />}
           {bank.data && bank.data.length === 0 && (
-            <Muted>The bank is empty. Add the questions your team asks often under Question bank.</Muted>
+            <Muted>
+              The bank is empty. Add the questions your team asks often under Question bank.
+            </Muted>
           )}
           {add.error && <ErrorNotice error={add.error} />}
           <ul className="m-0 grid list-none gap-2 p-0">
@@ -1001,7 +1008,9 @@ function Prep({ brief, issueKey, reload }: { brief: Brief; issueKey: string; rel
             </ul>
           ) : (
             <Muted className="text-subtle">
-              {cv.status === "ready" ? "Nothing stands out." : "Appears once Ribby has read the CV."}
+              {cv.status === "ready"
+                ? "Nothing stands out."
+                : "Appears once Ribby has read the CV."}
             </Muted>
           )}
         </Panel>
@@ -1058,9 +1067,7 @@ function Prep({ brief, issueKey, reload }: { brief: Brief; issueKey: string; rel
           <Placeholder>No questions yet.</Placeholder>
         ) : (
           <ul className="m-0 grid gap-3 p-0">
-            {featured && (
-              <Question item={featured} featured issueKey={issueKey} reload={reload} />
-            )}
+            {featured && <Question item={featured} featured issueKey={issueKey} reload={reload} />}
             {plan.items
               .filter((i) => i !== featured)
               .map((i) => (
@@ -2163,7 +2170,9 @@ function MoveStage({ issueKey, onMoved }: { issueKey: string; onMoved: () => voi
   const options = stages.data?.transitions.filter((t) => t.to !== stages.data?.current) ?? [];
   return (
     <div className="grid w-full gap-3 rounded-2xl border border-line/70 bg-white p-4">
-      <p className="m-0 text-[13px] font-medium">Move {stages.data ? `from ${stages.data.current}` : ""}</p>
+      <p className="m-0 text-[13px] font-medium">
+        Move {stages.data ? `from ${stages.data.current}` : ""}
+      </p>
       {stages.loading && !stages.data && <Loading label="Reading the stages…" />}
       {stages.error && <ErrorNotice error={stages.error} />}
       {stages.data && options.length === 0 && (
@@ -2245,7 +2254,10 @@ function Activity({ issueKey, onRemoved }: { issueKey: string; onRemoved?: () =>
   return (
     <>
       <Panel className="grid gap-4 p-5 sm:p-6">
-        <PanelHeader title="Notes" subtitle="For the hiring team. Kept on the candidate's timeline" />
+        <PanelHeader
+          title="Notes"
+          subtitle="For the hiring team. Kept on the candidate's timeline"
+        />
         <TextArea
           id="candidate-note"
           className="min-h-24"

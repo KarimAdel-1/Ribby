@@ -101,7 +101,9 @@ export async function startLive(issueKey: string): Promise<{ desktopUrl: string 
     const plan = (brief?.plan.items ?? []).slice(0, 20).map((i) => ({
       question: i.question.slice(0, 1000),
       why: i.reason ? i.reason.slice(0, 1000) : undefined,
-      keyPoints: i.keyPoints?.length ? i.keyPoints.map((k) => k.slice(0, 300)).slice(0, 4) : undefined,
+      keyPoints: i.keyPoints?.length
+        ? i.keyPoints.map((k) => k.slice(0, 300)).slice(0, 4)
+        : undefined,
       requirement: i.sources.find((s) => s.kind === "requirement")?.label.slice(0, 1000),
     }));
     const res = await ribby.startLive(c.id, reuse, plan);

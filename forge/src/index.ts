@@ -219,7 +219,9 @@ resolver.define(
 );
 resolver.define(
   "removeRole",
-  guard(async (p: { pageId: string }) => (await import("./backend/engine")).engine.removeRole(p.pageId)),
+  guard(async (p: { pageId: string }) =>
+    (await import("./backend/engine")).engine.removeRole(p.pageId),
+  ),
 );
 resolver.define(
   "stages",
@@ -272,13 +274,11 @@ resolver.define(
 );
 resolver.define(
   "saveBankQuestion",
-  guard(
-    async (p: { id?: string; question: string; keyPoints?: string[]; competency?: string }) => {
-      const { engine } = await import("./backend/engine");
-      await engine.saveBankQuestion(p);
-      return engine.listBank();
-    },
-  ),
+  guard(async (p: { id?: string; question: string; keyPoints?: string[]; competency?: string }) => {
+    const { engine } = await import("./backend/engine");
+    await engine.saveBankQuestion(p);
+    return engine.listBank();
+  }),
 );
 resolver.define(
   "deleteBankQuestion",
@@ -301,8 +301,10 @@ resolver.define(
 resolver.define(
   "saveRubric",
   guard(
-    async (p: { pageId: string; competencies: { name: string; weight: number; description: string }[] }) =>
-      svc.saveRubric(p.pageId, p.competencies),
+    async (p: {
+      pageId: string;
+      competencies: { name: string; weight: number; description: string }[];
+    }) => svc.saveRubric(p.pageId, p.competencies),
   ),
 );
 resolver.define(

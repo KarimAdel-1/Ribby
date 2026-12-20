@@ -250,7 +250,10 @@ describe("editing the plan and the question bank", () => {
     await expect(
       engine.addQuestion("1", { question: "walk me through a schema change you shipped." }),
     ).rejects.toThrow(/already in the plan/);
-    await engine.editQuestion("1", q.id!, { question: "How did you roll the change back?", keyPoints: ["Steps"] });
+    await engine.editQuestion("1", q.id!, {
+      question: "How did you roll the change back?",
+      keyPoints: ["Steps"],
+    });
     let plan = (await engine.brief("1")).plan;
     expect(plan.status).toBe("ready");
     expect(plan.items.map((i) => [i.question, i.keyPoints])).toEqual([
@@ -268,7 +271,11 @@ describe("editing the plan and the question bank", () => {
       keyPoints: ["Timeline", "What changed after"],
       competency: "Ownership",
     });
-    await engine.saveBankQuestion({ id, question: "Tell me about an incident you ran.", keyPoints: ["Timeline"] });
+    await engine.saveBankQuestion({
+      id,
+      question: "Tell me about an incident you ran.",
+      keyPoints: ["Timeline"],
+    });
     expect((await engine.listBank()).map((b) => b.question)).toEqual([
       "Tell me about an incident you ran.",
     ]);

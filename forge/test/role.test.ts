@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { descriptorFor, describeCompetency, draftCompetencies, jobPageStorage, parseRequirements } from "../src/shared/role";
+import {
+  descriptorFor,
+  describeCompetency,
+  draftCompetencies,
+  jobPageStorage,
+  parseRequirements,
+} from "../src/shared/role";
 import { storageToText } from "../src/shared/text";
 
 describe("rubric descriptors", () => {

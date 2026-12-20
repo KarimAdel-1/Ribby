@@ -352,7 +352,8 @@ export const engine = {
       "SELECT id FROM assessments WHERE issue_id = ?",
       [issueId],
     );
-    for (const a of assessments) await d.exec("DELETE FROM ratings WHERE assessment_id = ?", [a.id]);
+    for (const a of assessments)
+      await d.exec("DELETE FROM ratings WHERE assessment_id = ?", [a.id]);
     await d.exec("DELETE FROM assessments WHERE issue_id = ?", [issueId]);
     await d.exec("DELETE FROM interviews WHERE issue_id = ?", [issueId]);
     const res = await d.exec("DELETE FROM candidates WHERE issue_id = ?", [issueId]);
@@ -1000,7 +1001,12 @@ export const engine = {
 
   async addQuestion(
     issueId: string,
-    input: { question: string; keyPoints?: string[]; competency?: string; origin?: "team" | "bank" },
+    input: {
+      question: string;
+      keyPoints?: string[];
+      competency?: string;
+      origin?: "team" | "bank";
+    },
   ) {
     const c = await candidate(issueId);
     const question = cleanQuestion(input.question);
@@ -1018,7 +1024,11 @@ export const engine = {
       keyPoints: cleanPoints(input.keyPoints),
       origin: input.origin ?? "team",
     };
-    await writePlan(issueId, { ...plan, items: [...items, item] }, c.plan_status === "none" ? "ready" : undefined);
+    await writePlan(
+      issueId,
+      { ...plan, items: [...items, item] },
+      c.plan_status === "none" ? "ready" : undefined,
+    );
     return item;
   },
 

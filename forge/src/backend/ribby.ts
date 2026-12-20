@@ -132,11 +132,10 @@ export const ribby = {
     interviewId?: string,
     plan?: { question: string; why?: string; keyPoints?: string[]; requirement?: string }[],
   ) =>
-    call<{ interviewId: string; desktopUrl: string }>(
-      "POST",
-      `/candidates/${enc(issueId)}/live`,
-      { ...(interviewId ? { interviewId } : {}), ...(plan?.length ? { plan } : {}) },
-    ),
+    call<{ interviewId: string; desktopUrl: string }>("POST", `/candidates/${enc(issueId)}/live`, {
+      ...(interviewId ? { interviewId } : {}),
+      ...(plan?.length ? { plan } : {}),
+    }),
   liveTranscript: (issueId: string, interviewId: string) =>
     call<
       | { status: "none" | "live" | "failed" }

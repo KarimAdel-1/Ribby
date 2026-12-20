@@ -430,13 +430,12 @@ async function keyPointAnswers(planJson: string | null, spoken: string) {
         `You help a reviewer find where an interview touched points listed for each question. ${SPEAKER_RULES}\n` +
         `For every question and each of its points, copy ONE short passage VERBATIM from the Candidate's lines that is about that point, or "" if nothing is. ` +
         `Schema: {"questions":[{"q":0,"points":[{"p":0,"quote":"..."}]}]}`,
-      user:
-        `<topics>\n${items
-          .map(
-            (it, q) =>
-              `Q${q}. ${it.question}\n${(it.keyPoints ?? []).map((k, p) => `  P${p}. ${k}`).join("\n")}`,
-          )
-          .join("\n")}\n</topics>\n<transcript>\n${spoken}\n</transcript>`,
+      user: `<topics>\n${items
+        .map(
+          (it, q) =>
+            `Q${q}. ${it.question}\n${(it.keyPoints ?? []).map((k, p) => `  P${p}. ${k}`).join("\n")}`,
+        )
+        .join("\n")}\n</topics>\n<transcript>\n${spoken}\n</transcript>`,
     },
     (raw) => {
       const q = (raw as { questions?: unknown }).questions;

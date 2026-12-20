@@ -397,7 +397,9 @@ async function syncScoreProperty(issueId: string) {
   await setScoreProperty(
     issueId,
     s ? { value: s.draft ? null : s.value, coverage: s.coverage } : null,
-  ).catch((e) => console.warn(`Saving the score on ${issueId} failed: ${e instanceof Error ? e.message : e}`));
+  ).catch((e) =>
+    console.warn(`Saving the score on ${issueId} failed: ${e instanceof Error ? e.message : e}`),
+  );
 }
 
 // ── The candidate's page: stage, notes, activity, removal (Jira does the work behind the scenes) ──
@@ -571,7 +573,9 @@ export async function writeRole(input: JobDraft & { spaceKey: string; teamProjec
   const space = spaces.find((s) => s.key === input.spaceKey);
   if (!space) throw new Error("Choose a Confluence space for the job page.");
   if (await pageInSpace(space.key, title))
-    throw new Error(`"${title}" already has a page in ${space.name}. Pick it under Use an existing page.`);
+    throw new Error(
+      `"${title}" already has a page in ${space.name}. Pick it under Use an existing page.`,
+    );
   const { pageId } = await createPage({
     spaceKey: space.key,
     title,
@@ -599,7 +603,10 @@ export async function editRequirements(
   const role = await getRole(pageId);
   if (!role) throw new Error("This page isn't a Ribby role yet.");
   const reqs = requirements
-    .map((r) => ({ text: r.text.trim().slice(0, 500), priority: r.priority === "nice" ? "nice" as const : "must" as const }))
+    .map((r) => ({
+      text: r.text.trim().slice(0, 500),
+      priority: r.priority === "nice" ? ("nice" as const) : ("must" as const),
+    }))
     .filter((r) => r.text.length >= 3);
   if (!reqs.some((r) => r.priority === "must")) throw new Error("Keep at least one must-have.");
   if (reqs.length > 12) throw new Error("A job holds up to 12 requirements.");

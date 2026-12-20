@@ -373,9 +373,7 @@ function RemoveRole({ pageId, candidates }: { pageId: string; candidates: number
     <Panel className="grid gap-3 p-5">
       <PanelHeader title="Remove from Ribby" subtitle="The Confluence page stays" />
       {candidates > 0 ? (
-        <p className="m-0 text-[12.5px] text-muted">
-          Remove this role's candidates first.
-        </p>
+        <p className="m-0 text-[12.5px] text-muted">Remove this role's candidates first.</p>
       ) : (
         <>
           {remove.error && <ErrorNotice error={remove.error} />}
@@ -429,7 +427,9 @@ function Requirements({
   const [text, setText] = useState("");
   const save = useAction();
   const editing = draft !== undefined;
-  const list: Req[] = draft ?? requirements.map((r) => ({ text: r.text, priority: r.priority === "nice" ? "nice" : "must" }));
+  const list: Req[] =
+    draft ??
+    requirements.map((r) => ({ text: r.text, priority: r.priority === "nice" ? "nice" : "must" }));
   const set = (i: number, r: Partial<Req>) =>
     setDraft(list.map((x, j) => (j === i ? { ...x, ...r } : x)));
   const add = () => {

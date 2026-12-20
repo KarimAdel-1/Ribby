@@ -15,7 +15,10 @@ export function QuestionBank() {
   const [editing, setEditing] = useState<string>();
   const remove = useAction();
   const list = items ?? bank.data ?? [];
-  const save = async (v: { question: string; keyPoints: string[]; competency: string }, id?: string) => {
+  const save = async (
+    v: { question: string; keyPoints: string[]; competency: string },
+    id?: string,
+  ) => {
     setItems(await call<BankQuestion[]>("saveBankQuestion", { ...v, id }));
     setEditing(undefined);
   };
@@ -70,7 +73,9 @@ export function QuestionBank() {
                           disabled={remove.busy}
                           onClick={() =>
                             remove.run(async () =>
-                              setItems(await call<BankQuestion[]>("deleteBankQuestion", { id: q.id })),
+                              setItems(
+                                await call<BankQuestion[]>("deleteBankQuestion", { id: q.id }),
+                              ),
                             )
                           }
                         >

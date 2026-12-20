@@ -957,7 +957,9 @@ export function NewRole() {
             onClick={() => setMode(id)}
             className={cx(
               "cursor-pointer rounded-full border-0 px-4 py-2 text-[13px] font-medium transition-colors",
-              mode === id ? "bg-white text-ink shadow-sm" : "bg-transparent text-muted hover:text-ink",
+              mode === id
+                ? "bg-white text-ink shadow-sm"
+                : "bg-transparent text-muted hover:text-ink",
             )}
           >
             {label}
@@ -980,7 +982,12 @@ function WriteJob() {
   const [priority, setPriority] = useState<Req["priority"]>("must");
   const [team, setTeam] = useState("");
   const [space, setSpace] = useState("");
-  const [details, setDetails] = useState({ seniority: "", location: "", employment: "", salary: "" });
+  const [details, setDetails] = useState({
+    seniority: "",
+    location: "",
+    employment: "",
+    salary: "",
+  });
   const { busy, error, run } = useAction();
   const spaceKey = space || spaces.data?.[0]?.key || "";
   const add = () => {
@@ -1094,7 +1101,10 @@ function WriteJob() {
             placeholder="Optional: grounds the questions"
             value={team}
             onChange={setTeam}
-            options={(projects.data ?? []).map((p) => ({ label: `${p.name} (${p.key})`, value: p.key }))}
+            options={(projects.data ?? []).map((p) => ({
+              label: `${p.name} (${p.key})`,
+              value: p.key,
+            }))}
           />
         </div>
         <div>
@@ -1111,7 +1121,9 @@ function WriteJob() {
       <details className="group rounded-2xl border border-line bg-white/60">
         <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-[13px] font-medium">
           More details
-          <span className="font-normal text-subtle">Seniority, location, employment, salary (optional)</span>
+          <span className="font-normal text-subtle">
+            Seniority, location, employment, salary (optional)
+          </span>
         </summary>
         <div className="grid gap-4 border-t border-line px-4 py-4 sm:grid-cols-2">
           {(

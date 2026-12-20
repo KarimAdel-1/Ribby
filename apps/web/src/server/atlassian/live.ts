@@ -37,7 +37,11 @@ export type ForgePlanItem = {
   requirement?: string;
 };
 
-const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+const squash = (s: string) =>
+  s
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .trim();
 
 /**
  * The plan people prepared in Forge becomes the interview's plan here, so Ribby desktop's briefing
@@ -63,8 +67,7 @@ async function savePlanFromForge(
     planId,
     items.slice(0, 20).map((it) => {
       const req =
-        (it.requirement &&
-          requirements.find((r) => squash(r.text) === squash(it.requirement!))) ||
+        (it.requirement && requirements.find((r) => squash(r.text) === squash(it.requirement!))) ||
         fallback;
       const source = { kind: "requirement" as const, requirementId: req.id };
       return {
