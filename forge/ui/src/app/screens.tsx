@@ -66,8 +66,8 @@ function Score({ score }: { score: Row["score"] }) {
   return <Pill tone={scoreTone(score.value)}>{Math.round(score.value)}</Pill>;
 }
 
-/** The web dashboard's Pipeline colours, one per step (Prepare … Done). */
-const MIX_TONES = ["bg-[#ff8a7a]", "bg-[#7fd6a6]", "bg-[#f5d84a]", "bg-[#8fc2ff]", "bg-[#b9a3ff]"];
+/** The Pipeline colours, one per step (Prepare … Done): Ribby's blues, light to deep as a hire moves on. */
+const MIX_TONES = ["bg-[#cfe1fd]", "bg-[#8fb8f6]", "bg-[#4688ec]", "bg-[#1868db]", "bg-[#0b3a8c]"];
 
 function useWorkspace() {
   return useCall<WorkspaceData>("workspace", {});
@@ -1601,9 +1601,9 @@ const REPORT_STATE: Record<
   ReportState,
   { label: string; tone: "violet" | "grey" | "green"; bar: string }
 > = {
-  needs_review: { label: "Needs review", tone: "violet", bar: "bg-[#b9a3ff]" },
-  draft: { label: "Draft", tone: "grey", bar: "bg-[#f5d84a]" },
-  approved: { label: "Approved", tone: "green", bar: "bg-[#7fd6a6]" },
+  needs_review: { label: "Needs review", tone: "violet", bar: "bg-[#4688ec]" },
+  draft: { label: "Draft", tone: "grey", bar: "bg-[#cfe1fd]" },
+  approved: { label: "Approved", tone: "green", bar: "bg-[#0b3a8c]" },
 };
 const stateOf = (r: WorkspaceData["reports"][number]): ReportState =>
   r.status === "approved" ? "approved" : r.score?.draft ? "needs_review" : "draft";

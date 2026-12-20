@@ -620,7 +620,7 @@ export function CoveragePanel({
       </ul>
       {reminder ? (
         <p
-          className="mt-4 rounded-[14px] bg-[#fff3df] px-3 py-2 text-[12.5px] text-[#8a5300]"
+          className="mt-4 rounded-[14px] bg-[#eef4fd] px-3 py-2 text-[12.5px] text-[#0b3a8c]"
           role="status"
         >
           {reminder}

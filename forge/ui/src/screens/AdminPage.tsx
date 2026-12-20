@@ -14,7 +14,8 @@ import {
   Pill,
   Select,
 } from "../kit";
-import wordmark from "../assets/ribby-wordmark.png";
+import { SilkHalftone } from "../app/SilkHalftone";
+import ribbyIcon from "../assets/ribby-icon.png";
 import { Icon, type IconName } from "../icons";
 import { call, useAction, useCall, usePoll } from "../lib/api";
 import type { DemoProgress, RoleView, Settings } from "../../../src/shared/types";
@@ -289,13 +290,20 @@ export function AdminPage({ site }: { site: string }) {
 
   return (
     <div className="mx-auto grid max-w-[880px] gap-5 p-4 sm:p-6">
-      <header className="relative isolate grid gap-4 overflow-hidden rounded-[28px] border border-white/90 bg-white/60 p-6 backdrop-blur-xl sm:p-8">
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-          <div className="animate-aurora-drift absolute top-[30%] -left-[15%] h-[90%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgb(138_193_252/0.6),rgb(70_136_236/0.3)_55%,transparent)] blur-2xl" />
-          <div className="animate-aurora-drift-slow absolute -top-[30%] -right-[20%] h-[90%] w-[70%] rounded-full bg-[radial-gradient(closest-side,rgb(129_173_248/0.45),transparent)] blur-2xl" />
-        </div>
+      <header className="relative isolate grid gap-4 overflow-hidden rounded-[28px] border border-white p-6 text-ink sm:p-8">
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+        <div className="absolute inset-0 bg-white" />
+        <SilkHalftone focus={[1, 1]} reach={0.85} />
+        <div className="glass-sheet absolute inset-0 rounded-[inherit]" />
+      </div>
+
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <img src={wordmark} alt="Ribby" className="h-8 w-auto object-contain" />
+          <span className="flex items-center gap-2.5">
+            <span className="flex h-9 w-9 items-center justify-center rounded-full bg-white">
+              <img src={ribbyIcon} alt="" className="h-6 w-6 object-contain" />
+            </span>
+            <span className="text-[22px] font-semibold tracking-[-0.03em]">Ribby</span>
+          </span>
           <Pill tone="blue">Get started</Pill>
         </div>
         <h1 className="m-0 max-w-[720px] text-[28px] leading-[1.1] font-medium tracking-[-0.04em] sm:text-[36px]">
@@ -309,7 +317,7 @@ export function AdminPage({ site }: { site: string }) {
           {FACTS.map((f) => (
             <li
               key={f.text}
-              className="flex items-center gap-2 rounded-full border border-white/90 bg-white/80 px-3 py-1.5 text-[12.5px] text-ink"
+              className="glass-pill flex items-center gap-2 rounded-full px-3 py-1.5 text-[12.5px] text-ink"
             >
               <Icon name={f.icon} className="h-4 w-4 text-accent-strong" />
               {f.text}

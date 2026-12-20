@@ -92,12 +92,12 @@ export function Tag({ children, className }: { children: ReactNode; className?: 
 }
 
 const TONES = {
-  green: "bg-[#e7f6ee] text-[#11743d] [--dot:#22a35a]",
-  amber: "bg-[#fff3df] text-[#8a5300] [--dot:#e3a21a]",
+  green: "bg-[#dfe9fb] text-[#0b3a8c] [--dot:#0b3a8c]",
+  amber: "bg-[#eef4fd] text-[#1868db] [--dot:#4688ec]",
   red: "bg-[#fdecea] text-[#b42318] [--dot:#e2483d]",
-  violet: "bg-[#f0ebff] text-[#4c22c9] [--dot:#7b5cf0]",
+  violet: "bg-[#e3ebf8] text-[#0b3a8c] [--dot:#1868db]",
   blue: "bg-[#e9f0ff] text-[#1d4fb8] [--dot:#3b6fe0]",
-  pink: "bg-[#ffeaf6] text-[#a8236b] [--dot:#ff5fae]",
+  pink: "bg-[#eceef2] text-[#2a2f3a] [--dot:#676b74]",
   grey: "bg-[#f1f1ee] text-[#545862] [--dot:#9a9ca3]",
 } as const;
 export type Tone = keyof typeof TONES;
@@ -152,7 +152,8 @@ export function ReportPill({ status }: { status: "none" | "draft" | "approved" }
     </Pill>
   );
 }
-export const scoreTone = (v: number): Tone => (v >= 75 ? "green" : v >= 50 ? "amber" : "red");
+/** One colour for every score: Ribby shows a score, it never grades the person. */
+export const scoreTone = (_v: number): Tone => "blue";
 
 /** Small circular score (the web app's ScoreRing). `null` shows a dashed empty ring. */
 export function ScoreRing({
@@ -167,7 +168,7 @@ export function ScoreRing({
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
   const tone =
-    value === null ? "#c9c9c4" : value >= 75 ? "#22a35a" : value >= 50 ? "#e3a21a" : "#e2483d";
+    value === null ? "#c9c9c4" : "#1868db"; // one colour: Ribby shows a score, it never grades the person
   return (
     <span
       className="relative inline-flex shrink-0 items-center justify-center"
@@ -210,11 +211,11 @@ export function ScoreRing({
 
 /** The web app's Avatar (marketing/animated/kit.tsx): a warm gradient picked from the name. */
 const AVATAR_TONES = [
-  "from-[#ffd29a] to-[#ff9f7a] text-[#7a3412]",
-  "from-[#d9ccff] to-[#a98bff] text-[#3f2596]",
-  "from-[#bdf0d8] to-[#7fd6b0] text-[#145c3e]",
-  "from-[#ffd0ea] to-[#ff94c8] text-[#7d1550]",
-  "from-[#c9dcff] to-[#8fb2ff] text-[#1d3f8f]",
+  "from-[#e9f2fe] to-[#cfe1fd] text-[#0b3a8c]",
+  "from-[#cfe1fd] to-[#8fb8f6] text-[#09326c]",
+  "from-[#eceef2] to-[#d3d8e1] text-[#2a2f3a]",
+  "from-[#dbe7fb] to-[#a9c6ee] text-[#0b3a8c]",
+  "from-[#0b3a8c] to-[#1868db] text-white",
 ];
 
 export function Avatar({ name, size = 48 }: { name: string; size?: number }) {
@@ -565,3 +566,4 @@ export function Link({ href, children }: { href: string; children: ReactNode }) 
     </a>
   );
 }
+

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { cx } from "../kit";
+import { SilkHalftone } from "./SilkHalftone";
 import { Icon, type IconName } from "../icons";
 import { A } from "./route";
 import { askRibby } from "./Shell";
@@ -84,20 +85,21 @@ export function AskCopilot({
     <section
       aria-label="Ask Ribby"
       className={cx(
-        "relative isolate flex flex-col overflow-hidden rounded-[24px] border border-white/90 bg-white/60 p-5 backdrop-blur-xl",
+        "relative isolate flex flex-col overflow-hidden rounded-[24px] border border-white p-5 text-ink",
         compact ? "lg:min-h-[300px]" : "lg:min-h-[420px]",
         className,
       )}
     >
+
       <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        {/* Blue palette (as on the web landing page's dashboard preview). */}
-        <div className="animate-aurora-drift absolute top-[18%] -left-[20%] h-[78%] w-[110%] rounded-full bg-[radial-gradient(closest-side,rgb(138_193_252/0.75),rgb(70_136_236/0.42)_55%,transparent)] blur-2xl" />
-        <div className="animate-aurora-drift-slow absolute top-[2%] -right-[30%] h-[70%] w-[80%] rounded-full bg-[radial-gradient(closest-side,rgb(129_173_248/0.5),transparent)] blur-2xl" />
+        <div className="absolute inset-0 bg-white" />
+        <SilkHalftone />
+        <div className="glass-sheet absolute inset-0 rounded-[inherit]" />
       </div>
 
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <span className="bg-aurora flex h-10 w-10 items-center justify-center rounded-full text-white">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-accent text-white">
             <Icon name="spark" className="h-[18px] w-[18px]" />
           </span>
           <span className="text-[14px] font-medium">Ask Ribby</span>
@@ -105,7 +107,7 @@ export function AskCopilot({
         <button
           type="button"
           onClick={() => void askRibby()}
-          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 bg-white/80 text-ink hover:bg-white"
+          className="flex h-9 w-9 cursor-pointer items-center justify-center rounded-full border-0 glass-pill text-ink hover:bg-white"
         >
           <Icon name="arrowUpRight" className="h-4 w-4" />
           <span className="sr-only">Open Ask Ribby</span>
@@ -123,7 +125,7 @@ export function AskCopilot({
             key={c.label}
             type="button"
             onClick={() => void askRibby(c.prompt)}
-            className="flex cursor-pointer items-center gap-1.5 rounded-full border border-white bg-white/60 px-2.5 py-1.5 text-[11.5px] text-muted transition-colors hover:bg-white hover:text-ink"
+            className="flex cursor-pointer items-center gap-1.5 glass-pill rounded-full px-2.5 py-1.5 text-[11.5px] text-ink transition-colors hover:bg-white"
           >
             <Icon name={c.icon} className="h-3.5 w-3.5" />
             {c.label}
@@ -139,7 +141,7 @@ export function AskCopilot({
         }}
         className="mt-5 flex items-center gap-2"
       >
-        <label className="flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full bg-white/90 px-4">
+        <label className="glass-pill flex h-11 min-w-0 flex-1 items-center gap-2 rounded-full px-4 text-ink">
           <Icon name="plus" className="h-4 w-4 shrink-0 text-ink" />
           <span className="sr-only">Ask anything</span>
           <input
@@ -371,14 +373,14 @@ export function GaugeCard({
               <path
                 d={d}
                 fill="none"
-                stroke="#0d0d10"
+                stroke="#1868db"
                 strokeWidth="13"
                 strokeLinecap="round"
                 pathLength={1}
                 strokeDasharray={`${pct} 1`}
               />
             ) : (
-              <circle cx="16" cy="104" r="6.5" fill="#0d0d10" />
+              <circle cx="16" cy="104" r="6.5" fill="#1868db" />
             )}
           </svg>
           <div className="absolute inset-x-0 bottom-0 text-center">
