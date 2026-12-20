@@ -78,7 +78,7 @@ export function EndSync({
           <dd className="mt-1 font-medium">{summary ? mins(summary.durationMs) : "—"}</dd>
         </div>
         <div>
-          <dt className="text-[12px] text-subtle">Questions asked</dt>
+          <dt className="text-[12px] text-subtle">Suggestions used</dt>
           <dd className="mt-1 font-medium">{summary?.questionsAsked ?? 0}</dd>
         </div>
         <div>
