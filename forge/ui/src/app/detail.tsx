@@ -452,14 +452,19 @@ function Requirements({
       />
       <ul className="m-0 grid list-none gap-2 p-0">
         {list.map((r, i) => (
-          <li key={i} className="flex items-center gap-2 text-[13px]">
+          <li
+            key={i}
+            className={cx(
+              "items-center gap-2 text-[13px]",
+              editing ? "grid grid-cols-[minmax(0,1fr)_auto_auto]" : "flex",
+            )}
+          >
             {editing ? (
               <>
                 <Input
                   aria-label={`Requirement ${i + 1}`}
                   value={r.text}
                   onChange={(e) => set(i, { text: e.target.value })}
-                  className="flex-1"
                 />
                 <Button
                   small

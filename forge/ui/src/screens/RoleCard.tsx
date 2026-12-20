@@ -53,12 +53,11 @@ export function Rubric({
               setDraft(draft.map((x, j) => (j === i ? { ...x, ...v } : x)));
             return (
               <li key={i} className="grid gap-2 rounded-2xl border border-line/70 bg-white p-4">
-                <div className="flex gap-2">
+                <div className="grid grid-cols-[minmax(0,1fr)_84px_auto] items-center gap-2">
                   <Input
                     aria-label={`Competency ${i + 1}`}
                     value={c.name}
                     onChange={(e) => set({ name: e.target.value })}
-                    className="flex-1"
                   />
                   <Input
                     aria-label={`Weight of competency ${i + 1}`}
@@ -67,7 +66,6 @@ export function Rubric({
                     max={5}
                     value={c.weight}
                     onChange={(e) => set({ weight: Number(e.target.value) })}
-                    className="w-20"
                   />
                   <Button
                     small
