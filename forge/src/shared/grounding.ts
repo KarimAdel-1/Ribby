@@ -18,6 +18,12 @@ export function isGrounded(source: string, quote: string | undefined | null): bo
   return norm(source).includes(q);
 }
 
+/** A short fact (a skill, a company, a date) counts only if the CV itself contains it. */
+export function appearsIn(source: string, fact: string | undefined | null): boolean {
+  const f = norm(fact ?? "");
+  return f.length >= 2 && norm(source).includes(f);
+}
+
 /** Protected traits are never a basis for a question or a rating. */
 const PROTECTED =
   /\b(old are you|retire\w*|married|marital|spouse|husband|wife|pregnan\w*|family plans?|(have|any|plan\w*) (any )?(children|kids)|religio\w*|church|mosque|ethnic\w*|racial|nationality|citizen\w*|where are you from|accent|gender|sexual\w*|disabilit\w*|health condition|political\w*)\b/i;

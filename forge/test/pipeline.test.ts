@@ -119,6 +119,52 @@ describe("prepare", () => {
     expect(b.plan.items[1]!.sources.map((s) => s.kind)).toEqual(["requirement"]);
   });
 
+  it("reads the CV into a profile that holds only what the CV says", async () => {
+    await seed();
+    const profile = JSON.stringify({
+      headline: "Principal Kafka architect", // not in the CV
+      summary: "Backend engineer with database and event-streaming work.",
+      skills: ["PostgreSQL", "Kafka", "Rust", "PostgreSQL"], // Rust is invented, PostgreSQL repeated
+      experience: [
+        {
+          title: "Designed PostgreSQL tables",
+          company: "Acme Payments", // invented
+          points: [
+            "Partitioned Kafka order events by customer",
+            "Ran the company's whole data platform", // invented
+          ],
+        },
+        { title: "CTO", company: "Globex", points: [] }, // invented entirely
+      ],
+      education: [{ institution: "MIT", qualification: "PhD" }],
+    });
+    replies = [analysis, plan, profile];
+    await engine.prepare("1", await readable());
+    await drain();
+    const p = (await engine.brief("1")).cvAnalysis.profile!;
+    expect(p.headline).toBeUndefined();
+    expect(p.summary).toMatch(/event-streaming/);
+    expect(p.skills).toEqual(["PostgreSQL", "Kafka"]);
+    expect(p.experience).toEqual([
+      {
+        title: "Designed PostgreSQL tables",
+        company: "",
+        points: ["Partitioned Kafka order events by customer"],
+      },
+    ]);
+    expect(p.education).toEqual([]);
+  });
+
+  it("keeps the plan when the profile can't be read", async () => {
+    await seed();
+    replies = [analysis, plan]; // no reply left for the profile
+    await engine.prepare("1", await readable());
+    await drain();
+    const b = await engine.brief("1");
+    expect(b.plan.status).toBe("ready");
+    expect(b.cvAnalysis.profile).toBeUndefined();
+  });
+
   it("flags a plan when the team's work changed afterwards", async () => {
     await seed();
     replies = [analysis, plan];

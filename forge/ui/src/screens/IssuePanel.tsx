@@ -1087,6 +1087,100 @@ function Prep({ brief, issueKey, reload }: { brief: Brief; issueKey: string; rel
   );
 }
 
+// ── Profile: the CV read into facts, each one in the CV itself ─────────────────────────────────
+
+function Profile({ brief }: { brief: Brief }) {
+  const { cvAnalysis: cv, plan } = brief;
+  const p = cv.profile;
+  if (!p)
+    return (
+      <Panel className="grid gap-4 p-5 sm:p-6">
+        <PanelHeader title="Profile" subtitle="Read from the CV" />
+        {isWorking(plan.status) ? (
+          <Loading label="Ribby is reading the CV…" />
+        ) : (
+          <Placeholder>
+            Not read yet. When Ribby prepares the interview it reads the CV into a profile: role,
+            skills, experience and education, each taken from the CV itself.
+          </Placeholder>
+        )}
+      </Panel>
+    );
+  return (
+    <>
+      <Panel className="grid gap-4 p-5 sm:p-6">
+        <PanelHeader title="Profile" subtitle="Read from the CV · every fact is in the CV" />
+        {p.headline && <p className="m-0 text-[16px] font-medium">{p.headline}</p>}
+        {p.summary && (
+          <div className="grid gap-1 rounded-2xl bg-ink/[0.03] px-4 py-3 text-[13px]">
+            <span className="text-[12px] text-subtle">Ribby's summary</span>
+            <span>{p.summary}</span>
+          </div>
+        )}
+        {p.skills.length > 0 && (
+          <div className="grid gap-2">
+            <span className="text-[12px] text-subtle">Skills</span>
+            <div className="flex flex-wrap gap-1.5">
+              {p.skills.map((s) => (
+                <Pill key={s} dot={false}>
+                  {s}
+                </Pill>
+              ))}
+            </div>
+          </div>
+        )}
+      </Panel>
+      <div className="grid gap-4 sm:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
+        <Panel className="grid content-start gap-3 p-5 sm:p-6">
+          <PanelHeader title="Experience" subtitle="As the CV lists it" />
+          {p.experience.length ? (
+            <ol className="m-0 grid list-none gap-4 p-0">
+              {p.experience.map((e, i) => (
+                <li key={i} className="grid gap-1 border-l-2 border-line pl-4">
+                  <span className="flex flex-wrap items-baseline justify-between gap-x-3">
+                    <span className="text-[13.5px] font-medium">
+                      {[e.title, e.company].filter(Boolean).join(" · ")}
+                    </span>
+                    {e.dates && <span className="text-[12px] text-subtle">{e.dates}</span>}
+                  </span>
+                  {e.points.length > 0 && (
+                    <ul className="m-0 grid gap-1 pl-4 text-[12.5px] text-muted">
+                      {e.points.map((pt, j) => (
+                        <li key={j}>{pt}</li>
+                      ))}
+                    </ul>
+                  )}
+                </li>
+              ))}
+            </ol>
+          ) : (
+            <Muted className="text-subtle">The CV lists no roles Ribby could confirm.</Muted>
+          )}
+        </Panel>
+        <Panel className="grid content-start gap-3 p-5 sm:p-6">
+          <PanelHeader title="Education" subtitle="As the CV lists it" />
+          {p.education.length ? (
+            <ul className="m-0 grid list-none gap-3 p-0 text-[12.5px]">
+              {p.education.map((e, i) => (
+                <li key={i} className="grid gap-0.5">
+                  <span className="font-medium">{e.institution}</span>
+                  {(e.qualification || e.dates) && (
+                    <span className="text-subtle">
+                      {[e.qualification, e.dates].filter(Boolean).join(" · ")}
+                    </span>
+                  )}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <Muted className="text-subtle">None listed in the CV.</Muted>
+          )}
+        </Panel>
+      </div>
+    </>
+  );
+}
+
 function Transcript({
   issueKey,
   candidateName,
@@ -2026,7 +2120,7 @@ function Workspace({
   // The panel opens on the tab for the current stage; after that it moves only when the person acts
   // (next-step button, submitting a transcript), never under someone who is reading.
   const [tab, setTab] = useState(() =>
-    initialTab && ["prepare", "interview", "review", "activity"].includes(initialTab)
+    initialTab && ["profile", "prepare", "interview", "review", "activity"].includes(initialTab)
       ? initialTab
       : tabOf(step),
   );
@@ -2105,6 +2199,11 @@ function Workspace({
         value={tab}
         onChange={go}
         tabs={[
+          {
+            id: "profile",
+            label: "Profile",
+            content: <Profile brief={brief} />,
+          },
           {
             id: "prepare",
             label: <>Prepare{mark(0)}</>,

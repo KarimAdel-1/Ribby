@@ -607,6 +607,7 @@ export const engine = {
         status: analysisStatus(c),
         matches: analysis.matches ?? [],
         claimsToVerify: analysis.claimsToVerify ?? [],
+        ...(analysis.profile ? { profile: analysis.profile } : {}),
       },
       plan: {
         ...plan,
@@ -940,7 +941,7 @@ export const engine = {
   },
   async saveCvAnalysis(
     issueId: string,
-    analysis: Pick<Brief["cvAnalysis"], "matches" | "claimsToVerify">,
+    analysis: Pick<Brief["cvAnalysis"], "matches" | "claimsToVerify" | "profile">,
   ) {
     await db().exec("UPDATE candidates SET cv_analysis = ?, updated_at = ? WHERE issue_id = ?", [
       JSON.stringify(analysis),

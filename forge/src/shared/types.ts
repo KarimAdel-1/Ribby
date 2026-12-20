@@ -10,6 +10,14 @@ export type Source = {
   viaTeamworkGraph?: boolean;
 };
 
+export type CvProfile = {
+  headline?: string;
+  summary?: string;
+  skills: string[];
+  experience: { title: string; company: string; dates?: string; points: string[] }[];
+  education: { institution: string; qualification?: string; dates?: string }[];
+};
+
 export type Brief = {
   candidate: { name: string; headline: string; issueKey: string };
   role: { title: string; pageId: string; url: string };
@@ -22,6 +30,8 @@ export type Brief = {
       evidence: string;
     }[];
     claimsToVerify: { claim: string; why: string }[];
+    /** The CV read into a profile. Every fact is in the CV; the summary is Ribby's own words. */
+    profile?: CvProfile;
   };
   plan: {
     status: Status;
