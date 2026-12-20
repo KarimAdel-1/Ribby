@@ -47,8 +47,14 @@ const dev = !app.isPackaged;
 // local environment variable can't send a packaged app's sign-in or token elsewhere.
 const API_URL = (dev && process.env.RIBBY_API_URL) || __RIBBY_API_URL__;
 const REALTIME_URL = (dev && process.env.RIBBY_REALTIME_URL) || __RIBBY_REALTIME_URL__;
-// Tests point the app at a throwaway profile; packaged builds always use the real one.
-if (dev && process.env.RIBBY_USER_DATA) app.setPath("userData", process.env.RIBBY_USER_DATA);
+// Tests point the app at a throwaway profile; packaged builds always use the real one. The ribby://
+// command registered below carries it too, so a link Windows opens reaches the same running app.
+const USER_DATA_FLAG = "--ribby-user-data=";
+const devUserData = dev
+  ? process.env.RIBBY_USER_DATA ||
+    process.argv.find((a) => a.startsWith(USER_DATA_FLAG))?.slice(USER_DATA_FLAG.length)
+  : undefined;
+if (devUserData) app.setPath("userData", devUserData);
 // Tests only: Chromium's synthetic microphone (a tone) instead of a real device.
 if (dev && process.env.RIBBY_FAKE_MEDIA === "1") {
   app.commandLine.appendSwitch("use-fake-device-for-media-stream");
@@ -94,7 +100,10 @@ if (!app.requestSingleInstanceLock()) app.quit();
 // app.getAppPath(), not argv[1]: launched with a flag first (`electron --inspect=0 .`, as test
 // runners do), argv[1] is the flag, and ribby:// links would open a bare Electron instead.
 if (process.defaultApp)
-  app.setAsDefaultProtocolClient("ribby", process.execPath, [app.getAppPath()]);
+  app.setAsDefaultProtocolClient("ribby", process.execPath, [
+    app.getAppPath(),
+    ...(devUserData ? [`${USER_DATA_FLAG}${devUserData}`] : []),
+  ]);
 else app.setAsDefaultProtocolClient("ribby");
 
 let win: BrowserWindow | null = null;
