@@ -375,9 +375,9 @@ export function AdminPage({ site }: { site: string }) {
       <Step n={3} title="Make a role" state={connected && watching ? "next" : "todo"}>
         <ol className="m-0 grid gap-2 p-0 text-[13px] text-muted">
           {[
-            "Open a job description page in Confluence.",
-            "Choose ••• → Use as Ribby role. Ribby drafts the rubric; you publish it.",
-            "Open a candidate's work item and pick the role in its Ribby panel.",
+            "Open Ribby (Apps → Ribby) and go to Roles → New role.",
+            "Write the job and its requirements. Ribby keeps it as a Confluence page and drafts the rubric; you publish it.",
+            "Add candidates with their CV. Ribby reads each CV and prepares the interview.",
           ].map((line, i) => (
             <li key={line} className="flex items-start gap-2.5 rounded-2xl bg-canvas px-3.5 py-2.5">
               <span className="mt-px text-[12px] font-medium text-subtle tabular-nums">
