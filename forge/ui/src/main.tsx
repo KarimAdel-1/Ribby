@@ -57,7 +57,7 @@ function App() {
       );
     }
     case "jira:adminPage":
-      return <AdminPage site={site} />;
+      return <AdminPage site={site} localId={ctx.localId} />;
     case "macro":
       return ext.content?.id ? (
         <div className="p-1">

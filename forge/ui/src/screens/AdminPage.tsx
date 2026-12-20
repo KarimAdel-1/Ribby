@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { router } from "@forge/bridge";
+import { appUrl } from "../app/route";
 import {
   Button,
   ErrorNotice,
@@ -248,7 +250,7 @@ function Step({
       <span
         className={
           state === "done"
-            ? "grid size-9 place-items-center rounded-full bg-[#e7f6ee] text-[#11743d]"
+            ? "grid size-9 place-items-center rounded-full bg-[#dfe9fb] text-[#0b3a8c]"
             : "grid size-9 place-items-center rounded-full bg-ink text-[13px] font-medium text-white"
         }
       >
@@ -272,7 +274,7 @@ const FACTS: { icon: IconName; text: string }[] = [
 ];
 
 /** Get started: connect Ribby (nothing to sign up for) and choose the hiring project. */
-export function AdminPage({ site }: { site: string }) {
+export function AdminPage({ site, localId }: { site: string; localId?: string }) {
   const settings = useCall<Settings>("settings", {});
   const projects = useCall<Project[]>("projects", {});
   const [project, setProject] = useState("");
@@ -383,7 +385,7 @@ export function AdminPage({ site }: { site: string }) {
       <Step n={3} title="Make a role" state={connected && watching ? "next" : "todo"}>
         <ol className="m-0 grid gap-2 p-0 text-[13px] text-muted">
           {[
-            "Open Ribby (Apps → Ribby) and go to Roles → New role.",
+            "Open Ribby: it starts on a new role. Later, find it under Apps → Ribby.",
             "Write the job and its requirements. Ribby keeps it as a Confluence page and drafts the rubric; you publish it.",
             "Add candidates with their CV. Ribby reads each CV and prepares the interview.",
           ].map((line, i) => (
@@ -395,6 +397,18 @@ export function AdminPage({ site }: { site: string }) {
             </li>
           ))}
         </ol>
+        <div className="mt-3">
+          <Button
+            variant="primary"
+            disabled={!connected || !watching}
+            onClick={() => {
+              const url = appUrl(site, localId, "/roles/new");
+              void router.navigate(url).catch(() => router.open(url));
+            }}
+          >
+            Open Ribby
+          </Button>
+        </div>
       </Step>
 
       {connected && site && <DemoSetup site={site} projects={projects.data ?? []} />}
