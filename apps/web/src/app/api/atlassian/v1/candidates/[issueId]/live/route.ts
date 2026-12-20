@@ -6,7 +6,21 @@ import { withAtlassian } from "@/server/atlassian/with-atlassian";
 
 export const dynamic = "force-dynamic";
 
-const StartBody = z.object({ interviewId: z.uuid().optional() });
+const StartBody = z.object({
+  interviewId: z.uuid().optional(),
+  /** The plan prepared in Forge, shown in Ribby desktop's briefing. */
+  plan: z
+    .array(
+      z.object({
+        question: z.string().min(1).max(1000),
+        why: z.string().max(1000).optional(),
+        keyPoints: z.array(z.string().max(300)).max(4).optional(),
+        requirement: z.string().max(1000).optional(),
+      }),
+    )
+    .max(20)
+    .optional(),
+});
 
 /** Start a live interview in Ribby desktop: `{ interviewId, desktopUrl }` (signs the app in). */
 export const POST = withAtlassian({
@@ -19,6 +33,7 @@ export const POST = withAtlassian({
         issueId: params.issueId,
         actorUserId: user.id,
         interviewId: body.interviewId,
+        plan: body.plan,
       }),
     ),
 });

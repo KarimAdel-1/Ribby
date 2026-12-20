@@ -127,11 +127,15 @@ export const ribby = {
       input,
     ),
   /** Live interview in Ribby desktop: the link signs the app in as the person who clicked. */
-  startLive: (issueId: string, interviewId?: string) =>
+  startLive: (
+    issueId: string,
+    interviewId?: string,
+    plan?: { question: string; why?: string; keyPoints?: string[]; requirement?: string }[],
+  ) =>
     call<{ interviewId: string; desktopUrl: string }>(
       "POST",
       `/candidates/${enc(issueId)}/live`,
-      interviewId ? { interviewId } : {},
+      { ...(interviewId ? { interviewId } : {}), ...(plan?.length ? { plan } : {}) },
     ),
   liveTranscript: (issueId: string, interviewId: string) =>
     call<

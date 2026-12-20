@@ -1,6 +1,16 @@
 import "server-only";
 import { createHash, randomBytes } from "node:crypto";
-import { listSessionsForInterview, type Database, type Scope } from "@ii/database";
+import {
+  addPlanItems,
+  getCurrentPlan,
+  insertPlan,
+  listRequirements,
+  listSessionsForInterview,
+  softDeletePlanItem,
+  type Database,
+  type Scope,
+} from "@ii/database";
+import { normalise } from "@ii/ai/safety";
 import { errors, type Role } from "@ii/shared";
 import { getEnv } from "../env";
 import { createDesktopCode } from "../services/desktop-auth";
@@ -19,12 +29,69 @@ import { requireIssue, ribbyLinks, scheduleForIssue } from "./bridge";
  * person's own browser, from a panel only they can see.
  */
 
+/** A question from the plan written in Forge, for the desktop briefing. */
+export type ForgePlanItem = {
+  question: string;
+  why?: string;
+  keyPoints?: string[];
+  requirement?: string;
+};
+
+const squash = (s: string) => s.toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+
+/**
+ * The plan people prepared in Forge becomes the interview's plan here, so Ribby desktop's briefing
+ * shows the same questions and key points. Each item cites the role requirement it came from (or
+ * the first must-have), the source the briefing can show. Replaces any plan this interview had.
+ */
+async function savePlanFromForge(
+  scope: Scope,
+  application: { id: string; jobRoleId: string },
+  interviewId: string,
+  items: ForgePlanItem[],
+) {
+  const requirements = await listRequirements(scope, application.jobRoleId);
+  const fallback = requirements.find((r) => r.priority === "must") ?? requirements[0];
+  if (!fallback || !items.length) return;
+  const current = await getCurrentPlan(scope, interviewId);
+  const planId =
+    current?.plan.id ??
+    (await insertPlan(scope, { interviewId, applicationId: application.id })).id;
+  for (const old of current?.items ?? []) await softDeletePlanItem(scope, planId, old.id);
+  await addPlanItems(
+    scope,
+    planId,
+    items.slice(0, 20).map((it) => {
+      const req =
+        (it.requirement &&
+          requirements.find((r) => squash(r.text) === squash(it.requirement!))) ||
+        fallback;
+      const source = { kind: "requirement" as const, requirementId: req.id };
+      return {
+        origin: "ai" as const,
+        kind: "technical" as const,
+        question: it.question.slice(0, 1000),
+        why: (it.why ?? "").slice(0, 1000),
+        keyPoints: (it.keyPoints ?? [])
+          .map((k) => k.trim().slice(0, 160))
+          .filter(Boolean)
+          .slice(0, 4)
+          .map((text) => ({ text, sources: [source] })),
+        targetType: "requirement" as const,
+        targetId: req.id,
+        sources: [source],
+        normalisedText: normalise(it.question),
+      };
+    }),
+  );
+}
+
 /** Start (or reuse) a live interview for the candidate and return the link that opens the app. */
 export async function startLive(
   scope: Scope,
   db: Database,
   role: Role,
-  input: { issueId: string; actorUserId: string; interviewId?: string },
+  input: { issueId: string; actorUserId: string; interviewId?: string; plan?: ForgePlanItem[] },
 ): Promise<{ interviewId: string; desktopUrl: string }> {
   const { application } = await requireIssue(scope, role, input.issueId);
   let interviewId = input.interviewId;
@@ -41,6 +108,7 @@ export async function startLive(
       })
     ).interviewId;
   }
+  if (input.plan?.length) await savePlanFromForge(scope, application, interviewId, input.plan);
   const verifier = randomBytes(32).toString("base64url");
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const code = await createDesktopCode(db, input.actorUserId, challenge);

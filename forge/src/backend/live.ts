@@ -96,7 +96,15 @@ export async function startLive(issueKey: string): Promise<{ desktopUrl: string 
     const saved = (await kvs.get(key(c.id))) as Saved | undefined;
     // Reuse an interview that hasn't produced a transcript yet; after one did, start a new one.
     const reuse = saved && !saved.importedSessionId ? saved.interviewId : undefined;
-    const res = await ribby.startLive(c.id, reuse);
+    // The plan people prepared (and edited) here is the one Ribby desktop shows in its briefing.
+    const brief = await engine.brief(c.id).catch(() => undefined);
+    const plan = (brief?.plan.items ?? []).slice(0, 20).map((i) => ({
+      question: i.question.slice(0, 1000),
+      why: i.reason ? i.reason.slice(0, 1000) : undefined,
+      keyPoints: i.keyPoints?.length ? i.keyPoints.map((k) => k.slice(0, 300)).slice(0, 4) : undefined,
+      requirement: i.sources.find((s) => s.kind === "requirement")?.label.slice(0, 1000),
+    }));
+    const res = await ribby.startLive(c.id, reuse, plan);
     await kvs.set(key(c.id), {
       interviewId: res.interviewId,
       startedAt: reuse && saved ? saved.startedAt : new Date().toISOString(),
