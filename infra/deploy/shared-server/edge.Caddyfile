@@ -14,6 +14,14 @@
 		reverse_proxy ribby-seaweedfs-1:8333
 	}
 
+	# Ribby desktop's installer (Windows), from /opt/ribby/downloads on the server.
+	redir /download /download/Ribby-Setup-0.1.0.exe 302
+	handle /download/* {
+		root * /srv
+		header Content-Disposition attachment
+		file_server
+	}
+
 	# Live copilot sockets: same host, so cookies and the Origin check work.
 	handle /ws* {
 		reverse_proxy ribby-realtime-1:4200

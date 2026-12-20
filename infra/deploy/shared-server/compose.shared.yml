@@ -17,6 +17,7 @@ services:
       DOMAIN: ${DOMAIN}
     volumes:
       - ../deploy/shared-server/edge.Caddyfile:/etc/caddy/Caddyfile:ro
+      - ${RIBBY_DOWNLOADS_DIR:-/opt/ribby/downloads}:/srv/download:ro
     networks: [default, chiro]
     mem_limit: 64m
     logging:
