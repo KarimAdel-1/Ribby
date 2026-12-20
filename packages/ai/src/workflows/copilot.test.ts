@@ -253,6 +253,12 @@ describe("fallbackPick (D10)", () => {
     expect(out[0]!.planItemId).toBe(P1);
   });
 
+  it("leaves out a plan question longer than a live suggestion allows", () => {
+    const p = pack();
+    const long = pack({ plan: p.plan.map((x) => ({ ...x, question: `${"Why ".repeat(80)}?` })) });
+    expect(fallbackPick(long).some((o) => o.origin === "fallback_plan")).toBe(false);
+  });
+
   it("with no plan, uses uncovered must-haves with the fixed template, cited to the requirement", () => {
     const p = pack({
       plan: [],

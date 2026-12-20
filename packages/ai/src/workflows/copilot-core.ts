@@ -381,6 +381,9 @@ export function gapTargets(s: { type: string; targets: string[]; sources: LiveSo
 
 /* -------------------------------------------------------------------------------- fallback */
 
+/** The protocol's limit on a suggested question (`Suggestion.question`). */
+const SUGGESTION_QUESTION_MAX = 300;
+
 export type FallbackSuggestion = Suggestion & {
   origin: Extract<SuggestionOrigin, "fallback_plan" | "fallback_requirement">;
   planItemId: string | null;
@@ -406,8 +409,10 @@ export function fallbackPick(
 ): FallbackSuggestion[] {
   const out: FallbackSuggestion[] = [];
   const shown = [...pack.shown, ...alsoShown];
+  // A plan question longer than a live suggestion allows (a Ribby plan from Forge can be) stays in
+  // the plan: sending it would fail the protocol's check and the client would drop the message.
   const open = pack.plan
-    .filter((p) => p.status === "open")
+    .filter((p) => p.status === "open" && p.question.length <= SUGGESTION_QUESTION_MAX)
     .sort((a, b) => Number(b.pinned) - Number(a.pinned));
   const offered = new Set(pack.shownPlanItemIds ?? []);
   for (const p of open) {
