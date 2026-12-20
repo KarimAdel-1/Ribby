@@ -18,7 +18,12 @@ export type SilkOptions = {
 
 const CELL = 12;
 
-export function createSilk({ focus = [1, 1], reach = 1.05, gap = 7.35, width = 0.9 }: SilkOptions = {}) {
+export function createSilk({
+  focus = [1, 1],
+  reach = 1.05,
+  gap = 7.35,
+  width = 0.9,
+}: SilkOptions = {}) {
   const noise = new Simplex(42);
   let gw = 0;
   let gh = 0;
@@ -169,9 +174,18 @@ export function createSilk({ focus = [1, 1], reach = 1.05, gap = 7.35, width = 0
 class Simplex {
   private perm = new Uint8Array(512);
   private static g: [number, number, number][] = [
-    [1, 1, 0], [-1, 1, 0], [1, -1, 0], [-1, -1, 0],
-    [1, 0, 1], [-1, 0, 1], [1, 0, -1], [-1, 0, -1],
-    [0, 1, 1], [0, -1, 1], [0, 1, -1], [0, -1, -1],
+    [1, 1, 0],
+    [-1, 1, 0],
+    [1, -1, 0],
+    [-1, -1, 0],
+    [1, 0, 1],
+    [-1, 0, 1],
+    [1, 0, -1],
+    [-1, 0, -1],
+    [0, 1, 1],
+    [0, -1, 1],
+    [0, 1, -1],
+    [0, -1, -1],
   ];
   constructor(seed: number) {
     const p = new Uint8Array(256);

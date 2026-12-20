@@ -167,8 +167,7 @@ export function ScoreRing({
 }) {
   const r = (size - stroke) / 2;
   const c = 2 * Math.PI * r;
-  const tone =
-    value === null ? "#c9c9c4" : "#1868db"; // one colour: Ribby shows a score, it never grades the person
+  const tone = value === null ? "#c9c9c4" : "#1868db"; // one colour: Ribby shows a score, it never grades the person
   return (
     <span
       className="relative inline-flex shrink-0 items-center justify-center"
@@ -566,4 +565,3 @@ export function Link({ href, children }: { href: string; children: ReactNode }) 
     </a>
   );
 }
-

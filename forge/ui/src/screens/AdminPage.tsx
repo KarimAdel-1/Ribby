@@ -293,11 +293,11 @@ export function AdminPage({ site, localId }: { site: string; localId?: string })
   return (
     <div className="mx-auto grid max-w-[880px] gap-5 p-4 sm:p-6">
       <header className="relative isolate grid gap-4 overflow-hidden rounded-[28px] border border-white p-6 text-ink sm:p-8">
-      <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
-        <div className="absolute inset-0 bg-white" />
-        <SilkThreads focus={[1, 1]} reach={0.85} />
-        <div className="glass-sheet absolute inset-0 rounded-[inherit]" />
-      </div>
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10">
+          <div className="absolute inset-0 bg-white" />
+          <SilkThreads focus={[1, 1]} reach={0.85} />
+          <div className="glass-sheet absolute inset-0 rounded-[inherit]" />
+        </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
           <span className="flex items-center gap-2.5">

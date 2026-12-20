@@ -571,7 +571,9 @@ export function CoveragePanel({
       <PanelHeader
         title={t.coverage}
         subtitle={
-          rows.length ? fill(t.coveredOf, { discussed, covered, total: rows.length }) : t.noRequirements
+          rows.length
+            ? fill(t.coveredOf, { discussed, covered, total: rows.length })
+            : t.noRequirements
         }
         action={
           rows.length ? (
