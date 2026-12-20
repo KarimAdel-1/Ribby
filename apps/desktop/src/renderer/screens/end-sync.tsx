@@ -72,15 +72,20 @@ export function EndSync({
         title={`Interview with ${briefing.candidate.name} ended`}
         subtitle={`${briefing.interview.roundLabel} · ${briefing.role.title}`}
       />
-      <dl className="mt-5 grid grid-cols-3 gap-4 text-[13px]">
+      {/* "Suggestions used" only when one was: a zero says nothing about the interview. */}
+      <dl
+        className={`mt-5 grid gap-4 text-[13px] ${summary?.questionsAsked ? "grid-cols-3" : "grid-cols-2"}`}
+      >
         <div>
           <dt className="text-[12px] text-subtle">Length</dt>
           <dd className="mt-1 font-medium">{summary ? mins(summary.durationMs) : "—"}</dd>
         </div>
-        <div>
-          <dt className="text-[12px] text-subtle">Suggestions used</dt>
-          <dd className="mt-1 font-medium">{summary?.questionsAsked ?? 0}</dd>
-        </div>
+        {summary?.questionsAsked ? (
+          <div>
+            <dt className="text-[12px] text-subtle">Suggestions used</dt>
+            <dd className="mt-1 font-medium">{summary.questionsAsked}</dd>
+          </div>
+        ) : null}
         <div>
           <dt className="text-[12px] text-subtle">Must-haves discussed</dt>
           <dd className="mt-1 font-medium">
