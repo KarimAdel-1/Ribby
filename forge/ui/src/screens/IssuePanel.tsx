@@ -64,7 +64,9 @@ function SourceList({ sources }: { sources: Source[] }) {
     <ul className="m-0 grid list-none gap-2.5 p-0">
       {sources.map((s, i) => {
         const kind = s.kind === "team" ? "Team" : s.kind === "cv" ? "CV" : "Role";
-        const label = `${kind}: ${s.label}${s.viaTeamworkGraph ? " (via Teamwork Graph)" : ""}`;
+        // A CV source's label is the CV itself ("CV"), so it reads "CV", not "CV: CV".
+        const named = s.label.trim() && s.label.trim().toLowerCase() !== kind.toLowerCase();
+        const label = `${named ? `${kind}: ${s.label}` : kind}${s.viaTeamworkGraph ? " (via Teamwork Graph)" : ""}`;
         return (
           <li key={i} className="grid gap-1 text-[12.5px]">
             {s.url && s.kind !== "cv" ? (
@@ -1472,6 +1474,7 @@ function Interview({
   onSubmitted: () => void;
 }) {
   const [date, setDate] = useState("");
+  const [time, setTime] = useState("10:00");
   const { busy, error, run } = useAction();
   return (
     <>
@@ -1495,7 +1498,10 @@ function Interview({
             rows={brief.interviews.map((iv) => ({
               key: iv.id,
               cells: [
-                new Date(iv.startsAt).toLocaleString(),
+                new Date(iv.startsAt).toLocaleString(undefined, {
+                  dateStyle: "medium",
+                  timeStyle: "short",
+                }),
                 <Pill key="s" tone="grey" dot={false}>
                   {iv.status}
                 </Pill>,
@@ -1508,14 +1514,23 @@ function Interview({
             <Label htmlFor="when">Interview date</Label>
             <Input id="when" type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
+          <div>
+            <Label htmlFor="when-time">Time</Label>
+            <Input
+              id="when-time"
+              type="time"
+              value={time}
+              onChange={(e) => setTime(e.target.value)}
+            />
+          </div>
           <Button
-            disabled={!date}
+            disabled={!date || !time}
             busy={busy}
             onClick={() =>
               run(async () => {
                 await call("schedule", {
                   issueKey,
-                  startsAt: new Date(`${date}T10:00:00`).toISOString(),
+                  startsAt: new Date(`${date}T${time}:00`).toISOString(),
                   durationMinutes: 45,
                 });
                 reload();
