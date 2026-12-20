@@ -91,7 +91,132 @@ const sourceTag = (s: Source) =>
       ? "CV"
       : `Requirement: ${s.label.length > 28 ? `${s.label.slice(0, 26)}…` : s.label}`;
 
-function Question({ item, featured }: { item: Brief["plan"]["items"][number]; featured: boolean }) {
+type PlanItem = Brief["plan"]["items"][number];
+
+const linesOf = (text: string) =>
+  text
+    .split("\n")
+    .map((l) => l.replace(/^[-•*]\s*/, "").trim())
+    .filter(Boolean);
+
+export function KeyPoints({ points }: { points?: string[] }) {
+  if (!points?.length) return null;
+  return (
+    <div className="grid gap-1">
+      <span className="text-[11.5px] font-medium text-subtle">What a good answer includes</span>
+      <ul className="m-0 grid list-none gap-1 p-0">
+        {points.map((k, i) => (
+          <li key={i} className="flex items-start gap-2 text-[12.5px] text-muted">
+            <span className="mt-1.5 size-1.5 shrink-0 rounded-full bg-aurora-300" />
+            {k}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** The question and its key points, as a form: used to add, edit and fill the bank. */
+export function QuestionForm({
+  initial,
+  submitLabel,
+  busyLabel,
+  showCompetency,
+  onSubmit,
+  onCancel,
+  idPrefix,
+}: {
+  initial?: { question: string; keyPoints?: string[]; competency?: string };
+  submitLabel: string;
+  busyLabel: string;
+  showCompetency?: boolean;
+  onSubmit: (v: { question: string; keyPoints: string[]; competency: string }) => Promise<unknown>;
+  onCancel?: () => void;
+  idPrefix: string;
+}) {
+  const [question, setQuestion] = useState(initial?.question ?? "");
+  const [points, setPoints] = useState((initial?.keyPoints ?? []).join("\n"));
+  const [competency, setCompetency] = useState(initial?.competency ?? "");
+  const act = useAction();
+  return (
+    <div className="grid gap-3">
+      <div>
+        <Label htmlFor={`${idPrefix}-question`}>Question</Label>
+        <TextArea
+          id={`${idPrefix}-question`}
+          className="min-h-20"
+          value={question}
+          onChange={(e) => setQuestion(e.target.value)}
+          placeholder="Ask about a specific situation, what they did and the result"
+        />
+      </div>
+      <div>
+        <Label htmlFor={`${idPrefix}-points`}>What a good answer includes (one per line, up to 4)</Label>
+        <TextArea
+          id={`${idPrefix}-points`}
+          className="min-h-20"
+          value={points}
+          onChange={(e) => setPoints(e.target.value)}
+          placeholder={"Names the trade-off\nSays how they measured it"}
+        />
+      </div>
+      {showCompetency && (
+        <div>
+          <Label htmlFor={`${idPrefix}-competency`}>Competency (optional)</Label>
+          <Input
+            id={`${idPrefix}-competency`}
+            value={competency}
+            onChange={(e) => setCompetency(e.target.value)}
+            placeholder="System design"
+          />
+        </div>
+      )}
+      {act.error && <ErrorNotice error={act.error} />}
+      <div className="flex gap-2">
+        <Button
+          small
+          variant="primary"
+          disabled={question.trim().length < 10}
+          busy={act.busy}
+          onClick={() =>
+            act.run(async () => {
+              await onSubmit({ question, keyPoints: linesOf(points).slice(0, 4), competency });
+              if (!initial) {
+                setQuestion("");
+                setPoints("");
+                setCompetency("");
+              }
+            })
+          }
+        >
+          {act.busy ? busyLabel : submitLabel}
+        </Button>
+        {onCancel && (
+          <Button small variant="ghost" onClick={onCancel}>
+            Cancel
+          </Button>
+        )}
+      </div>
+    </div>
+  );
+}
+
+const ORIGIN: Record<string, string> = { team: "Added by the team", bank: "From the question bank" };
+
+function Question({
+  item,
+  featured,
+  issueKey,
+  reload,
+}: {
+  item: PlanItem;
+  featured: boolean;
+  issueKey?: string;
+  reload?: () => void;
+}) {
+  const [editing, setEditing] = useState(false);
+  const remove = useAction();
+  const editable = Boolean(issueKey && reload && item.id);
   return (
     <li
       className={cx(
@@ -99,31 +224,153 @@ function Question({ item, featured }: { item: Brief["plan"]["items"][number]; fe
         featured ? "border-transparent bg-accent-soft" : "border-line/70 bg-white",
       )}
     >
-      <div className="grid gap-2.5">
-        {featured && (
-          <span className="text-[11px] font-medium tracking-wide text-accent-strong uppercase">
-            Start with this question
-          </span>
-        )}
-        <p className="m-0 text-[14px] leading-snug">{item.question}</p>
-        <div className="flex flex-wrap gap-1.5">
-          {item.competency && <Tag>{item.competency}</Tag>}
-          {[...new Set(item.sources.map(sourceTag))].map((t) => (
-            <Tag key={t}>{t}</Tag>
-          ))}
-        </div>
-        <Disclosure label="Why ask this? · cited evidence">
-          {item.reason && <p className="m-0 text-[12.5px]">{item.reason}</p>}
-          <SourceList sources={item.sources} />
-          {Boolean(item.relatedSources?.length) && (
-            <>
-              <p className="m-0 text-[12px] font-medium text-muted">Related reading</p>
-              <SourceList sources={item.relatedSources ?? []} />
-            </>
+      {editing && issueKey && reload ? (
+        <QuestionForm
+          idPrefix={`edit-${item.id}`}
+          initial={item}
+          submitLabel="Save question"
+          busyLabel="Saving…"
+          onCancel={() => setEditing(false)}
+          onSubmit={async (v) => {
+            await call("editQuestion", { issueKey, itemId: item.id, ...v });
+            setEditing(false);
+            reload();
+          }}
+        />
+      ) : (
+        <div className="grid gap-2.5">
+          {featured && (
+            <span className="text-[11px] font-medium tracking-wide text-accent-strong uppercase">
+              Start with this question
+            </span>
           )}
-        </Disclosure>
-      </div>
+          <p className="m-0 text-[14px] leading-snug">{item.question}</p>
+          <div className="flex flex-wrap gap-1.5">
+            {item.origin && ORIGIN[item.origin] && <Tag>{ORIGIN[item.origin]}</Tag>}
+            {item.competency && <Tag>{item.competency}</Tag>}
+            {[...new Set(item.sources.map(sourceTag))].map((t) => (
+              <Tag key={t}>{t}</Tag>
+            ))}
+          </div>
+          <KeyPoints points={item.keyPoints} />
+          {item.sources.length > 0 && (
+            <Disclosure label="Why ask this? · cited evidence">
+              {item.reason && <p className="m-0 text-[12.5px]">{item.reason}</p>}
+              <SourceList sources={item.sources} />
+              {Boolean(item.relatedSources?.length) && (
+                <>
+                  <p className="m-0 text-[12px] font-medium text-muted">Related reading</p>
+                  <SourceList sources={item.relatedSources ?? []} />
+                </>
+              )}
+            </Disclosure>
+          )}
+          {remove.error && <ErrorNotice error={remove.error} />}
+          {editable && (
+            <div className="flex gap-2">
+              <Button small variant="ghost" onClick={() => setEditing(true)}>
+                Edit
+              </Button>
+              <Button
+                small
+                variant="ghost"
+                busy={remove.busy}
+                onClick={() =>
+                  remove.run(async () => {
+                    await call("deleteQuestion", { issueKey, itemId: item.id });
+                    reload!();
+                  })
+                }
+              >
+                {remove.busy ? "Removing…" : "Remove"}
+              </Button>
+            </div>
+          )}
+        </div>
+      )}
     </li>
+  );
+}
+
+type Bank = { id: string; question: string; keyPoints: string[]; competency: string }[];
+
+/** Add a question of your own, or one from the team's question bank. */
+function AddQuestion({ issueKey, reload }: { issueKey: string; reload: () => void }) {
+  const [mode, setMode] = useState<"closed" | "write" | "bank">("closed");
+  const bank = useCall<Bank>("questionBank", mode === "bank" ? {} : null);
+  const add = useAction();
+  if (mode === "closed")
+    return (
+      <div className="flex flex-wrap gap-2">
+        <Button small onClick={() => setMode("write")}>
+          Add a question
+        </Button>
+        <Button small onClick={() => setMode("bank")}>
+          Add from the question bank
+        </Button>
+      </div>
+    );
+  return (
+    <div className="grid gap-3 rounded-2xl border border-line/70 bg-white p-4">
+      {mode === "write" ? (
+        <>
+          <p className="m-0 text-[13px] font-medium">Add a question</p>
+          <QuestionForm
+            idPrefix="new"
+            showCompetency
+            submitLabel="Add to plan"
+            busyLabel="Adding…"
+            onCancel={() => setMode("closed")}
+            onSubmit={async (v) => {
+              await call("addQuestion", { issueKey, ...v });
+              setMode("closed");
+              reload();
+            }}
+          />
+        </>
+      ) : (
+        <>
+          <p className="m-0 text-[13px] font-medium">From the question bank</p>
+          {bank.loading && !bank.data && <Loading label="Loading the question bank…" />}
+          {bank.error && <ErrorNotice error={bank.error} />}
+          {bank.data && bank.data.length === 0 && (
+            <Muted>The bank is empty. Add the questions your team asks often under Question bank.</Muted>
+          )}
+          {add.error && <ErrorNotice error={add.error} />}
+          <ul className="m-0 grid list-none gap-2 p-0">
+            {(bank.data ?? []).map((q) => (
+              <li
+                key={q.id}
+                className="flex items-start justify-between gap-3 rounded-xl border border-line/70 p-3"
+              >
+                <span className="grid gap-1">
+                  <span className="text-[13px]">{q.question}</span>
+                  {q.competency && <span className="text-[12px] text-subtle">{q.competency}</span>}
+                </span>
+                <Button
+                  small
+                  disabled={add.busy}
+                  onClick={() =>
+                    add.run(async () => {
+                      await call("addFromBank", { issueKey, bankId: q.id });
+                      setMode("closed");
+                      reload();
+                    })
+                  }
+                >
+                  Add
+                </Button>
+              </li>
+            ))}
+          </ul>
+          <div>
+            <Button small variant="ghost" onClick={() => setMode("closed")}>
+              Close
+            </Button>
+          </div>
+        </>
+      )}
+    </div>
   );
 }
 
@@ -811,14 +1058,23 @@ function Prep({ brief, issueKey, reload }: { brief: Brief; issueKey: string; rel
           <Placeholder>No questions yet.</Placeholder>
         ) : (
           <ul className="m-0 grid gap-3 p-0">
-            {featured && <Question item={featured} featured />}
+            {featured && (
+              <Question item={featured} featured issueKey={issueKey} reload={reload} />
+            )}
             {plan.items
               .filter((i) => i !== featured)
               .map((i) => (
-                <Question key={i.id ?? i.question} item={i} featured={false} />
+                <Question
+                  key={i.id ?? i.question}
+                  item={i}
+                  featured={false}
+                  issueKey={issueKey}
+                  reload={reload}
+                />
               ))}
           </ul>
         )}
+        {!working && <AddQuestion issueKey={issueKey} reload={reload} />}
       </Panel>
     </>
   );
@@ -1502,6 +1758,48 @@ function Review({
           </ul>
           {actionError && <ErrorNotice error={actionError} />}
         </Panel>
+
+        {data.answers.some((a) => a.keyPoints?.length) && (
+          <Panel className="grid gap-4 p-5 sm:p-6">
+            <PanelHeader
+              title="Answers against the key points"
+              subtitle="Which points came up, in the candidate's own words. For reference; it doesn't change the score."
+            />
+            <ul className="m-0 grid list-none gap-4 p-0">
+              {data.answers
+                .filter((a) => a.keyPoints?.length)
+                .map((a) => (
+                  <li key={a.id} className="grid gap-2 rounded-2xl border border-line/70 p-4">
+                    <p className="m-0 text-[13.5px]">{a.question}</p>
+                    <span className="text-[12px] text-subtle">{a.verdict}</span>
+                    <ul className="m-0 grid list-none gap-2 p-0">
+                      {a.keyPoints!.map((k, i) => (
+                        <li key={i} className="grid gap-0.5 text-[12.5px]">
+                          <span className="flex items-start gap-2">
+                            <span
+                              className={cx(
+                                "mt-1.5 size-1.5 shrink-0 rounded-full",
+                                k.covered ? "bg-success" : "bg-line",
+                              )}
+                            />
+                            <span className={k.covered ? "" : "text-subtle"}>
+                              {k.text}
+                              {k.covered ? "" : " · didn't come up"}
+                            </span>
+                          </span>
+                          {k.quote && (
+                            <blockquote className="m-0 ml-3.5 border-l-2 border-aurora-300 pl-3 text-muted">
+                              “{k.quote}”
+                            </blockquote>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </li>
+                ))}
+            </ul>
+          </Panel>
+        )}
 
         <ReportPanel
           brief={brief}

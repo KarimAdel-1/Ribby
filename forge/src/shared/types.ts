@@ -33,6 +33,10 @@ export type Brief = {
       competency: string;
       sources: Source[];
       relatedSources?: Source[];
+      /** What a good answer includes (2 to 4 points), so the interviewer knows what to listen for. */
+      keyPoints?: string[];
+      /** Who wrote it: Ribby (from the evidence), a person on the team, or the team's question bank. */
+      origin?: "ai" | "team" | "bank";
     }[];
     unavailableSources?: number;
     contextChangedSincePrep?: boolean;
@@ -157,7 +161,14 @@ export type Assessment = {
     reason: string;
     evidence: { quote: string; source: string }[];
   }[];
-  answers: { id: string; question: string; verdict: string; quote: string }[];
+  /** Each planned question with key points: which points the candidate's own words touched. */
+  answers: {
+    id: string;
+    question: string;
+    verdict: string;
+    quote: string;
+    keyPoints?: { text: string; covered: boolean; quote: string }[];
+  }[];
   report: { status: "none" | "draft" | "approved"; summary: string; markdown: string } | null;
 };
 
@@ -209,4 +220,13 @@ export type DemoProgress = {
   finished: boolean;
   rolePageId?: string;
   issues?: string[];
+};
+
+/** A question the team asks often, with what a good answer includes. */
+export type BankQuestion = {
+  id: string;
+  question: string;
+  keyPoints: string[];
+  competency: string;
+  createdAt: string;
 };

@@ -16,6 +16,7 @@ export const NAV: { to: string; label: string; icon: IconName }[] = [
   { to: "/roles", label: "Roles", icon: "roles" },
   { to: "/interviews", label: "Interviews", icon: "interviews" },
   { to: "/reports", label: "Reports", icon: "reports" },
+  { to: "/questions", label: "Question bank", icon: "quote" },
 ];
 
 function Nav() {

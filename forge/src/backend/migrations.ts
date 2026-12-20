@@ -144,4 +144,16 @@ export const MIGRATIONS: readonly { name: string; ddl: string }[] = [
     name: "v010_roles_hiring_project",
     ddl: `ALTER TABLE roles ADD COLUMN hiring_project_key VARCHAR(64)`,
   },
+  {
+    // The team's question bank: questions they ask often, with what a good answer includes.
+    name: "v011_question_bank",
+    ddl: `CREATE TABLE IF NOT EXISTS question_bank (
+      id VARCHAR(36) NOT NULL,
+      question VARCHAR(1000) NOT NULL,
+      key_points TEXT,
+      competency VARCHAR(255) NOT NULL,
+      created_at VARCHAR(32) NOT NULL,
+      PRIMARY KEY (id)
+    )`,
+  },
 ];

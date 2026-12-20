@@ -236,3 +236,46 @@ describe("removing data", () => {
     expect((await engine.workspace()).roles).toEqual([]);
   });
 });
+
+describe("editing the plan and the question bank", () => {
+  it("adds, edits and removes questions with key points", async () => {
+    await seed();
+    const q = await engine.addQuestion("1", {
+      question: "Walk me through a schema change you shipped.",
+      keyPoints: [" Backfill plan ", "", "Rollback", "a", "b", "c"],
+      competency: "Postgres",
+    });
+    expect(q.origin).toBe("team");
+    expect(q.keyPoints).toEqual(["Backfill plan", "Rollback", "a", "b"]);
+    await expect(
+      engine.addQuestion("1", { question: "walk me through a schema change you shipped." }),
+    ).rejects.toThrow(/already in the plan/);
+    await engine.editQuestion("1", q.id!, { question: "How did you roll the change back?", keyPoints: ["Steps"] });
+    let plan = (await engine.brief("1")).plan;
+    expect(plan.status).toBe("ready");
+    expect(plan.items.map((i) => [i.question, i.keyPoints])).toEqual([
+      ["How did you roll the change back?", ["Steps"]],
+    ]);
+    await engine.deleteQuestion("1", q.id!);
+    plan = (await engine.brief("1")).plan;
+    expect(plan.items).toEqual([]);
+  });
+
+  it("keeps a team question bank and adds from it", async () => {
+    await seed();
+    const { id } = await engine.saveBankQuestion({
+      question: "Tell me about an incident you led.",
+      keyPoints: ["Timeline", "What changed after"],
+      competency: "Ownership",
+    });
+    await engine.saveBankQuestion({ id, question: "Tell me about an incident you ran.", keyPoints: ["Timeline"] });
+    expect((await engine.listBank()).map((b) => b.question)).toEqual([
+      "Tell me about an incident you ran.",
+    ]);
+    const item = await engine.addFromBank("2", id);
+    expect(item.origin).toBe("bank");
+    expect((await engine.brief("2")).plan.items[0]?.keyPoints).toEqual(["Timeline"]);
+    await engine.deleteBankQuestion(id);
+    expect(await engine.listBank()).toEqual([]);
+  });
+});

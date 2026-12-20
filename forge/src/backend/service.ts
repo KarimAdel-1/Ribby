@@ -439,6 +439,28 @@ export async function removeCandidate(issueIdOrKey: string) {
   return { removed: true, issueKey: c.key };
 }
 
+// ── The interview plan, edited by people; the team's question bank ───────────────────────────
+
+export async function addQuestion(
+  issueIdOrKey: string,
+  input: { question: string; keyPoints?: string[]; competency?: string },
+) {
+  return engine.addQuestion(await issueId(issueIdOrKey), input);
+}
+export async function editQuestion(
+  issueIdOrKey: string,
+  itemId: string,
+  input: { question: string; keyPoints?: string[] },
+) {
+  return engine.editQuestion(await issueId(issueIdOrKey), itemId, input);
+}
+export async function deleteQuestion(issueIdOrKey: string, itemId: string) {
+  return engine.deleteQuestion(await issueId(issueIdOrKey), itemId);
+}
+export async function addFromBank(issueIdOrKey: string, bankId: string) {
+  return engine.addFromBank(await issueId(issueIdOrKey), bankId);
+}
+
 export async function publishRubric(pageId: string) {
   await engine.publishRubric(pageId);
   return engine.getRole(pageId);

@@ -4,6 +4,7 @@ import { Shell } from "./Shell";
 import { RouterProvider, useRoute } from "./route";
 import { Candidates, Dashboard, Interviews, NewRole, Reports, Roles } from "./screens";
 import { AddCandidate, CandidatePage, RoleDetail } from "./detail";
+import { QuestionBank } from "./bank";
 
 /** Ribby as one app inside Jira: the web app's dashboard, candidates, roles, interviews and reports. */
 export function RibbyApp({ site }: { site: string }) {
@@ -49,6 +50,8 @@ function Screen({ site, firstName }: { site: string; firstName?: string }) {
       return <Interviews />;
     case "reports":
       return <Reports />;
+    case "questions":
+      return <QuestionBank />;
     default:
       return <Dashboard firstName={firstName} />;
   }

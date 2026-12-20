@@ -244,6 +244,51 @@ resolver.define(
   guard(async (p: { issueKey: string }) => svc.removeCandidate(p.issueKey)),
 );
 resolver.define(
+  "addQuestion",
+  guard(
+    async (p: { issueKey: string; question: string; keyPoints?: string[]; competency?: string }) =>
+      svc.addQuestion(p.issueKey, p),
+  ),
+);
+resolver.define(
+  "editQuestion",
+  guard(async (p: { issueKey: string; itemId: string; question: string; keyPoints?: string[] }) =>
+    svc.editQuestion(p.issueKey, p.itemId, p),
+  ),
+);
+resolver.define(
+  "deleteQuestion",
+  guard(async (p: { issueKey: string; itemId: string }) =>
+    svc.deleteQuestion(p.issueKey, p.itemId),
+  ),
+);
+resolver.define(
+  "addFromBank",
+  guard(async (p: { issueKey: string; bankId: string }) => svc.addFromBank(p.issueKey, p.bankId)),
+);
+resolver.define(
+  "questionBank",
+  guard(async () => (await import("./backend/engine")).engine.listBank()),
+);
+resolver.define(
+  "saveBankQuestion",
+  guard(
+    async (p: { id?: string; question: string; keyPoints?: string[]; competency?: string }) => {
+      const { engine } = await import("./backend/engine");
+      await engine.saveBankQuestion(p);
+      return engine.listBank();
+    },
+  ),
+);
+resolver.define(
+  "deleteBankQuestion",
+  guard(async (p: { id: string }) => {
+    const { engine } = await import("./backend/engine");
+    await engine.deleteBankQuestion(p.id);
+    return engine.listBank();
+  }),
+);
+resolver.define(
   "roleCard",
   guard(async (p: { pageId: string }) => svc.roleCard(p.pageId)),
 );

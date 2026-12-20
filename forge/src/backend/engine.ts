@@ -10,6 +10,7 @@ import {
 import { descriptorFor, draftCompetencies, parseRequirements } from "../shared/role";
 import type {
   Assessment,
+  BankQuestion,
   Brief,
   Comparison,
   Pipeline,
@@ -826,7 +827,7 @@ export const engine = {
         reason: string;
         evidence: { quote: string; source: string }[];
       }[];
-      answers: { id: string; question: string; verdict: string; quote: string }[];
+      answers: Assessment["answers"];
       summary: string;
     },
   ) {
@@ -957,6 +958,122 @@ export const engine = {
     );
     return { name: r.competency, description: comp?.description ?? "" };
   },
+  // ── People edit the plan: add, change or remove a question; add one from the bank ──────────
+
+  async addQuestion(
+    issueId: string,
+    input: { question: string; keyPoints?: string[]; competency?: string; origin?: "team" | "bank" },
+  ) {
+    const c = await candidate(issueId);
+    const question = cleanQuestion(input.question);
+    const plan = json<Partial<Brief["plan"]>>(c.plan, {});
+    const items = plan.items ?? [];
+    if (items.length >= 20) throw new EngineError(409, "A plan holds up to 20 questions.");
+    if (items.some((i) => i.question.trim().toLowerCase() === question.toLowerCase()))
+      throw new EngineError(409, "That question is already in the plan.");
+    const item: Brief["plan"]["items"][number] = {
+      id: randomUUID(),
+      question,
+      reason: "",
+      competency: (input.competency ?? "").trim().slice(0, 255),
+      sources: [],
+      keyPoints: cleanPoints(input.keyPoints),
+      origin: input.origin ?? "team",
+    };
+    await writePlan(issueId, { ...plan, items: [...items, item] }, c.plan_status === "none" ? "ready" : undefined);
+    return item;
+  },
+
+  async editQuestion(
+    issueId: string,
+    itemId: string,
+    input: { question: string; keyPoints?: string[] },
+  ) {
+    const c = await candidate(issueId);
+    const plan = json<Partial<Brief["plan"]>>(c.plan, {});
+    const items = plan.items ?? [];
+    if (!items.some((i) => i.id === itemId)) throw notFound("Question");
+    const question = cleanQuestion(input.question);
+    await writePlan(issueId, {
+      ...plan,
+      items: items.map((i) =>
+        i.id === itemId ? { ...i, question, keyPoints: cleanPoints(input.keyPoints) } : i,
+      ),
+    });
+  },
+
+  async deleteQuestion(issueId: string, itemId: string) {
+    const c = await candidate(issueId);
+    const plan = json<Partial<Brief["plan"]>>(c.plan, {});
+    const items = plan.items ?? [];
+    if (!items.some((i) => i.id === itemId)) throw notFound("Question");
+    await writePlan(issueId, {
+      ...plan,
+      items: items.filter((i) => i.id !== itemId),
+      proposal: plan.proposal?.itemId === itemId ? undefined : plan.proposal,
+    });
+  },
+
+  async listBank(): Promise<BankQuestion[]> {
+    const rows = await db().query<{
+      id: string;
+      question: string;
+      key_points: string | null;
+      competency: string;
+      created_at: string;
+    }>("SELECT * FROM question_bank");
+    return rows
+      .sort((a, b) => a.created_at.localeCompare(b.created_at))
+      .map((r) => ({
+        id: r.id,
+        question: r.question,
+        keyPoints: json<string[]>(r.key_points, []),
+        competency: r.competency,
+        createdAt: r.created_at,
+      }));
+  },
+
+  async saveBankQuestion(input: {
+    id?: string;
+    question: string;
+    keyPoints?: string[];
+    competency?: string;
+  }) {
+    const question = cleanQuestion(input.question);
+    const keyPoints = JSON.stringify(cleanPoints(input.keyPoints));
+    const competency = (input.competency ?? "").trim().slice(0, 255);
+    if (input.id) {
+      const res = await db().exec(
+        "UPDATE question_bank SET question = ?, key_points = ?, competency = ? WHERE id = ?",
+        [question, keyPoints, competency, input.id],
+      );
+      if (!res.affectedRows) throw notFound("Question");
+      return { id: input.id };
+    }
+    const id = randomUUID();
+    await db().exec(
+      "INSERT INTO question_bank (id, question, key_points, competency, created_at) VALUES (?, ?, ?, ?, ?)",
+      [id, question, keyPoints, competency, now()],
+    );
+    return { id };
+  },
+
+  async deleteBankQuestion(id: string) {
+    await db().exec("DELETE FROM question_bank WHERE id = ?", [id]);
+    return { removed: true };
+  },
+
+  async addFromBank(issueId: string, bankId: string) {
+    const q = (await engine.listBank()).find((b) => b.id === bankId);
+    if (!q) throw notFound("Question");
+    return engine.addQuestion(issueId, {
+      question: q.question,
+      keyPoints: q.keyPoints,
+      competency: q.competency,
+      origin: "bank",
+    });
+  },
+
   async setPlanStatus(issueId: string, status: Status) {
     await db().exec("UPDATE candidates SET plan_status = ?, updated_at = ? WHERE issue_id = ?", [
       status,
@@ -967,6 +1084,30 @@ export const engine = {
   candidate,
   role,
 };
+
+function cleanQuestion(text: string) {
+  const q = (text ?? "").trim().replace(/\s+/g, " ");
+  if (q.length < 10) throw new EngineError(400, "Write the question in full.");
+  return q.slice(0, 1000);
+}
+function cleanPoints(points?: string[]) {
+  return (points ?? [])
+    .map((p) => p.trim().replace(/\s+/g, " ").slice(0, 300))
+    .filter(Boolean)
+    .slice(0, 4);
+}
+/** Saves the plan as edited by a person. The plan's context fingerprint stays as it was. */
+async function writePlan(issueId: string, plan: Partial<Brief["plan"]>, status?: Status) {
+  const { status: _drop, ...rest } = plan as Partial<Brief["plan"]> & { status?: Status };
+  await db().exec(
+    status
+      ? "UPDATE candidates SET plan = ?, plan_status = ?, updated_at = ? WHERE issue_id = ?"
+      : "UPDATE candidates SET plan = ?, updated_at = ? WHERE issue_id = ?",
+    status
+      ? [JSON.stringify(rest), status, now(), issueId]
+      : [JSON.stringify(rest), now(), issueId],
+  );
+}
 
 /** A fingerprint of the team context, so a plan can say "the team's work changed since I was written". */
 async function contextHash(rolePageId: string) {

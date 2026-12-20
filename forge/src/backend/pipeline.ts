@@ -141,7 +141,8 @@ export async function runPrep(job: Extract<Job, { kind: "prep" }>) {
         `You prepare an interviewer's question plan for ONE candidate. ${DATA_RULES}\n` +
         `Write 5 to 7 specific questions. Each question must be grounded in at least one source you can cite: a CV quote (verbatim), a requirement number (R0, R1…) or a team item (T0, T1…). ` +
         `Prefer questions that connect the candidate's real experience to the team's actual current work. Say why each question is worth asking in one sentence. ` +
-        `Never invent a source. Schema: {"questions":[{"question":"...","reason":"...","competency":"short name","cites":[{"ref":"R0"},{"ref":"CV","quote":"..."},{"ref":"T1"}]}]}`,
+        `For each question list 2 to 4 short "keyPoints": what a strong answer would cover (facts, steps or trade-offs to listen for), not a judgement of anyone. ` +
+        `Never invent a source. Schema: {"questions":[{"question":"...","reason":"...","competency":"short name","keyPoints":["...","..."],"cites":[{"ref":"R0"},{"ref":"CV","quote":"..."},{"ref":"T1"}]}]}`,
       user:
         `<role>\n${reqs.map((r, i) => `R${i}. [${r.priority}] ${r.text}`).join("\n")}\n</role>\n` +
         `<team>\n${teamList}\n</team>\n` +
@@ -155,6 +156,7 @@ export async function runPrep(job: Extract<Job, { kind: "prep" }>) {
         question?: string;
         reason?: string;
         competency?: string;
+        keyPoints?: unknown;
         cites?: { ref?: string; quote?: string }[];
       }[];
     },
@@ -170,11 +172,22 @@ type DraftQuestion = {
   question?: string;
   reason?: string;
   competency?: string;
+  keyPoints?: unknown;
   cites?: { ref?: string; quote?: string }[];
 };
 
 const QUESTION_SCHEMA =
-  '{"question":"...","reason":"...","competency":"short name","cites":[{"ref":"R0"},{"ref":"CV","quote":"..."},{"ref":"T1"}]}';
+  '{"question":"...","reason":"...","competency":"short name","keyPoints":["what a strong answer covers","..."],"cites":[{"ref":"R0"},{"ref":"CV","quote":"..."},{"ref":"T1"}]}';
+
+/** What a good answer includes: short strings only, at most four, nothing touching protected traits. */
+export function keyPointsOf(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .filter((p): p is string => typeof p === "string")
+    .map((p) => p.trim().replace(/\s+/g, " ").slice(0, 300))
+    .filter((p) => p.length > 2 && !touchesProtectedTrait(p))
+    .slice(0, 4);
+}
 
 /**
  * The model's questions, kept only when they cite a source we can verify: a requirement (R0…), a
@@ -211,6 +224,8 @@ export function citedItems(questions: DraftQuestion[], ev: Evidence): Brief["pla
       reason: (q.reason ?? "").trim(),
       competency: (q.competency ?? "").trim(),
       sources,
+      keyPoints: keyPointsOf(q.keyPoints),
+      origin: "ai",
     });
   }
   return items;
@@ -391,5 +406,58 @@ export async function runAssessment(job: Extract<Job, { kind: "assessment" }>) {
     out.summary.trim() && !soundsLikeAVerdict(out.summary) && !touchesProtectedTrait(out.summary)
       ? out.summary.trim().slice(0, 600)
       : `Evidence found for ${covered} of ${ratings.length} competencies. The rest had no evidence in the interview.`;
-  await engine.saveAssessment(job.issueId, { ratings, answers: [], summary });
+  const answers = await keyPointAnswers(c.plan, evidenceText).catch((e) => {
+    console.warn(`Key point check skipped: ${e instanceof Error ? e.message : e}`);
+    return [];
+  });
+  await engine.saveAssessment(job.issueId, { ratings, answers, summary });
+}
+
+/**
+ * For each planned question with key points, find where the candidate's own words touch each
+ * point. The model only quotes and labels; whether a point is covered rests on a verbatim quote.
+ */
+async function keyPointAnswers(planJson: string | null, spoken: string) {
+  const items = (json<Partial<Brief["plan"]>>(planJson, {}).items ?? [])
+    .filter((i) => i.keyPoints?.length)
+    .slice(0, 10);
+  if (!items.length) return [];
+  const out = await askJson(
+    {
+      tier: "smart",
+      maxTokens: 4000,
+      system:
+        `You help a reviewer find where an interview touched points listed for each question. ${SPEAKER_RULES}\n` +
+        `For every question and each of its points, copy ONE short passage VERBATIM from the Candidate's lines that is about that point, or "" if nothing is. ` +
+        `Schema: {"questions":[{"q":0,"points":[{"p":0,"quote":"..."}]}]}`,
+      user:
+        `<topics>\n${items
+          .map(
+            (it, q) =>
+              `Q${q}. ${it.question}\n${(it.keyPoints ?? []).map((k, p) => `  P${p}. ${k}`).join("\n")}`,
+          )
+          .join("\n")}\n</topics>\n<transcript>\n${spoken}\n</transcript>`,
+    },
+    (raw) => {
+      const q = (raw as { questions?: unknown }).questions;
+      if (!Array.isArray(q)) throw new Error("questions must be an array");
+      return q as { q?: number; points?: { p?: number; quote?: string }[] }[];
+    },
+  );
+  return items.map((it, q) => {
+    const found = out.find((x) => x.q === q);
+    const keyPoints = (it.keyPoints ?? []).map((text, p) => {
+      const quote = (found?.points ?? []).find((x) => x.p === p)?.quote?.trim() ?? "";
+      const covered = Boolean(quote) && isGrounded(spoken, quote);
+      return { text, covered, quote: covered ? quote : "" };
+    });
+    const n = keyPoints.filter((k) => k.covered).length;
+    return {
+      id: it.id ?? String(q),
+      question: it.question,
+      verdict: `${n} of ${keyPoints.length} key points came up`,
+      quote: keyPoints.find((k) => k.covered)?.quote ?? "",
+      keyPoints,
+    };
+  });
 }
