@@ -53,7 +53,7 @@ export const LIVE_STRINGS_EN = {
   keyPin: "pin",
   keyDismiss: "dismiss, on the open or focused question",
   coverage: "Coverage",
-  coveredOf: "{covered} of {total} covered",
+  coveredOf: "{discussed} of {total} discussed · {covered} in depth",
   noRequirements: "No requirements on this role yet",
   must: "Must",
   setByYou: "Set by you · click to go back to automatic",

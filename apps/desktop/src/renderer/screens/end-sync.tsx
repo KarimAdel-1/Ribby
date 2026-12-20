@@ -13,6 +13,8 @@ export type EndSummary = {
   durationMs: number;
   questionsAsked: number;
   covered: number;
+  /** Targets touched or covered. Missing from an older main process. */
+  discussed?: string[];
   recording: boolean;
 };
 type Upload = {
@@ -47,6 +49,8 @@ export function EndSync({
     [sessionId],
   );
   const must = briefing.role.mustHaves.length;
+  const discussed = new Set(summary?.discussed ?? []);
+  const mustDiscussed = briefing.role.mustHaves.filter((m) => discussed.has(m.id)).length;
   const status = !summary?.recording
     ? { tone: "grey" as const, text: "Transcript only: no recording to upload" }
     : !upload || upload.state === "uploading"
@@ -78,9 +82,9 @@ export function EndSync({
           <dd className="mt-1 font-medium">{summary?.questionsAsked ?? 0}</dd>
         </div>
         <div>
-          <dt className="text-[12px] text-subtle">Must-haves covered</dt>
+          <dt className="text-[12px] text-subtle">Must-haves discussed</dt>
           <dd className="mt-1 font-medium">
-            {summary?.covered ?? 0} of {must}
+            {mustDiscussed} of {must}
           </dd>
         </div>
       </dl>

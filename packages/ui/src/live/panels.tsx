@@ -561,7 +561,9 @@ export function CoveragePanel({
   className?: string;
 }) {
   const t = useLiveStrings();
+  // A requirement counts as soon as it has been discussed; "in depth" is the stricter count.
   const covered = rows.filter((r) => r.level === "covered").length;
+  const discussed = rows.filter((r) => r.level !== "not_covered").length;
   const levelLabel = (l: CoverageItem["level"]) =>
     l === "covered" ? t.covered : l === "touched" ? t.touched : t.notYet;
   return (
@@ -569,12 +571,12 @@ export function CoveragePanel({
       <PanelHeader
         title={t.coverage}
         subtitle={
-          rows.length ? fill(t.coveredOf, { covered, total: rows.length }) : t.noRequirements
+          rows.length ? fill(t.coveredOf, { discussed, covered, total: rows.length }) : t.noRequirements
         }
         action={
           rows.length ? (
             <span className="text-[26px] leading-none font-light tabular-nums">
-              {Math.round((covered / rows.length) * 100)}%
+              {Math.round((discussed / rows.length) * 100)}%
             </span>
           ) : undefined
         }

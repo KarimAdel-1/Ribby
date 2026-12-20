@@ -224,10 +224,11 @@ describe("SuggestionsPanel echo ping", () => {
 });
 
 describe("CoveragePanel", () => {
-  it("counts covered rows, marks must-haves, and cycles a manual tick", () => {
+  it("counts discussed rows (touched or covered), marks must-haves, and cycles a manual tick", () => {
     const onSet = vi.fn();
     render(<CoveragePanel rows={rows} onSet={onSet} reminder="Two must-haves not covered yet." />);
-    expect(screen.getByText("1 of 2 covered")).toBeTruthy();
+    expect(screen.getByText("2 of 2 discussed · 1 in depth")).toBeTruthy();
+    expect(screen.getByText("100%")).toBeTruthy();
     expect(screen.getByText("Must")).toBeTruthy();
     expect(screen.getByRole("status").textContent).toContain("Two must-haves");
     fireEvent.click(screen.getByRole("button", { name: "Touched" }));

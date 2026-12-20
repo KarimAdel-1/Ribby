@@ -610,7 +610,13 @@ export class CaptureController {
    */
   async end(): Promise<{
     sessionId: string | null;
-    summary?: { durationMs: number; questionsAsked: number; covered: number; recording: boolean };
+    summary?: {
+      durationMs: number;
+      questionsAsked: number;
+      covered: number;
+      discussed: string[];
+      recording: boolean;
+    };
   }> {
     const live = this.live;
     if (!live) {
@@ -669,6 +675,8 @@ export class CaptureController {
       durationMs: endMs - live.pauses.reduce((n, p) => n + (p.toMs - p.fromMs), 0),
       questionsAsked: live.questionsAsked,
       covered: live.coverage.filter((c) => c.level === "covered").length,
+      // Every target touched or covered, so the end screen counts must-haves as the live panel does.
+      discussed: live.coverage.filter((c) => c.level !== "not_covered").map((c) => c.targetId),
       recording: live.recording,
     };
     // With the summary, so the screen can show End & sync when the app ended the session itself
