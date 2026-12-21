@@ -1,6 +1,6 @@
 import api, { route } from "@forge/api";
-import { getSettings } from "./store";
-import { orderTeamContext } from "../shared/team-context";
+import { getSettings, listRoles } from "./store";
+import { isTeamWorkPage, orderTeamContext } from "../shared/team-context";
 import { adfToText, clip, decodeEntities, findEmail, pickCv, storageToText } from "../shared/text";
 import type { GraphContextStatus, RoleRef, TeamContextItem } from "../shared/types";
 import type { AdfDoc } from "../shared/comment";
@@ -531,8 +531,9 @@ export async function collectTeamContext(
       const body = (await res.json()) as {
         results: { title: string; excerpt?: string; url?: string; content?: { id: string } }[];
       };
+      const rolePageIds = new Set([role.pageId, ...(await listRoles()).map((r) => r.pageId)]);
       for (const r of body.results) {
-        if (r.content?.id === role.pageId || r.title.startsWith("Interview report · ")) continue;
+        if (!isTeamWorkPage({ id: r.content?.id, title: r.title }, rolePageIds)) continue;
         pages.push({
           kind: "page",
           title: r.title,
