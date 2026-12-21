@@ -640,7 +640,15 @@ const STEPPER: { label: string; icon: IconName; tab?: string }[] = [
   { label: "Report", icon: "reports", tab: "review" },
 ];
 
-function StageStepper({ step, onGo }: { step: Step; onGo: (tab: string) => void }) {
+function StageStepper({
+  step,
+  published,
+  onGo,
+}: {
+  step: Step;
+  published?: boolean;
+  onGo: (tab: string) => void;
+}) {
   // Role is always done here; the other steps follow the journey.
   const index = step === "done" ? STEPPER.length : rank(step) + 1;
   const scroller = useRef<HTMLDivElement>(null);
@@ -732,7 +740,7 @@ function StageStepper({ step, onGo }: { step: Step; onGo: (tab: string) => void 
           {doneCount} of {STEPPER.length}
         </p>
         <p className="m-0 mt-1.5 text-[11.5px] text-muted">
-          {step === "done" ? "report approved" : "steps done"}
+          {step !== "done" ? "steps done" : published ? "report published" : "report approved"}
         </p>
       </div>
     </div>
@@ -833,6 +841,10 @@ function NextStep({
   } else if (step === "report") {
     text = "Every rating is confirmed. Approve the report, then publish it to Confluence.";
     action = goButton("review", "Go to report");
+  } else if (brief.report.publishedUrl) {
+    text =
+      "Report published on the role's Confluence page, and the work item has a comment linking to it.";
+    action = <Link href={brief.report.publishedUrl}>Open report page</Link>;
   } else {
     text = "Report approved. Publish it to the role's Confluence page for the hiring team.";
     action = goButton("review", "Open report", false);
@@ -1958,7 +1970,7 @@ function ReportPanel({
   busy: boolean;
   onApprove: () => void;
 }) {
-  const [published, setPublished] = useState<string>();
+  const [published, setPublished] = useState<string | undefined>(brief.report.publishedUrl);
   const { busy: publishing, error, run } = useAction();
   const publish = () =>
     run(async () => {
@@ -2104,6 +2116,8 @@ function Summary({
       <div className="rounded-2xl bg-ink/[0.03] px-4 py-3 text-[12.5px]">
         {working ? (
           <LogoLoader size="sm" label="Ribby is reading the CV, the role and your team's work…" />
+        ) : step === "done" && brief.report.publishedUrl ? (
+          "Report published."
         ) : (
           SUMMARY[step]
         )}
@@ -2191,7 +2205,9 @@ function Workspace({
           </div>
           <div>
             <dt className="text-[12px] text-subtle">Current step</dt>
-            <dd className="m-0 mt-1 font-medium text-accent-strong">{STEP_LABEL[step]}</dd>
+            <dd className="m-0 mt-1 font-medium text-accent-strong">
+              {step === "done" && brief.report.publishedUrl ? "Report published" : STEP_LABEL[step]}
+            </dd>
           </div>
           <div>
             <dt className="text-[12px] text-subtle">Next interview</dt>
@@ -2202,7 +2218,7 @@ function Workspace({
           <MoveStage issueKey={issueKey} onMoved={reload} />
         </div>
         <div className="mt-6">
-          <StageStepper step={step} onGo={go} />
+          <StageStepper step={step} published={!!brief.report.publishedUrl} onGo={go} />
         </div>
         <div className="mt-4">
           <NextStep

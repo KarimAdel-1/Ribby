@@ -67,7 +67,8 @@ export type Brief = {
     draft?: boolean;
     breakdown: { competency: string; weight: number; rating: number | null; assessed: boolean }[];
   } | null;
-  report: { status: "none" | "draft" | "approved"; summary: string };
+  /** `publishedUrl`: the Confluence page the approved report became, once someone published it. */
+  report: { status: "none" | "draft" | "approved"; summary: string; publishedUrl?: string };
   links: { ribby: string; desktop: string; practice: string };
 };
 

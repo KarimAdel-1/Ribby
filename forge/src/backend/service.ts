@@ -225,6 +225,14 @@ export async function panel(issueIdOrKey: string) {
       : null,
   ).catch(() => {});
   brief = { ...brief, plan: await visiblePlan(brief.plan, site, canReadTeamSource) };
+  if (brief.report.status === "approved") {
+    // Published already? Then the panel links to the page instead of asking to publish again.
+    const report = await engine.report(c.id).catch(() => undefined);
+    const page =
+      report?.reportId && (await getPublishedReport(report.reportId).catch(() => undefined));
+    if (page)
+      brief = { ...brief, report: { ...brief.report, publishedUrl: `${site}/wiki${page.webui}` } };
+  }
   const demo = await getDemoCandidate(c.id);
   return {
     state: "ready" as const,
