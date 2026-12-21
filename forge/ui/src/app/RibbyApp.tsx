@@ -37,7 +37,7 @@ function Screen({ site, firstName }: { site: string; firstName?: string }) {
     case undefined:
       return <Dashboard firstName={firstName} />;
     case "candidates":
-      if (id === "new") return <AddCandidate />;
+      if (id === "new") return <AddCandidate rolePageId={sub} />;
       return id ? (
         <CandidatePage issueKey={decodeURIComponent(id)} tab={sub} site={site} />
       ) : (

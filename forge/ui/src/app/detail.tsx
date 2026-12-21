@@ -81,7 +81,8 @@ export function CandidatePage({
 
 type Project = { key: string; name: string };
 
-export function AddCandidate() {
+/** Adds a candidate; from a role's page (`/candidates/new/<rolePageId>`) that role is chosen. */
+export function AddCandidate({ rolePageId }: { rolePageId?: string } = {}) {
   const { go } = useRoute();
   const roles = useCall<RoleRef[]>("roles", {});
   const settings = useCall<{ hiringProjectKey?: string }>("settings", {});
@@ -97,8 +98,11 @@ export function AddCandidate() {
   const [stage, setStage] = useState<string>();
   const { busy, error, run } = useAction();
   useEffect(() => {
-    if (roles.data?.length === 1) setPageId(roles.data[0]!.pageId);
-  }, [roles.data]);
+    const list = roles.data ?? [];
+    const given = rolePageId && list.find((r) => r.pageId === rolePageId);
+    if (given) setPageId(given.pageId);
+    else if (list.length === 1) setPageId(list[0]!.pageId);
+  }, [roles.data, rolePageId]);
 
   if ((roles.loading && !roles.data) || (settings.loading && !settings.data))
     return <Loading label="Loading…" />;
@@ -637,7 +641,7 @@ export function RoleDetail({ pageId, site }: { pageId: string; site: string }) {
           subtitle="Select 2 to 5 to compare on the same rubric"
           action={
             <A
-              to="/candidates/new"
+              to={`/candidates/new/${pageId}`}
               className="flex h-9 items-center gap-1.5 rounded-full border border-line bg-white px-3.5 text-[12.5px] font-medium text-ink no-underline hover:bg-surface"
             >
               <Icon name="plus" className="h-3.5 w-3.5" />
