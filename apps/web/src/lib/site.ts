@@ -13,6 +13,10 @@ export const site = {
   installUrl: process.env.NEXT_PUBLIC_JIRA_INSTALL_URL || "/jira",
   /** Public source code. */
   repoUrl: "https://github.com/KarimAdel-1/Ribby",
+  /** Ribby desktop's Windows installer, served by the edge (infra/deploy/shared-server). */
+  downloadUrl: "/download",
+  /** Every desktop build (Windows and macOS) with its SHA-256 file. */
+  releasesUrl: "https://github.com/KarimAdel-1/Ribby/releases/latest",
 };
 
 export const marketingNav = [

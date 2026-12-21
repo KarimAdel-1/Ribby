@@ -1549,7 +1549,8 @@
     "invalidBody": "Start signing in again from the Ribby desktop app.",
     "opening": "Opening the Ribby app…",
     "body": "Signed in as {email}. If nothing happens, open the app with the button below. The link works once, for one minute.",
-    "open": "Open Ribby"
+    "open": "Open Ribby",
+    "noApp": "Don't have Ribby desktop yet? Download it"
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "Sign in from Jira",
@@ -1567,7 +1568,8 @@
     "opening": "Opening Ribby desktop…",
     "body": "Signed in as {name} with your Atlassian account. If nothing happens, open the app with the button below. The link works once, for one minute.",
     "open": "Open Ribby",
-    "someone": "your Atlassian account"
+    "someone": "your Atlassian account",
+    "noApp": "Don't have Ribby desktop yet? Download it"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "Sign in to continue.",

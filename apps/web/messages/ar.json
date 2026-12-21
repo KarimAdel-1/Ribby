@@ -1549,7 +1549,8 @@
     "invalidBody": "ابدأ تسجيل الدخول مرة أخرى من تطبيق Ribby لسطح المكتب.",
     "opening": "جارٍ فتح تطبيق Ribby…",
     "body": "تم تسجيل الدخول باسم {email}. إن لم يحدث شيء، افتح التطبيق بالزر أدناه. يعمل الرابط مرة واحدة لمدة دقيقة.",
-    "open": "افتح Ribby"
+    "open": "افتح Ribby",
+    "noApp": "ليس لديك Ribby desktop بعد؟ نزّله"
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "سجّل الدخول من Jira",
@@ -1567,7 +1568,8 @@
     "opening": "جارٍ فتح Ribby Desktop…",
     "body": "تم تسجيل الدخول باسم {name} بحساب Atlassian. إذا لم يحدث شيء، افتح التطبيق بالزر أدناه. يعمل الرابط مرة واحدة لمدة دقيقة.",
     "open": "فتح Ribby",
-    "someone": "حسابك في Atlassian"
+    "someone": "حسابك في Atlassian",
+    "noApp": "ليس لديك Ribby desktop بعد؟ نزّله"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "سجّل الدخول للمتابعة.",

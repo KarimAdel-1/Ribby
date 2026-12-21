@@ -44,6 +44,9 @@ import {
   type Turn,
 } from "../../../src/shared/transcript";
 
+/** Ribby desktop's installer on the public site, for someone without the app yet. */
+const DESKTOP_DOWNLOAD_URL = "https://ribby.online/download";
+
 type PanelData =
   | { state: "no-role"; roles: RoleRef[] }
   | { state: "role-not-ready"; roles: RoleRef[]; pageId: string }
@@ -1454,6 +1457,9 @@ function LiveInterview({ issueKey, onImported }: { issueKey: string; onImported:
             Didn't open? Open Ribby desktop
           </a>
         )}
+        <span className="text-[12.5px] text-muted">
+          No app yet? <Link href={DESKTOP_DOWNLOAD_URL}>Download Ribby desktop</Link>
+        </span>
       </div>
       {error && <ErrorNotice error={error} />}
     </Panel>

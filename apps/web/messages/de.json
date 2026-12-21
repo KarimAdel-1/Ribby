@@ -1549,7 +1549,8 @@
     "invalidBody": "Starte die Anmeldung erneut in der Ribby-Desktop-App.",
     "opening": "Die Ribby-App wird geöffnet …",
     "body": "Angemeldet als {email}. Wenn nichts passiert, öffne die App mit der Schaltfläche unten. Der Link funktioniert einmal, eine Minute lang.",
-    "open": "Ribby öffnen"
+    "open": "Ribby öffnen",
+    "noApp": "Noch kein Ribby desktop? Herunterladen"
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "Über Jira anmelden",
@@ -1567,7 +1568,8 @@
     "opening": "Ribby Desktop wird geöffnet…",
     "body": "Angemeldet als {name} mit deinem Atlassian-Konto. Falls nichts passiert, öffne die App mit der Schaltfläche unten. Der Link funktioniert einmal, für eine Minute.",
     "open": "Ribby öffnen",
-    "someone": "dein Atlassian-Konto"
+    "someone": "dein Atlassian-Konto",
+    "noApp": "Noch kein Ribby desktop? Herunterladen"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "Melde dich an, um fortzufahren.",

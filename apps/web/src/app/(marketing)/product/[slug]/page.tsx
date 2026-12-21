@@ -89,9 +89,20 @@ export default async function ProductModulePage({ params }: { params: Promise<{ 
                 <ButtonLink href={site.installUrl}>
                   Install in Jira <Icon name="arrowRight" className="h-4 w-4" />
                 </ButtonLink>
-                <ButtonLink href="/product" variant="secondary">
-                  All modules
-                </ButtonLink>
+                {p.slug === "desktop-app" ? (
+                  <>
+                    <ButtonLink href={site.downloadUrl} variant="secondary">
+                      Download for Windows
+                    </ButtonLink>
+                    <ButtonLink href={site.releasesUrl} variant="secondary">
+                      macOS
+                    </ButtonLink>
+                  </>
+                ) : (
+                  <ButtonLink href="/product" variant="secondary">
+                    All modules
+                  </ButtonLink>
+                )}
               </FadeIn>
             </div>
             <FadeIn trigger="mount" delay={0.5} y={30}>

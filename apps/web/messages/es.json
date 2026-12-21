@@ -1549,7 +1549,8 @@
     "invalidBody": "Vuelve a iniciar sesión desde la aplicación de escritorio de Ribby.",
     "opening": "Abriendo la aplicación Ribby…",
     "body": "Sesión iniciada como {email}. Si no pasa nada, abre la aplicación con el botón de abajo. El enlace funciona una vez, durante un minuto.",
-    "open": "Abrir Ribby"
+    "open": "Abrir Ribby",
+    "noApp": "¿Aún no tienes Ribby desktop? Descárgalo"
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "Inicia sesión desde Jira",
@@ -1567,7 +1568,8 @@
     "opening": "Abriendo Ribby Desktop…",
     "body": "Sesión iniciada como {name} con tu cuenta de Atlassian. Si no pasa nada, abre la app con el botón de abajo. El enlace funciona una vez, durante un minuto.",
     "open": "Abrir Ribby",
-    "someone": "tu cuenta de Atlassian"
+    "someone": "tu cuenta de Atlassian",
+    "noApp": "¿Aún no tienes Ribby desktop? Descárgalo"
   },
   "apiErrors": {
     "UNAUTHENTICATED": "Inicia sesión para continuar.",

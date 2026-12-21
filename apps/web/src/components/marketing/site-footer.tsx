@@ -25,6 +25,7 @@ const columns = [
     links: [
       ...resourcesNav.map((n) => ({ href: n.href, label: n.title })),
       { href: "/pricing", label: "Pricing" },
+      { href: site.downloadUrl, label: "Download desktop" },
       { href: site.repoUrl, label: "Source code" },
     ],
   },

@@ -110,7 +110,7 @@ export default async function AtlassianCallbackPage({
     <>
       <h1 className="mt-4 text-[22px] font-medium tracking-[-0.02em]">{t("opening")}</h1>
       <p className="mt-2 text-[14px] text-muted">{t("body", { name: name ?? t("someone") })}</p>
-      <OpenDesktopApp href={href} label={t("open")} />
+      <OpenDesktopApp href={href} label={t("open")} noAppLabel={t("noApp")} />
     </>,
   );
 }

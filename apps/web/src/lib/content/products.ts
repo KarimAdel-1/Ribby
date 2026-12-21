@@ -293,7 +293,7 @@ export const PRODUCTS: ProductModule[] = [
     name: "Ribby desktop",
     tagline: "Opened from Jira, beside any call or in the room",
     description:
-      "A lightweight Windows app for the live interview. Run it live in Jira opens it already signed in as you, with the candidate's briefing and plan. It runs the consent check, records interviewer and candidate on separate channels, and sends the transcript back to Jira when you finish.",
+      "A lightweight Windows and macOS app for the live interview. Run it live in Jira opens it already signed in as you, with the candidate's briefing and plan. It runs the consent check, records interviewer and candidate on separate channels, and sends the transcript back to Jira when you finish.",
     heroVisual: "desktop",
     tint: "blue",
     steps: [
@@ -355,7 +355,10 @@ export const PRODUCTS: ProductModule[] = [
       "Ratings and the report are made in Jira, never in the app",
     ],
     faqs: [
-      { q: "Which operating systems?", a: "Windows first. macOS is planned." },
+      {
+        q: "Which operating systems?",
+        a: "Windows, from Download for Windows on this page. macOS (Apple Silicon and Intel) disk images are on the GitHub releases page; they're unsigned, so the first time, right-click the app and choose Open.",
+      },
       {
         q: "How do I sign in?",
         a: "With your Atlassian account: choose Sign in with Atlassian in the app. Or choose Run it live on a candidate in Jira, and the app opens already signed in as you.",
