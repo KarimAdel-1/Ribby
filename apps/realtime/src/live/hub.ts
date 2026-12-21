@@ -541,7 +541,10 @@ export class LiveSession {
     // ADR-031: in person on one microphone, an unlabelled line gets its speaker from the AI
     // (the interviewer can still mark or correct it). Lines are handled in order.
     if (msg.speaker === "pending" && this.session.captureMode === "in_person") {
-      const auto = await this.autoSpeaker(msg.text).catch(() => null);
+      const auto = await this.autoSpeaker(msg.text).catch((e: unknown) => {
+        this.fail("speaker", e);
+        return null;
+      });
       if (auto) {
         const row = await this.scoped((s) =>
           labelSegmentSpeaker(s, this.session.id, segment.id, auto),

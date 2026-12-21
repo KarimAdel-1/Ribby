@@ -599,6 +599,45 @@ describe("CopilotEngine.suggest (streamed, checked one by one, D27)", () => {
     expect(suggestCall).toMatchObject({ reasoningEffort: "none", serviceTier: "priority" });
   });
 
+  it("speakerOf throws when the model call fails, and is null only when the model is unsure", async () => {
+    const input = { roleTitle: "Backend Engineer", recent: [], line: "Tell me about queues." };
+    const failing = new FakeLlmProvider().on(() => true, {
+      kind: "error",
+      error: "bad_request",
+      status: 400,
+    });
+    const failingGateway = new AiGateway({
+      provider: failing,
+      router,
+      ledger: new MemoryUsageLedger(),
+    });
+    const safety = new SafetyFilter({
+      gateway: failingGateway,
+      prompts,
+      timeoutMs: 1_500,
+      live: { tier: "fast", agentId: "safety.classify_live" },
+    });
+    const broken = new CopilotEngine({ gateway: failingGateway, prompts, safety });
+    await expect(broken.speakerOf(ctx(), input)).rejects.toBeTruthy();
+
+    const unsure = new FakeLlmProvider().on(() => true, {
+      kind: "json",
+      value: { speaker: "unsure" },
+    });
+    const okGateway = new AiGateway({ provider: unsure, router, ledger: new MemoryUsageLedger() });
+    const fine = new CopilotEngine({
+      gateway: okGateway,
+      prompts,
+      safety: new SafetyFilter({
+        gateway: okGateway,
+        prompts,
+        timeoutMs: 1_500,
+        live: { tier: "fast", agentId: "safety.classify_live" },
+      }),
+    });
+    await expect(fine.speakerOf(ctx(), input)).resolves.toBeNull();
+  });
+
   it("fails closed: a classifier error or block publishes nothing", async () => {
     for (const mode of ["error", "block"] as const) {
       const { engine: e } = engine([JSON.stringify(good)], mode);

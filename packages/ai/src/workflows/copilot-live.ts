@@ -316,7 +316,8 @@ export class CopilotEngine {
 
   /**
    * In person on one microphone (ADR-031): who said the newest line, from the last few lines.
-   * Null when unsure or when the call fails; the line then waits for a person's label.
+   * Null when unsure; the line then waits for a person's label. A failed call throws, so the caller
+   * can log it: a model that stopped answering must not look like a run of unsure lines.
    */
   async speakerOf(
     ctx: LiveCallContext,
@@ -333,24 +334,20 @@ export class CopilotEngine {
       ),
       line: data("line", input.line.slice(0, 800)),
     });
-    try {
-      const out = await this.deps.gateway.structured(
-        this.callCtx(ctx, COPILOT_SPEAKER, rendered, 2_500),
-        {
-          tier: "small",
-          instructions: rendered.instructions,
-          messages: [
-            { role: "user", content: rendered.input, cacheBreakpointAt: rendered.stableInputChars },
-          ],
-          schema: SpeakerOutput,
-          schemaName: "speaker",
-          maxOutputTokens: 40,
-        },
-      );
-      return out.speaker === "unsure" ? null : out.speaker;
-    } catch {
-      return null;
-    }
+    const out = await this.deps.gateway.structured(
+      this.callCtx(ctx, COPILOT_SPEAKER, rendered, 2_500),
+      {
+        tier: "small",
+        instructions: rendered.instructions,
+        messages: [
+          { role: "user", content: rendered.input, cacheBreakpointAt: rendered.stableInputChars },
+        ],
+        schema: SpeakerOutput,
+        schemaName: "speaker",
+        maxOutputTokens: 40,
+      },
+    );
+    return out.speaker === "unsure" ? null : out.speaker;
   }
 
   /** Term explanations (Req 22): the term and the role only, never candidate data. */
