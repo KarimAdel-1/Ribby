@@ -2,6 +2,7 @@ import Resolver from "@forge/resolver";
 import { EngineError } from "./backend/engine";
 import * as svc from "./backend/service";
 import { parseIssueKeys } from "./shared/text";
+import { nextStepOf } from "./shared/next-step";
 import type { Brief } from "./shared/types";
 import { ensureSchema } from "./backend/runtime";
 import { advanceDemo, publishDemoRubric, setTeamworkQueryKey } from "./backend/demo";
@@ -388,6 +389,7 @@ type ActionPayload = {
   issueKey?: string;
   issueKeys?: string;
   roleTitle?: string;
+  allRoles?: boolean | string;
   context?: { jira?: { issueKey?: string } };
 };
 
@@ -452,6 +454,18 @@ export const actionPrepareInterview = (p: ActionPayload) =>
 
 export const actionRolePipeline = (p: ActionPayload) =>
   action(async () => {
+    const all = p.allRoles === true || String(p.allRoles ?? "").toLowerCase() === "true";
+    if (all || (!issueFrom(p) && !p.roleTitle?.trim())) {
+      const roles = await svc.allRolePipelines();
+      return {
+        roles: roles.map(({ role, pipeline }) => ({
+          role: role.title,
+          roleUrl: role.url,
+          candidates: pipeline.candidates.map((c) => ({ ...c, nextStep: nextStepOf(c) })),
+        })),
+        rules: "Listed, not ranked. nextStep is what the hiring team does next for that candidate.",
+      };
+    }
     const res = await svc.rolePipelineFor(issueFrom(p), p.roleTitle);
     if (!res)
       return {
@@ -460,8 +474,8 @@ export const actionRolePipeline = (p: ActionPayload) =>
     return {
       role: res.role?.title,
       roleUrl: res.role?.url,
-      candidates: res.pipeline.candidates,
-      rules: "Listed, not ranked.",
+      candidates: res.pipeline.candidates.map((c) => ({ ...c, nextStep: nextStepOf(c) })),
+      rules: "Listed, not ranked. nextStep is what the hiring team does next for that candidate.",
     };
   });
 

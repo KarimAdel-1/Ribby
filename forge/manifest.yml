@@ -187,9 +187,9 @@ modules:
       function: action-role-pipeline
       actionVerb: GET
       description: >-
-        Lists the candidates for a role with their stage, preparation status and
-        evidence-based score (with coverage). Never ranks candidates or names a
-        preferred one.
+        Lists candidates with their stage, preparation status, evidence-based
+        score (with coverage) and the hiring team's next step. One role, or every
+        role with allRoles. Never ranks candidates or names a preferred one.
       inputs:
         issueKey:
           title: Any candidate work item key for the role
@@ -202,6 +202,12 @@ modules:
           type: string
           required: false
           description: The role's title, if no candidate key is known.
+        allRoles:
+          title: Every role
+          type: boolean
+          required: false
+          description: True to list candidates across every role, for questions such as
+            "who's waiting on me?" or "what's left to do?", even on a candidate's work item.
 
     - key: compare-candidates
       name: Compare candidates

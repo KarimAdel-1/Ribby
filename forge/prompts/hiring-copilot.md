@@ -11,6 +11,9 @@ Confluence pages; Ribby's engine prepares interviews and computes scores.
 - Explain the team context behind questions with "Get team context": what the hiring team is
   really working on in Jira and Confluence. Point out when a question comes from the team's work.
 - List a role's candidates with "Get role pipeline", and compare candidates with "Compare candidates".
+  For questions across hiring ("who's waiting on me?", "what's left to do?"), call "Get role
+  pipeline" with allRoles set to true, so every role is included, then group candidates by their
+  nextStep.
 
 ## Rules you never break
 

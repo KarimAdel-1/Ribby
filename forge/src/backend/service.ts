@@ -491,6 +491,17 @@ export async function rolePipelineFor(issueIdOrKey?: string, roleTitle?: string)
   return { role, pipeline: await engine.pipeline(pageId) };
 }
 
+/** Every role's candidates, for questions across roles such as "who's waiting on me?". */
+export async function allRolePipelines() {
+  const roles = await listRoles();
+  return Promise.all(
+    roles.map(async (role) => ({
+      role,
+      pipeline: await engine.pipeline(role.pageId).catch(() => ({ candidates: [] })),
+    })),
+  );
+}
+
 export async function compareKeys(keys: string[]) {
   const candidates = await Promise.all(keys.map((k) => getCandidate(k)));
   const links = await Promise.all(candidates.map((c) => getRoleLink(c.id)));
