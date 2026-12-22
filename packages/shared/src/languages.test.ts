@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectLanguage } from "./languages";
+import { detectLanguage, sttLanguages } from "./languages";
 
 describe("detectLanguage", () => {
   it.each([
@@ -39,5 +39,35 @@ describe("detectLanguage", () => {
   it("says nothing for too little text", () => {
     expect(detectLanguage("OK, yes.")).toBeNull();
     expect(detectLanguage("")).toBeNull();
+  });
+});
+
+describe("sttLanguages", () => {
+  it("always gives English, so an English interview isn't guessed turn by turn", () => {
+    expect(sttLanguages({})).toEqual(["en"]);
+    expect(
+      sttLanguages({ roleLanguage: "en", heardText: "Hi, thanks for joining today." }),
+    ).toEqual(["en"]);
+  });
+
+  it("puts the role's, the job description's and the heard language before English", () => {
+    expect(sttLanguages({ roleLanguage: "ar" })).toEqual(["ar", "en"]);
+    expect(
+      sttLanguages({
+        roleText:
+          "Ich habe die Migration des Bestelldienstes geleitet und wir haben die Deploy-Zeit mit dieser Änderung halbiert.",
+      }),
+    ).toEqual(["de", "en"]);
+    expect(
+      sttLanguages({
+        roleLanguage: "fr",
+        heardText:
+          "قدت نقل خدمة الطلبات إلى قاعدة بيانات جديدة وخفضنا وقت النشر إلى النصف بهذا التغيير.",
+      }),
+    ).toEqual(["ar", "fr", "en"]);
+  });
+
+  it("ignores a language it doesn't know", () => {
+    expect(sttLanguages({ roleLanguage: "xx" })).toEqual(["en"]);
   });
 });

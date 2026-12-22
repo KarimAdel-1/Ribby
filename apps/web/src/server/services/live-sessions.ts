@@ -35,7 +35,7 @@ import {
   type InterviewSession,
   type Scope,
 } from "@ii/database";
-import { detectLanguage, errors, type Role } from "@ii/shared";
+import { errors, sttLanguages, type Role } from "@ii/shared";
 import { buildKey } from "@ii/storage";
 import type {
   BriefingView,
@@ -362,9 +362,9 @@ async function requireRunnable(scope: Scope, sessionId: string): Promise<Intervi
 const TERM = /\b[A-Z][A-Za-z0-9.+#/-]{1,30}\b/g;
 
 /**
- * ADR-032: hints for live transcription. The languages: the role's, English, and Arabic or
- * another language once the interview so far is clearly in it (tokens are renewed every few
- * minutes, so a later token knows). The keywords: the role's tools and skills. In person, the
+ * ADR-032: hints for live transcription. The languages (`sttLanguages`): always English, with the
+ * role's, its job description's and one already heard (tokens are renewed every few minutes, so a
+ * later token knows). The keywords: the role's tools and skills. In person, the
  * microphone is in the room (far field).
  */
 async function sttHints(scope: Scope, s: InterviewSession) {
@@ -379,10 +379,11 @@ async function sttHints(scope: Scope, s: InterviewSession) {
     .slice(-40)
     .map((x) => x.text ?? "")
     .join(" ");
-  const heard = detectLanguage(said);
-  const spoken = [...new Set([role?.interviewLanguage ?? "en", "en", ...(heard ? [heard] : [])])];
-  // English alone isn't a hint worth giving: it would hold back a language not yet heard.
-  const languages = spoken.length > 1 ? spoken : undefined;
+  const languages = sttLanguages({
+    roleLanguage: role?.interviewLanguage,
+    roleText: role?.description,
+    heardText: said,
+  });
   const keywords = [
     ...new Set([
       ...competencies.map((c) => c.name).filter((n) => n.length <= 40),
@@ -390,7 +391,7 @@ async function sttHints(scope: Scope, s: InterviewSession) {
     ]),
   ].slice(0, 40);
   return {
-    ...(languages ? { languages } : {}),
+    languages,
     keywords,
     farField: s.captureMode === "in_person",
   };

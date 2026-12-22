@@ -84,6 +84,31 @@ export function detectLanguage(text: string): InterviewLanguage | null {
 }
 
 /**
+ * ADR-032 follow-up: the languages live transcription should expect, always given. Without a hint
+ * the model guesses per short turn and wrote English greetings as Hindi or German. The list: a
+ * language already heard, the role's, the job description's (a role synced from Confluence keeps
+ * the default "en" even when its page is in another language), then English, which mixed-language
+ * interviews use for technical terms. English goes last: listed first, it pulled other languages
+ * into translation. At most three.
+ */
+export function sttLanguages(input: {
+  roleLanguage?: string | null;
+  roleText?: string;
+  heardText?: string;
+}): InterviewLanguage[] {
+  const known = (l: string | null | undefined): InterviewLanguage[] =>
+    l && (INTERVIEW_LANGUAGES as readonly string[]).includes(l) ? [l as InterviewLanguage] : [];
+  const others = [
+    ...new Set([
+      ...known(detectLanguage(input.heardText ?? "")),
+      ...known(input.roleLanguage),
+      ...known(detectLanguage((input.roleText ?? "").slice(0, 4_000))),
+    ]),
+  ].filter((l) => l !== "en");
+  return [...others.slice(0, 2), "en"];
+}
+
+/**
  * D37 (owner, 29 Nov 2026): the language the AI writes in for the interviewer (live suggestions,
  * the analysis). Arabic interviews are code-switched (the technical terms are English) and
  * interviewers read English faster, so Arabic speech gets English. Others are followed.
