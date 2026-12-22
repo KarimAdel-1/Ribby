@@ -51,6 +51,7 @@ export function ribbyCandidateUrl(site: string, issueKey: string) {
 }
 
 export async function startLive(issueKey: string): Promise<{ desktopUrl: string }> {
+  // `desktopUrl` is what the panel opens: the hand-off page when the service gives one.
   const c = await getCandidate(issueKey);
   const link = await getRoleLink(c.id);
   if (!link) throw new Error("Link a role before starting the interview.");
@@ -111,7 +112,7 @@ export async function startLive(issueKey: string): Promise<{ desktopUrl: string 
       interviewId: res.interviewId,
       startedAt: reuse && saved ? saved.startedAt : new Date().toISOString(),
     } satisfies Saved);
-    return { desktopUrl: res.desktopUrl };
+    return { desktopUrl: res.openUrl ?? res.desktopUrl };
   } catch (e) {
     friendly(e);
   }

@@ -132,10 +132,15 @@ export const ribby = {
     interviewId?: string,
     plan?: { question: string; why?: string; keyPoints?: string[]; requirement?: string }[],
   ) =>
-    call<{ interviewId: string; desktopUrl: string }>("POST", `/candidates/${enc(issueId)}/live`, {
-      ...(interviewId ? { interviewId } : {}),
-      ...(plan?.length ? { plan } : {}),
-    }),
+    /** `openUrl`: a ribby.online page that opens the app (Jira's frame can't open ribby://). */
+    call<{ interviewId: string; desktopUrl: string; openUrl?: string }>(
+      "POST",
+      `/candidates/${enc(issueId)}/live`,
+      {
+        ...(interviewId ? { interviewId } : {}),
+        ...(plan?.length ? { plan } : {}),
+      },
+    ),
   liveTranscript: (issueId: string, interviewId: string) =>
     call<
       | { status: "none" | "live" | "failed" }

@@ -1538,6 +1538,7 @@
     "interviewReview": "Interview-Auswertung",
     "practiceReview": "Übungs-Auswertung",
     "desktopSignIn": "Bei der Desktop-App anmelden",
+    "desktopOpen": "Ribby Desktop öffnen",
     "desktopAtlassian": "Mit Atlassian anmelden"
   },
   "a11y": {
@@ -1551,6 +1552,14 @@
     "body": "Angemeldet als {email}. Wenn nichts passiert, öffne die App mit der Schaltfläche unten. Der Link funktioniert einmal, eine Minute lang.",
     "open": "Ribby öffnen",
     "noApp": "Noch kein Ribby desktop? Herunterladen"
+  },
+  "desktopOpen": {
+    "opening": "Ribby Desktop wird geöffnet…",
+    "body": "Dein Interview ist in Ribby Desktop bereit. Wenn der Browser fragt, wähle Ribby öffnen. Falls nichts passiert, nutze die Schaltfläche unten. Der Link funktioniert einmal.",
+    "open": "Ribby öffnen",
+    "noApp": "Noch kein Ribby Desktop? Hier herunterladen",
+    "invalidTitle": "Dieser Link ist unvollständig",
+    "invalidBody": "Geh in Jira zurück zum Kandidaten und wähle erneut Run it live."
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "Über Jira anmelden",

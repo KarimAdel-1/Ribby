@@ -1408,7 +1408,8 @@ function LiveInterview({ issueKey, onImported }: { issueKey: string; onImported:
       const { desktopUrl } = await call<{ desktopUrl: string }>("startLive", { issueKey });
       setLink(desktopUrl);
       setData({ status: "waiting", startedAt: new Date().toISOString() });
-      // The host opens the ribby:// link (Custom UI runs in a sandboxed iframe).
+      // The host opens the link in a new tab (Custom UI runs in a sandboxed iframe that can't open
+      // ribby:// itself): a ribby.online page that opens Ribby desktop.
       await router.open(desktopUrl).catch(() => undefined);
     });
   const since =
@@ -1465,9 +1466,9 @@ function LiveInterview({ issueKey, onImported }: { issueKey: string; onImported:
                 : "Run it live"}
         </Button>
         {link && (
-          <a href={link} className="text-[12.5px] font-medium text-accent hover:underline">
-            Didn't open? Open Ribby desktop
-          </a>
+          <span className="text-[12.5px]">
+            <Link href={link}>Didn't open? Open Ribby desktop</Link>
+          </span>
         )}
         <span className="text-[12.5px] text-muted">
           No app yet? <Link href={DESKTOP_DOWNLOAD_URL}>Download Ribby desktop</Link>

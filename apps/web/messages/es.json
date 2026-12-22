@@ -1538,6 +1538,7 @@
     "interviewReview": "Revisión de la entrevista",
     "practiceReview": "Revisión de la práctica",
     "desktopSignIn": "Iniciar sesión en la aplicación de escritorio",
+    "desktopOpen": "Abrir Ribby de escritorio",
     "desktopAtlassian": "Iniciar sesión con Atlassian"
   },
   "a11y": {
@@ -1551,6 +1552,14 @@
     "body": "Sesión iniciada como {email}. Si no pasa nada, abre la aplicación con el botón de abajo. El enlace funciona una vez, durante un minuto.",
     "open": "Abrir Ribby",
     "noApp": "¿Aún no tienes Ribby desktop? Descárgalo"
+  },
+  "desktopOpen": {
+    "opening": "Abriendo Ribby de escritorio…",
+    "body": "Tu entrevista está lista en Ribby de escritorio. Si el navegador lo pregunta, elige Abrir Ribby. Si no pasa nada, usa el botón de abajo. El enlace funciona una vez.",
+    "open": "Abrir Ribby",
+    "noApp": "¿Aún no tienes Ribby de escritorio? Descárgalo",
+    "invalidTitle": "Este enlace está incompleto",
+    "invalidBody": "Vuelve al candidato en Jira y elige Run it live otra vez."
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "Inicia sesión desde Jira",

@@ -1538,6 +1538,7 @@
     "interviewReview": "Interview review",
     "practiceReview": "Practice review",
     "desktopSignIn": "Sign in to the desktop app",
+    "desktopOpen": "Open Ribby desktop",
     "desktopAtlassian": "Sign in with Atlassian"
   },
   "a11y": {
@@ -1551,6 +1552,14 @@
     "body": "Signed in as {email}. If nothing happens, open the app with the button below. The link works once, for one minute.",
     "open": "Open Ribby",
     "noApp": "Don't have Ribby desktop yet? Download it"
+  },
+  "desktopOpen": {
+    "opening": "Opening Ribby desktop…",
+    "body": "Your interview is ready in Ribby desktop. If your browser asks, choose Open Ribby. If nothing happens, use the button below. The link works once.",
+    "open": "Open Ribby",
+    "noApp": "Don't have Ribby desktop yet? Download it",
+    "invalidTitle": "This link isn't complete",
+    "invalidBody": "Go back to the candidate in Jira and choose Run it live again."
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "Sign in from Jira",

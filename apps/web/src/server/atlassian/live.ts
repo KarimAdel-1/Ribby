@@ -95,7 +95,7 @@ export async function startLive(
   db: Database,
   role: Role,
   input: { issueId: string; actorUserId: string; interviewId?: string; plan?: ForgePlanItem[] },
-): Promise<{ interviewId: string; desktopUrl: string }> {
+): Promise<{ interviewId: string; desktopUrl: string; openUrl: string }> {
   const { application } = await requireIssue(scope, role, input.issueId);
   let interviewId = input.interviewId;
   if (interviewId) {
@@ -116,9 +116,13 @@ export async function startLive(
   const challenge = createHash("sha256").update(verifier).digest("base64url");
   const code = await createDesktopCode(db, input.actorUserId, challenge);
   const base = ribbyLinks(getEnv().APP_URL, "", scope.ctx.workspaceId, { interviewId }).desktop;
+  const desktopUrl = `${base}&code=${encodeURIComponent(code)}&verifier=${encodeURIComponent(verifier)}`;
   return {
     interviewId,
-    desktopUrl: `${base}&code=${encodeURIComponent(code)}&verifier=${encodeURIComponent(verifier)}`,
+    desktopUrl,
+    // Jira's app frame can't open a ribby:// link (no pop-ups, no top navigation), so Forge
+    // opens this page, which can. The link rides in the fragment: it never reaches a server log.
+    openUrl: `${getEnv().APP_URL.replace(/\/+$/, "")}/desktop/open#${encodeURIComponent(desktopUrl)}`,
   };
 }
 

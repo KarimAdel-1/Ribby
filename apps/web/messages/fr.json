@@ -1538,6 +1538,7 @@
     "interviewReview": "Bilan de l’entretien",
     "practiceReview": "Bilan de l’entraînement",
     "desktopSignIn": "Se connecter à l’application de bureau",
+    "desktopOpen": "Ouvrir Ribby pour ordinateur",
     "desktopAtlassian": "Se connecter avec Atlassian"
   },
   "a11y": {
@@ -1551,6 +1552,14 @@
     "body": "Connecté en tant que {email}. Si rien ne se passe, ouvrez l’application avec le bouton ci-dessous. Le lien fonctionne une fois, pendant une minute.",
     "open": "Ouvrir Ribby",
     "noApp": "Pas encore Ribby desktop ? Téléchargez-le"
+  },
+  "desktopOpen": {
+    "opening": "Ouverture de Ribby pour ordinateur…",
+    "body": "Votre entretien est prêt dans Ribby pour ordinateur. Si le navigateur le demande, choisissez Ouvrir Ribby. Si rien ne se passe, utilisez le bouton ci-dessous. Le lien ne fonctionne qu’une fois.",
+    "open": "Ouvrir Ribby",
+    "noApp": "Pas encore Ribby pour ordinateur ? Téléchargez-le",
+    "invalidTitle": "Ce lien est incomplet",
+    "invalidBody": "Revenez au candidat dans Jira et choisissez à nouveau Run it live."
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "Connectez-vous depuis Jira",

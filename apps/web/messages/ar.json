@@ -1538,6 +1538,7 @@
     "interviewReview": "مراجعة المقابلة",
     "practiceReview": "مراجعة التدريب",
     "desktopSignIn": "تسجيل الدخول إلى تطبيق سطح المكتب",
+    "desktopOpen": "فتح Ribby لسطح المكتب",
     "desktopAtlassian": "تسجيل الدخول باستخدام Atlassian"
   },
   "a11y": {
@@ -1551,6 +1552,14 @@
     "body": "تم تسجيل الدخول باسم {email}. إن لم يحدث شيء، افتح التطبيق بالزر أدناه. يعمل الرابط مرة واحدة لمدة دقيقة.",
     "open": "افتح Ribby",
     "noApp": "ليس لديك Ribby desktop بعد؟ نزّله"
+  },
+  "desktopOpen": {
+    "opening": "جارٍ فتح Ribby لسطح المكتب…",
+    "body": "مقابلتك جاهزة في Ribby لسطح المكتب. إذا سألك المتصفح، اختر فتح Ribby. إذا لم يحدث شيء، استخدم الزر أدناه. يعمل الرابط مرة واحدة.",
+    "open": "فتح Ribby",
+    "noApp": "ليس لديك Ribby لسطح المكتب بعد؟ نزّله",
+    "invalidTitle": "هذا الرابط غير مكتمل",
+    "invalidBody": "ارجع إلى المرشح في Jira واختر Run it live مرة أخرى."
   },
   "desktopAtlassian": {
     "notConfiguredTitle": "سجّل الدخول من Jira",
