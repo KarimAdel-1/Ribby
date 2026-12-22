@@ -15,7 +15,7 @@
 	}
 
 	# Ribby desktop's installer (Windows), from /opt/ribby/downloads on the server.
-	redir /download /download/Ribby-Setup-0.1.0.exe 302
+	redir /download /download/Ribby-Setup-0.1.1.exe 302
 	handle /download/* {
 		root * /srv
 		header Content-Disposition attachment

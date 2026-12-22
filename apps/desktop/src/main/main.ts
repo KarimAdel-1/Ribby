@@ -332,7 +332,10 @@ function handleArgv(argv: string[]) {
  * live view's "keep on top" setting is kept).
  */
 function bringToFront() {
-  if (!win) return;
+  if (!win || win.isDestroyed()) {
+    createWindow();
+    return;
+  }
   if (win.isMinimized()) win.restore();
   win.show();
   const onTop = win.isAlwaysOnTop();
@@ -563,6 +566,16 @@ function createWindow() {
   // of every capture (WDA_EXCLUDEFROMCAPTURE); older versions capture it as black.
   win.setContentProtection(true);
   win.once("ready-to-show", () => win?.show());
+  // Closing the app's window quits Ribby. The hidden capture window would otherwise keep it
+  // running with no window: it holds the single-instance lock, so every later ribby:// link (Run
+  // it live from Jira) went to a process with nothing to show. Unfinished uploads resume on the
+  // next start.
+  win.on("closed", () => {
+    win = null;
+    if (captureWin && !captureWin.isDestroyed()) captureWin.destroy();
+    captureWin = null;
+    app.quit();
+  });
   const contents = win.webContents;
   contents.on("will-navigate", (e, url) => {
     if (!isRendererUrl(url)) e.preventDefault();

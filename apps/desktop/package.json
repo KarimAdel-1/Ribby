@@ -1,7 +1,7 @@
 {
   "name": "@ii/desktop",
   "productName": "Ribby",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Ribby desktop app (spec 06): briefing, consent, capture and the live copilot.",
   "license": "MIT",
